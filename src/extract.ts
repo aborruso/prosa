@@ -1,10 +1,16 @@
 import { isProbablyReaderable } from '@mozilla/readability';
-import { extractArticle } from './reader';
+import { extractArticle, isConsentWall } from './reader';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
+// null means: show the original page (not an article, or a consent wall to answer there).
 export function extract() {
-  if (!isProbablyReaderable(document)) return null;
+  if (!isProbablyReaderable(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content) return null;
   return { title: article.title ?? document.title, content: article.content, url: location.href };
+}
+
+// Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.
+export function wall() {
+  return isConsentWall(document);
 }

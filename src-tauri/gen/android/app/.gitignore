@@ -5,3 +5,5 @@
 /proguard-tauri.pro
 /tauri.properties
 /src/main/assets/extract.js
+/src/main/assets/licenses/
+/src/main/assets/fonts/

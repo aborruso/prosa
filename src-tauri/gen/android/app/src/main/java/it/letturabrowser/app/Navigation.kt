@@ -27,8 +27,16 @@ class Navigation {
         return true
     }
 
+    /** A consent wall appeared after the article was shown: the original page, for this page only. */
+    fun consentWall(revision: Int): Boolean {
+        if (revision != this.revision || view != PageView.READER) return false
+        view = PageView.ORIGINAL
+        return true
+    }
+
     private fun refresh(): Int {
-        view = if (url != null && mode == Mode.READER) PageView.LOADING else PageView.ORIGINAL
+        // Search results are not an article: straight to the original, with no reading attempt.
+        view = if (url != null && mode == Mode.READER && searchQuery(url) == null) PageView.LOADING else PageView.ORIGINAL
         return ++revision
     }
 }

@@ -1,7 +1,40 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, renderArticle } from '../src/reader.ts';
+
+// A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
+const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
+const CONSENT_TEXT = '<p>Noi e terze parti selezionate utilizziamo cookie o tecnologie simili per finalità tecniche e, con il tuo consenso, anche per altre finalità di misurazione, pubblicità e personalizzazione dei contenuti.</p>'.repeat(6);
+const page = (banner) => new JSDOM(`<html><head><title>La cena dei piloti</title></head><body>${banner}${ARTICLE}</body></html>`, { url: 'https://example.test/sport/cena' }).window.document;
+
+test('consent banners are left out of the article', () => {
+  const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<button>Continua senza accettare</button><button>Accetta</button></div>`);
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /banchetto di fine stagione/);
+  assert.doesNotMatch(article.textContent, /terze parti/);
+  assert.ok(doc.getElementById('iubenda-cs-banner'), 'the live page keeps its banner');
+  assert.equal(isConsentWall(doc), false);
+});
+
+test('list items left empty by sanitising are dropped, with lists that end up empty', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<ul class="share"><li><button><svg></svg></button></li><li><a href="https://x.test/share"><svg></svg></a></li></ul>
+    <ul><li>uno</li><li> </li><li>due</li></ul><p>testo</p>`, 'https://example.test/a', target);
+  assert.equal(target.querySelectorAll('ul').length, 1);
+  assert.deepEqual([...target.querySelectorAll('li')].map((li) => li.textContent), ['uno', 'due']);
+});
+
+test('a consent wall that asks to subscribe is recognised', () => {
+  const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<a href="/login">ACCEDI</a><button>RIFIUTA E ABBONATI</button></div>`);
+  assert.equal(isConsentWall(doc), true);
+});
+
+test('a consent message in a frame counts as a wall, a hidden one does not', () => {
+  assert.equal(isConsentWall(page('<div id="sp_message_container_1476394"><iframe src="https://consent.example.test/"></iframe></div>')), true);
+  assert.equal(isConsentWall(page('<div id="sp_message_container_1476394" style="display: none"><iframe src="https://consent.example.test/"></iframe></div>')), false);
+});
 
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
@@ -23,4 +56,42 @@ test('rendering resolves relative URLs and strips active or remote elements', ()
   assert.equal(target.querySelector('a').href, 'https://example.test/next');
   assert.equal(target.querySelectorAll('a[href]').length, 1);
   assert.equal(target.querySelector('[onclick], script, iframe, img, form, input'), null);
+});
+
+// Links to another registrable domain get an arrow; the same site, its subdomains and in-page anchors do not.
+const arrows = (html, pageUrl) => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(html, pageUrl, target);
+  return [...target.querySelectorAll('a')].map((a) => Boolean(a.querySelector('svg.ext')));
+};
+
+test('links within the same registrable domain get no arrow, across subdomains', () => {
+  assert.deepEqual(arrows('<p><a href="https://abonnes.lemonde.fr/x">abonnés</a> <a href="/y">guida</a></p>', 'https://www.lemonde.fr/a'), [false, false]);
+  assert.deepEqual(arrows('<p><a href="https://news.bbc.co.uk/x">news</a></p>', 'https://www.bbc.co.uk/a'), [false]);
+});
+
+test('a link to another site gets an arrow next to its last word and a label for screen readers', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle('<p><a href="https://github.com/mozilla/readability">Readability di Mozilla</a></p>', 'https://www.lemonde.fr/a', target);
+  const link = target.querySelector('a');
+  const nowrap = link.querySelector('span.nowrap');
+  assert.equal(nowrap?.firstChild?.textContent, 'Mozilla');
+  assert.equal(nowrap.querySelector('svg.ext')?.getAttribute('aria-hidden'), 'true');
+  assert.equal(link.querySelector('.sr-only')?.textContent, ' (altro sito)');
+  assert.equal(link.textContent, 'Readability di Mozilla (altro sito)');
+});
+
+test('different names under github.io are different sites', () => {
+  assert.deepEqual(arrows('<p><a href="https://bar.github.io/x">bar</a> <a href="https://foo.github.io/y">foo</a></p>', 'https://foo.github.io/a'), [true, false]);
+});
+
+test('IP addresses and localhost compare the exact host name', () => {
+  assert.deepEqual(arrows('<p><a href="http://192.168.1.2/x">a</a> <a href="http://192.168.1.3/x">b</a></p>', 'http://192.168.1.2/a'), [false, true]);
+  assert.deepEqual(arrows('<p><a href="http://localhost:8080/x">a</a></p>', 'http://localhost/a'), [false]);
+});
+
+test('in-page anchors and links without a usable href get no arrow', () => {
+  assert.deepEqual(arrows('<p><a href="#note-1">1</a> <a href="javascript:alert(1)">x</a> <a>y</a></p>', 'https://example.test/a'), [false, false, false]);
 });

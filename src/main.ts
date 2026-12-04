@@ -6,26 +6,36 @@ type Article = { title: string; content: string; url: string };
 declare const letturaNative: { postMessage(message: string): void } | undefined;
 
 const main = document.querySelector('main')!;
+// The few words of this view follow the system language: Italian, or English for any other.
+const italian = navigator.language.toLowerCase().startsWith('it');
+const text = italian
+  ? { minutes: 'min di lettura', otherSite: ' (altro sito)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.' }
+  : { minutes: 'min read', otherSite: ' (other site)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.' };
+document.documentElement.lang = italian ? 'it' : 'en';
+main.querySelector('.tagline')!.textContent = text.tagline;
+main.querySelector('.help')!.textContent = text.help;
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
 (window as unknown as { lettura: object }).lettura = {
-  show(article: Article) {
+  show(article: Article, scrollY = 0) {
     const title = document.createElement('h1');
     title.textContent = article.title;
     const body = document.createElement('article');
-    renderArticle(article.content, article.url, body);
-    // "domain · N min di lettura", from the rendered text at 200 words a minute.
+    renderArticle(article.content, article.url, body, text.otherSite);
+    // "domain · N min read", from the rendered text at 200 words a minute.
     const words = (body.textContent ?? '').split(/\s+/).filter(Boolean).length;
     const meta = document.createElement('p');
     meta.className = 'meta';
-    meta.textContent = `${new URL(article.url).hostname.replace(/^www\./, '')} · ${Math.max(1, Math.ceil(words / 200))} min di lettura`;
+    meta.textContent = `${new URL(article.url).hostname.replace(/^www\./, '')} · ${Math.max(1, Math.ceil(words / 200))} ${text.minutes}`;
+    main.classList.remove('start');
     main.replaceChildren(title, meta, body);
     document.title = article.title;
-    scrollTo(0, 0);
+    scrollTo(0, scrollY); // where the reader left it, when coming back
   },
   loading() {
     const note = document.createElement('p');
-    note.textContent = 'Caricamento dell’articolo…';
+    note.textContent = text.loading;
+    main.classList.remove('start');
     main.replaceChildren(note);
   },
 };

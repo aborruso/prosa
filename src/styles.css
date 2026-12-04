@@ -70,3 +70,15 @@ main th, main td { border-bottom: 1px solid var(--border); padding: 0.4rem 0.75r
 main hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 
 .meta { font-family: var(--font-ui); font-size: 0.875rem; color: var(--muted); margin: 0 0 1.5rem; }
+
+main a .ext { width: 0.7em; height: 0.7em; margin-left: 0.18em; vertical-align: 0.05em;
+              stroke: var(--muted); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+main .nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Start screen: the wordmark, centred in the space above the bar. */
+main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 32px; }
+.brand { font-family: var(--font-text); font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -0.02em; color: var(--text); margin: 0 0 1.25rem; }
+.brand .quote { color: var(--accent); }
+.tagline { font-family: var(--font-text); font-style: italic; font-size: 20px; color: var(--quote); margin: 0 0 0.75rem; }
+.help { font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; }

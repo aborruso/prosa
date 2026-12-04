@@ -1,4 +1,4 @@
-# Lettura Browser
+# Prosa
 
 Base di progetto Tauri 2 e TypeScript per Android 10+. **Non è ancora un browser installabile.** Le funzioni di lettura e la logica di modalità sono testate separatamente; l’integrazione con gli intent Android e la WebView dei siti deve ancora essere implementata. La specifica è in `PROMPT-WINDOWS.md`.
 

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && vite build -c vite.extract.config.ts",
+    "build": "tsc && vite build && vite build -c vite.extract.config.ts && node scripts/licenses.mjs",
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
     "tauri": "tauri"
@@ -13,7 +13,8 @@
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
     "@tauri-apps/api": "^2",
-    "dompurify": "^3.5.0"
+    "dompurify": "^3.5.0",
+    "tldts": "^7.6.4"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

@@ -1,4 +1,30 @@
 <resources>
-    <string name="app_name">"Lettura Browser"</string>
-    <string name="main_activity_title">"Lettura Browser"</string>
+    <string name="app_name">Prosa</string>
+    <string name="main_activity_title">Prosa</string>
+    <string name="address_hint">Search or type an address</string>
+    <string name="more_options">More options</string>
+    <string name="reader_mode">Reading mode</string>
+    <string name="reader_active">Reading mode on. Tap for the original page</string>
+    <string name="reader_preparing">Preparing the reading view…</string>
+    <string name="reader_unavailable">Reading is not available for this page</string>
+    <string name="original_page">Original page. Tap for reading mode</string>
+    <string name="announce_reader">Reading mode</string>
+    <string name="announce_unavailable">Reading not available, original page</string>
+    <string name="announce_original">Original page</string>
+    <string name="share">Share</string>
+    <string name="copy_link">Copy link</string>
+    <string name="open_elsewhere">Open in another browser</string>
+    <string name="back_to_top">Back to top</string>
+    <string name="about">About Prosa</string>
+    <string name="about_label">About</string>
+    <string name="back">Back</string>
+    <string name="tagline_version">The web, for reading · version %1$s</string>
+    <string name="about_reading">Prosa opens every page in reading mode: what remains is the text, set to be read. Menus, banners and cookie pop-ups stay out.</string>
+    <string name="about_original">If you need the page as it is, one tap on the book next to the address shows it.</string>
+    <string name="about_private">Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo.</string>
+    <string name="about_fonts">Typefaces: Literata, Atkinson Hyperlegible</string>
+    <string name="about_licenses">Open source licences</string>
+    <string name="signature_by">An idea by</string>
+    <string name="write_to">Write to Andrea Borruso</string>
+    <string name="copy">Copy</string>
 </resources>

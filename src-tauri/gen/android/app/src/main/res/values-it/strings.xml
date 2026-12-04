@@ -1,0 +1,28 @@
+<resources>
+    <string name="address_hint">Cerca o scrivi un indirizzo</string>
+    <string name="more_options">Altre opzioni</string>
+    <string name="reader_mode">Modalità lettura</string>
+    <string name="reader_active">Modalità lettura attiva. Tocca per la pagina originale</string>
+    <string name="reader_preparing">Preparazione della lettura…</string>
+    <string name="reader_unavailable">Lettura non disponibile per questa pagina</string>
+    <string name="original_page">Pagina originale. Tocca per la modalità lettura</string>
+    <string name="announce_reader">Modalità lettura</string>
+    <string name="announce_unavailable">Lettura non disponibile, pagina originale</string>
+    <string name="announce_original">Pagina originale</string>
+    <string name="share">Condividi</string>
+    <string name="copy_link">Copia link</string>
+    <string name="open_elsewhere">Apri in altro browser</string>
+    <string name="back_to_top">Torna all\'inizio</string>
+    <string name="about">Informazioni su Prosa</string>
+    <string name="about_label">Informazioni</string>
+    <string name="back">Indietro</string>
+    <string name="tagline_version">Il web, da leggere · versione %1$s</string>
+    <string name="about_reading">Prosa apre ogni pagina in modalità lettura: resta il testo, composto per essere letto. Menu, banner e finestre dei cookie restano fuori.</string>
+    <string name="about_original">Se ti serve la pagina com\'è, un tocco sul libro accanto all\'indirizzo la mostra.</string>
+    <string name="about_private">L\'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo quando cerchi qualcosa dalla barra, la ricerca passa da DuckDuckGo.</string>
+    <string name="about_fonts">Caratteri: Literata, Atkinson Hyperlegible</string>
+    <string name="about_licenses">Licenze open source</string>
+    <string name="signature_by">Un\'idea di</string>
+    <string name="write_to">Scrivi ad Andrea Borruso</string>
+    <string name="copy">Copia</string>
+</resources>

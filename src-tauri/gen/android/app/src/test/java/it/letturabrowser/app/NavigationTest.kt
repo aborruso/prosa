@@ -47,6 +47,23 @@ class NavigationTest {
     }
 
     @Test
+    fun aConsentWallAfterTheArticleShowsTheOriginalForThatPageOnly() {
+        val nav = Navigation()
+        val a = nav.navigate(page("a"), Origin.EXTERNAL)
+        nav.finishExtraction(a, true)
+        assertTrue(nav.consentWall(a))
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertEquals(Mode.READER, nav.mode)
+        assertFalse(nav.consentWall(a))
+        val b = nav.navigate(page("b"), Origin.INTERNAL)
+        assertFalse(nav.consentWall(a))
+        nav.finishExtraction(b, true)
+        assertEquals(PageView.READER, nav.view)
+        nav.switchMode(Mode.ORIGINAL)
+        assertFalse(nav.consentWall(b))
+    }
+
+    @Test
     fun extractionResultsAreInvalidatedByANewPageOrMode() {
         val nav = Navigation()
         val a = nav.navigate(page("a"), Origin.EXTERNAL)
@@ -55,5 +72,15 @@ class NavigationTest {
         nav.switchMode(Mode.ORIGINAL)
         assertFalse(nav.finishExtraction(b, true))
         assertEquals(PageView.ORIGINAL, nav.view)
+    }
+
+    @Test
+    fun searchResultsShowAsTheOriginalAndAResultOpensInReading() {
+        val nav = Navigation()
+        nav.navigate("https://duckduckgo.com/?q=readability+mozilla&kae=d", Origin.INTERNAL)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertEquals(Mode.READER, nav.mode)
+        nav.navigate("https://github.com/mozilla/readability", Origin.INTERNAL)
+        assertEquals(PageView.LOADING, nav.view)
     }
 }

@@ -10,4 +10,5 @@
     <color name="textMuted">#6B665D</color>
     <color name="accent">#1E6A61</color>
     <color name="onAccent">#FFFFFF</color>
+    <color name="ic_launcher_background">#1E6A61</color>
 </resources>

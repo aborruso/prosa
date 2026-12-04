@@ -1,5 +1,6 @@
 import { Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
+import { getDomain } from 'tldts';
 
 export function webUrl(value: string, base?: string): URL | null {
   try {
@@ -11,12 +12,68 @@ export function webUrl(value: string, base?: string): URL | null {
   }
 }
 
+// Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
+// Sourcepoint, Quantcast, Usercentrics, Cookiebot.
+const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog';
+const SUBSCRIBE = /abbona|abonn|subscri|suscri/i;
+
+/**
+ * A visible consent message that offers a subscription instead of refusing (accept or pay),
+ * or whose choices sit in a frame that cannot be read. The person decides there, on the original page.
+ */
+export function isConsentWall(page: Document) {
+  const view = page.defaultView!;
+  return [...page.querySelectorAll(CONSENT_SELECTOR)].some((box) => {
+    const style = view.getComputedStyle(box);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (box.querySelector('iframe')) return true;
+    return [...box.querySelectorAll('button, a, [role="button"]')].some((choice) => SUBSCRIBE.test(choice.textContent ?? ''));
+  });
+}
+
 export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
+  // Leave consent banners out, or their text can outweigh a short article.
+  copy.querySelectorAll(CONSENT_SELECTOR).forEach((box) => box.remove());
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
 }
 
-export function renderArticle(html: string, pageUrl: string, target: HTMLElement) {
+// The registrable domain (Public Suffix List, private entries too: foo.github.io is not bar.github.io);
+// IP addresses and localhost have none, so their exact host name stands in.
+const site = (url: URL) => getDomain(url.href, { allowPrivateDomains: true }) ?? url.hostname;
+
+/** A small arrow after the link's last word (kept on its line), and a label for screen readers. */
+function markOtherSite(link: Element, label: string) {
+  const doc = link.ownerDocument;
+  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'ext');
+  for (const d of ['M7 17L17 7', 'M8 7h9v9']) {
+    const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  const walker = doc.createTreeWalker(link, 4 /* NodeFilter.SHOW_TEXT */);
+  let last: Text | null = null;
+  while (walker.nextNode()) if (walker.currentNode.textContent!.trim()) last = walker.currentNode as Text;
+  if (last) {
+    const word = last.data.search(/\S+\s*$/);
+    const tail = word > 0 ? last.splitText(word) : last;
+    const nowrap = doc.createElement('span');
+    nowrap.className = 'nowrap';
+    tail.parentNode!.insertBefore(nowrap, tail);
+    nowrap.append(tail, svg);
+  } else {
+    link.append(svg);
+  }
+  const hidden = doc.createElement('span');
+  hidden.className = 'sr-only';
+  hidden.textContent = label;
+  link.append(hidden);
+}
+
+export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)') {
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
     ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul'],
@@ -26,10 +83,24 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     RETURN_DOM_FRAGMENT: true,
   });
 
+  const page = webUrl(pageUrl);
   for (const link of fragment.querySelectorAll('a[href]')) {
-    const url = webUrl(link.getAttribute('href')!, pageUrl);
-    if (url) link.setAttribute('href', url.href);
-    else link.removeAttribute('href');
+    const href = link.getAttribute('href')!;
+    const url = webUrl(href, pageUrl);
+    if (!url) {
+      link.removeAttribute('href');
+      continue;
+    }
+    link.setAttribute('href', url.href);
+    const text = link.textContent?.trim();
+    if (text && page && !href.startsWith('#') && site(url) !== site(page)) markOtherSite(link, otherSite);
+  }
+  // Share buttons and icons lose their content to the sanitiser and would show as bare bullets.
+  for (const item of fragment.querySelectorAll('li')) {
+    if (!item.textContent?.trim()) item.remove();
+  }
+  for (const list of fragment.querySelectorAll('ul, ol')) {
+    if (!list.querySelector('li')) list.remove();
   }
   target.replaceChildren(fragment);
 }

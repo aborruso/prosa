@@ -11,7 +11,7 @@
         android:theme="@style/Theme.lettura_browser"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|fontScale"
             android:launchMode="singleTask"
             android:label="@string/main_activity_title"
             android:name=".MainActivity"
@@ -24,6 +24,11 @@
             </intent-filter>
         </activity>
         <!-- Links from other apps arrive here, in a task of its own, and go on to MainActivity -->
+        <activity
+            android:name=".InfoActivity"
+            android:exported="false"
+            android:label="@string/about"
+            android:theme="@style/Theme.lettura_browser" />
         <activity
             android:name=".LinkActivity"
             android:exported="true"
