@@ -28,6 +28,6 @@ Prosa runs on Android 10 or later. It is not on the Play Store: the app file (AP
 
 ## Who made it
 
-An idea by Andrea Borruso. To write about Prosa: aborruso+prosa@gmail.com
+An idea by Andrea Borruso. For questions, ideas or problems, [open an issue](https://github.com/aborruso/prosa/issues).
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
