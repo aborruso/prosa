@@ -14,6 +14,7 @@
     <string name="share">Condividi</string>
     <string name="copy_link">Copia link</string>
     <string name="open_elsewhere">Apri in altro browser</string>
+    <string name="no_other_browser">Non ci sono altri browser installati</string>
     <string name="back_to_top">Torna all\'inizio</string>
     <string name="about">Informazioni su Prosa</string>
     <string name="about_label">Informazioni</string>

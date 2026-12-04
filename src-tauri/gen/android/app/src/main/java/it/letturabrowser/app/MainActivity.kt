@@ -4,9 +4,9 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -413,10 +413,16 @@ class MainActivity : TauriActivity() {
         }
         action(box, R.drawable.ic_open_in_new, R.string.open_elsewhere, url != null) {
             dialog.dismiss()
-            // Leave this app out of the list, or the link would come straight back here.
-            val chooser = Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(page)), null)
-                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
-            startActivity(chooser)
+            // Asked plainly, Android answers a web link with the default browser only, which is this app:
+            // list every browser (MATCH_ALL), leave this app out and offer the others by name.
+            // The system chooser shows at most three of them.
+            val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+            val browsers = packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL)
+                .map { it.activityInfo }.filter { it.packageName != packageName }
+                .map { Intent(view).setClassName(it.packageName, it.name) }
+            if (browsers.isEmpty()) Snackbar.make(bar, R.string.no_other_browser, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
+            else startActivity(Intent.createChooser(browsers.first(), null)
+                .putExtra(Intent.EXTRA_INITIAL_INTENTS, browsers.drop(1).toTypedArray()))
         }
         divider(box)
         action(box, R.drawable.ic_text_size, R.string.text_appearance, true, R.drawable.ic_chevron_right) {
