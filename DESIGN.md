@@ -228,12 +228,12 @@ components:
     rounded: "{rounded.full}"
     size: 48px
   reading-button-original:
-    backgroundColor: transparent
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
     rounded: "{rounded.full}"
     size: 48px
   reading-button-unavailable:
-    backgroundColor: transparent
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.secondary}"
     rounded: "{rounded.full}"
     size: 48px
@@ -261,7 +261,7 @@ components:
     rounded: "{rounded.full}"
     height: 52px
   button-secondary:
-    backgroundColor: transparent
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
     rounded: "{rounded.full}"
     height: 52px
