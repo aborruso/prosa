@@ -28,6 +28,15 @@ class Navigation(private val alwaysReader: (String) -> Boolean = { false }) {
         return true
     }
 
+    /**
+     * The page loaded itself again at the same URL (a "checking your connection" page that reloads, for instance).
+     * If reading had failed on it, try again: the reloaded page may be the article.
+     */
+    fun reloaded(): Int {
+        if (mode == Mode.READER && view == PageView.ORIGINAL) return refresh()
+        return revision
+    }
+
     /** A consent wall appeared after the article was shown: the original page, for this page only. */
     fun consentWall(revision: Int): Boolean {
         if (revision != this.revision || view != PageView.READER) return false
