@@ -24,6 +24,22 @@
             </intent-filter>
         </activity>
         <!-- Links from other apps arrive here, in a task of its own, and go on to MainActivity -->
+        <!-- "Quote card" in the text selection menu, here and in other apps (exported: the WebView lists only exported actions) -->
+        <activity
+            android:name=".CartolinaActivity"
+            android:label="@string/cartolina"
+            android:exported="true"
+            android:theme="@style/Theme.lettura_browser">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false"
+            android:label="@string/history" />
         <activity
             android:name=".InfoActivity"
             android:exported="false"

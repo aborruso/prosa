@@ -2,6 +2,7 @@ import './styles.css';
 import { renderArticle } from './reader';
 
 type Article = { title: string; content: string; url: string };
+type Prefs = { size: number; font: string; theme: string };
 // Injected by MainActivity only into this local page (origin http://tauri.localhost).
 declare const letturaNative: { postMessage(message: string): void } | undefined;
 
@@ -16,8 +17,19 @@ main.querySelector('.tagline')!.textContent = text.tagline;
 main.querySelector('.help')!.textContent = text.help;
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
+/** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */
+function style(prefs: Prefs) {
+  const root = document.documentElement;
+  root.style.setProperty('--size', `${prefs.size}px`);
+  root.style.setProperty('--font-text', prefs.font === 'atkinson' ? 'var(--font-ui)' : '"Literata", Georgia, serif');
+  root.classList.toggle('light', prefs.theme === 'light');
+  root.classList.toggle('dark', prefs.theme === 'dark');
+}
+
 (window as unknown as { lettura: object }).lettura = {
-  show(article: Article, scrollY = 0) {
+  style,
+  show(article: Article, prefs: Prefs, scrollY = 0) {
+    style(prefs);
     const title = document.createElement('h1');
     title.textContent = article.title;
     const body = document.createElement('article');

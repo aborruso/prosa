@@ -7,7 +7,7 @@ export function extract() {
   if (!isProbablyReaderable(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content) return null;
-  return { title: article.title ?? document.title, content: article.content, url: location.href };
+  return { title: article.title ?? document.title, content: article.content, url: location.href, lang: document.documentElement.lang };
 }
 
 // Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.

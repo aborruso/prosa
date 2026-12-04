@@ -4,14 +4,15 @@ enum class Mode { READER, ORIGINAL }
 enum class PageView { LOADING, READER, ORIGINAL }
 enum class Origin { EXTERNAL, INTERNAL }
 
-class Navigation {
+/** [alwaysReader] tells whether the user chose "always open in reading" for a URL's site. */
+class Navigation(private val alwaysReader: (String) -> Boolean = { false }) {
     var revision = 0; private set
     var mode = Mode.READER; private set
     var url: String? = null; private set
     var view = PageView.ORIGINAL; private set
 
     fun navigate(url: String, origin: Origin): Int {
-        if (origin == Origin.EXTERNAL) mode = Mode.READER
+        if (origin == Origin.EXTERNAL || alwaysReader(url)) mode = Mode.READER
         this.url = url
         return refresh()
     }

@@ -170,7 +170,9 @@ class InfoActivity : AppCompatActivity() {
         try {
             startActivity(Intent.createChooser(mail, null))
         } catch (e: ActivityNotFoundException) {
-            Snackbar.make(anchor, address, Snackbar.LENGTH_LONG).setAction(R.string.copy) {
+            Snackbar.make(anchor, address, Snackbar.LENGTH_LONG)
+                .setBackgroundTint(getColor(R.color.text)).setTextColor(getColor(R.color.bar)).setActionTextColor(getColor(R.color.bar))
+                .setAction(R.string.copy) {
                 (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("email", address))
             }.show()
         }

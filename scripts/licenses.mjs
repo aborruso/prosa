@@ -51,9 +51,9 @@ for (const [name, file] of [['Literata', 'OFL-Literata.txt'], ['Atkinson Hyperle
 }
 
 writeFileSync(join(out, 'index.json'), JSON.stringify(entries, null, 1));
-// The native About screen uses Literata and Atkinson Hyperlegible Next: Android needs the TTF, not the woff2.
+// The native About screen and the quote cards use Literata and Atkinson Hyperlegible Next: Android needs the TTF, not the woff2.
 mkdirSync('src-tauri/gen/android/app/src/main/assets/fonts', { recursive: true });
-for (const font of ['Literata.ttf', 'AtkinsonHyperlegibleNext.ttf']) {
+for (const font of ['Literata.ttf', 'Literata-Italic.ttf', 'AtkinsonHyperlegibleNext.ttf']) {
   copyFileSync(`src/assets/fonts/${font}`, `src-tauri/gen/android/app/src/main/assets/fonts/${font}`);
 }
 console.log(`${entries.length} licences written to ${out}`);

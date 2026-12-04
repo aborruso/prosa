@@ -14,9 +14,13 @@
   --size: 1.1875rem;          /* 19px */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141417; --text: #E7E4DD; --muted: #A29E95; --quote: #CFCBC2;
+  :root:not(.light) { --bg: #141417; --text: #E7E4DD; --muted: #A29E95; --quote: #CFCBC2;
           --code-bg: #1F1F24; --border: #2C2C33; --accent: #8FD0C5; }
 }
+/* Theme forced from the app menu: a class on <html> set by main.ts. */
+:root.dark { --bg: #141417; --text: #E7E4DD; --muted: #A29E95; --quote: #CFCBC2;
+             --code-bg: #1F1F24; --border: #2C2C33; --accent: #8FD0C5; color-scheme: dark; }
+:root.light { color-scheme: light; }
 
 html { background: var(--bg); color: var(--text); }
 body { margin: 0; }
@@ -78,7 +82,7 @@ main .nowrap { white-space: nowrap; }
 
 /* Start screen: the wordmark, centred in the space above the bar. */
 main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 32px; }
-.brand { font-family: var(--font-text); font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -0.02em; color: var(--text); margin: 0 0 1.25rem; }
+.brand { font-family: "Literata", Georgia, serif; font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -0.02em; color: var(--text); margin: 0 0 1.25rem; }
 .brand .quote { color: var(--accent); }
-.tagline { font-family: var(--font-text); font-style: italic; font-size: 20px; color: var(--quote); margin: 0 0 0.75rem; }
+.tagline { font-family: "Literata", Georgia, serif; font-style: italic; font-size: 20px; color: var(--quote); margin: 0 0 0.75rem; }
 .help { font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; }

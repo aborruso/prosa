@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -16,6 +17,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -34,20 +36,31 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.text.TextUtils
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.materialswitch.MaterialSwitch
+import org.json.JSONObject
+import java.util.concurrent.Executors
 
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val WALL_CHECKS = 10 // one a second after the article is shown
 private const val READER_ORIGIN = "http://tauri.localhost"
+private const val PAGE_TEXT_SCRIPT =
+    "({title: document.title, text: document.body ? document.body.innerText : '', lang: document.documentElement.lang})"
 
 /** Only http(s) URLs without credentials may reach the site view. */
 private fun webUrl(value: String?): String? {
@@ -57,7 +70,15 @@ private fun webUrl(value: String?): String? {
 }
 
 class MainActivity : TauriActivity() {
-    private val nav = Navigation()
+    private val prefs by lazy { Prefs(this) }
+    private val nav = Navigation { prefs.alwaysReader(it) }
+    private val history by lazy { HistoryDb(this) }
+    private val io = Executors.newSingleThreadExecutor() // history reads and writes, never on the main thread
+    // An entry tapped in the history opens like a link from another app; a search is redone in the current theme.
+    private val historyScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val url = result.data?.getStringExtra(EXTRA_URL) ?: return@registerForActivityResult
+        webUrl(searchQuery(url)?.let { searchUrl(it) } ?: url)?.let { open(it, Origin.EXTERNAL) }
+    }
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var site: WebView
     private lateinit var urlBar: EditText
@@ -66,6 +87,10 @@ class MainActivity : TauriActivity() {
     private lateinit var bar: LinearLayout
     private lateinit var toTop: ImageButton
     private lateinit var progress: View
+    private lateinit var line: View
+    private var night = 0 // the UI_MODE_NIGHT_* the views are coloured for
+    private var sheet: BottomSheetDialog? = null // the ⋮ panel, while open
+    private var sheetAppearance = false // it shows "Text appearance"
     private val extractBundle by lazy { assets.open("extract.js").bufferedReader().use { it.readText() } }
     private val extractScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.extract();})()" }
     private val wallScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.wall();})()" }
@@ -88,9 +113,17 @@ class MainActivity : TauriActivity() {
 
     override val handleBackNavigation = false
 
+    // The forced theme must be set before AppCompat fixes the activity's configuration, which happens here.
+    override fun attachBaseContext(newBase: Context) {
+        Prefs(newBase).applyTheme()
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        io.execute { history.prune(System.currentTimeMillis()) }
 
         site = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -105,12 +138,8 @@ class MainActivity : TauriActivity() {
             imeOptions = EditorInfo.IME_ACTION_GO
             inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
             textSize = 16f
-            setTextColor(getColor(R.color.text))
-            setHintTextColor(getColor(R.color.textMuted))
-            background = addressBackground(false)
             setPaddingRelative(dp(16).toInt(), 0, dp(16).toInt(), 0)
             compoundDrawablePadding = dp(8).toInt()
-            compoundDrawableTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
             setOnEditorActionListener { _, actionId, event ->
                 val go = actionId == EditorInfo.IME_ACTION_GO || event?.keyCode == KeyEvent.KEYCODE_ENTER
                 if (go) openTyped(text.toString())
@@ -139,12 +168,11 @@ class MainActivity : TauriActivity() {
 
         menu = ImageButton(this).apply {
             setImageResource(R.drawable.ic_more_vert)
-            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
             val ripple = TypedValue()
             theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
             setBackgroundResource(ripple.resourceId)
             contentDescription = getString(R.string.more_options)
-            setOnClickListener { showMenu(it) }
+            setOnClickListener { showMenu() }
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -178,6 +206,7 @@ class MainActivity : TauriActivity() {
             if (!isMainFrame || data == null) return@addWebMessageListener
             if (data == "ready") {
                 readerReady = true
+                pushPrefs() // also for the start screen, which has no article
                 syncReader()
             } else {
                 webUrl(data)?.let { open(it, Origin.INTERNAL) }
@@ -198,6 +227,17 @@ class MainActivity : TauriActivity() {
         site.settings.textZoom = zoom
         reader?.settings?.textZoom = zoom
         urlBar.textSize = 16f
+        // The theme changed (system, or forced from the menu): the activity stays, so its views are recoloured.
+        val mode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (mode != night) {
+            night = mode
+            recolor()
+            sheet?.let { open ->
+                val appearance = sheetAppearance
+                open.dismiss()
+                showMenu(appearance)
+            }
+        }
     }
 
     // Tauri hands over its WebView here: wrap it with the URL bar, the toggle and the site view.
@@ -206,19 +246,12 @@ class MainActivity : TauriActivity() {
         val gap = dp(8).toInt()
         bar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(getColor(R.color.bar))
             addView(urlBar, LinearLayout.LayoutParams(0, control, 1f))
             addView(toggle, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
             addView(menu, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
         }
         toTop = ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_up)
-            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(getColor(R.color.pill))
-                setStroke(dp(1).toInt(), getColor(R.color.border))
-            }
             elevation = dp(4)
             contentDescription = getString(R.string.back_to_top)
             visibility = View.GONE
@@ -226,7 +259,6 @@ class MainActivity : TauriActivity() {
         }
         // Reading progress: a 2dp line on the top edge of the bar, scaled from the left.
         progress = View(this).apply {
-            setBackgroundColor(getColor(R.color.accent))
             pivotX = 0f
             scaleX = 0f
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -237,7 +269,7 @@ class MainActivity : TauriActivity() {
             addView(toTop, FrameLayout.LayoutParams(control, control, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(16).toInt(), dp(16).toInt()) })
             addView(progress, FrameLayout.LayoutParams(MATCH_PARENT, dp(2).toInt(), Gravity.BOTTOM))
         }
-        val line = View(this).apply { setBackgroundColor(getColor(R.color.border)) }
+        line = View(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(views, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -254,7 +286,32 @@ class MainActivity : TauriActivity() {
         super.setContentView(root)
         // Opened from the icon, without a link: ready to type an address.
         if (nav.url == null) urlBar.requestFocus()
+        recolor()
         update()
+    }
+
+    /** Every colour of the bar and its buttons, from the current theme. */
+    private fun recolor() {
+        // Status bar icons and the strip behind them follow the app's theme, which may differ from the system's.
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { night == Configuration.UI_MODE_NIGHT_YES }
+        enableEdgeToEdge(style, style)
+        window.decorView.setBackgroundColor(getColor(R.color.bar))
+        bar.setBackgroundColor(getColor(R.color.bar))
+        line.setBackgroundColor(getColor(R.color.border))
+        urlBar.setTextColor(getColor(R.color.text))
+        urlBar.setHintTextColor(getColor(R.color.textMuted))
+        urlBar.background = addressBackground(urlBar.hasFocus())
+        urlBar.compoundDrawableTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
+        menu.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+        toTop.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+        toTop.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(getColor(R.color.pill))
+            setStroke(dp(1).toInt(), getColor(R.color.border))
+        }
+        progress.setBackgroundColor(getColor(R.color.accent))
+        styleToggle()
+        if (!urlBar.hasFocus()) showAddress()
     }
 
     /** Pill behind the address; a 2dp accent ring while typing. */
@@ -264,32 +321,243 @@ class MainActivity : TauriActivity() {
         if (focused) setStroke(dp(2).toInt(), getColor(R.color.accent))
     }
 
-    private fun showMenu(anchor: View) {
-        val url = nav.url ?: ""
-        PopupMenu(this, anchor).apply {
-            menu.add(R.string.share).setEnabled(nav.url != null).setOnMenuItemClickListener {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
-                startActivity(Intent.createChooser(send, null))
-                true
-            }
-            menu.add(R.string.copy_link).setEnabled(nav.url != null).setOnMenuItemClickListener {
-                (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", url))
-                true
-            }
-            menu.add(R.string.open_elsewhere).setEnabled(nav.url != null).setOnMenuItemClickListener {
-                // Leave this app out of the list, or the link would come straight back here.
-                val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                val chooser = Intent.createChooser(view, null)
-                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this@MainActivity, MainActivity::class.java)))
-                startActivity(chooser)
-                true
-            }
-            menu.add(R.string.about).setOnMenuItemClickListener {
-                startActivity(Intent(this@MainActivity, InfoActivity::class.java))
-                true
-            }
-            show()
+    private fun px(value: Int) = dp(value).toInt()
+
+    /** The ⋮ panel from the bottom: the basic menu, or "Text appearance" in its place (never a second panel). */
+    private fun showMenu(appearance: Boolean = false) {
+        val dialog = BottomSheetDialog(this)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(20), 0, px(20), px(16))
         }
+        // Back on "Text appearance" goes to the basic menu; on the basic menu it closes the panel.
+        val back = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = fillMenu(dialog, box, this)
+        }
+        dialog.onBackPressedDispatcher.addCallback(back)
+        if (appearance) fillAppearance(dialog, box, back) else fillMenu(dialog, box, back)
+        dialog.setContentView(box)
+        dialog.setOnDismissListener { if (sheet == dialog) sheet = null }
+        sheet = dialog
+        dialog.show()
+        // On the sheet itself, so the colour also fills the space it leaves for the gesture bar;
+        // after its first layout, where the bottom sheet behaviour sets its own background.
+        val r = dp(20)
+        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.doOnLayout {
+            it.background = GradientDrawable().apply {
+                setColor(getColor(R.color.bar))
+                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+            }
+        }
+    }
+
+    private fun startPanel(box: LinearLayout, back: OnBackPressedCallback, appearance: Boolean) {
+        back.isEnabled = appearance
+        sheetAppearance = appearance
+        box.removeAllViews()
+        val handle = View(this).apply {
+            background = GradientDrawable().apply { cornerRadius = dp(2); setColor(getColor(R.color.textMuted)) }
+        }
+        box.addView(handle, LinearLayout.LayoutParams(px(36), px(4)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setMargins(0, px(10), 0, px(10))
+        })
+    }
+
+    private fun fillMenu(dialog: BottomSheetDialog, box: LinearLayout, back: OnBackPressedCallback) {
+        startPanel(box, back, false)
+        val url = nav.url
+        if (url != null) {
+            val domain = siteOf(url) ?: url
+            val initial = TextView(this).apply {
+                text = domain.take(1).uppercase()
+                gravity = Gravity.CENTER
+                textSize = 16f
+                typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+                setTextColor(getColor(R.color.text))
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.pill)) }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(pageTitle(), 16f, R.color.text, 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+                addView(label(domain, 14f, R.color.textMuted))
+            }
+            box.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, px(4), 0, px(12))
+                addView(initial, px(40), px(40))
+                addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(12) })
+            })
+            divider(box)
+        }
+        val page = url ?: ""
+        action(box, R.drawable.ic_history, R.string.history, true) {
+            dialog.dismiss()
+            historyScreen.launch(Intent(this, HistoryActivity::class.java))
+        }
+        action(box, R.drawable.ic_share, R.string.share, url != null) {
+            dialog.dismiss()
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, page), null))
+        }
+        action(box, R.drawable.ic_link, R.string.copy_link, url != null) {
+            dialog.dismiss()
+            (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", page))
+        }
+        action(box, R.drawable.ic_open_in_new, R.string.open_elsewhere, url != null) {
+            dialog.dismiss()
+            // Leave this app out of the list, or the link would come straight back here.
+            val chooser = Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(page)), null)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
+            startActivity(chooser)
+        }
+        divider(box)
+        action(box, R.drawable.ic_text_size, R.string.text_appearance, true, R.drawable.ic_chevron_right) {
+            fillAppearance(dialog, box, back)
+        }
+        action(box, R.drawable.ic_info, R.string.about, true) {
+            dialog.dismiss()
+            startActivity(Intent(this, InfoActivity::class.java))
+        }
+    }
+
+    /** Title for the panel header: the article's when reading, else the page's. */
+    private fun pageTitle(): String {
+        val fromArticle = article?.takeIf { nav.view == PageView.READER }?.let { JSONObject(it).optString("title") }
+        return fromArticle?.takeIf { it.isNotBlank() } ?: site.title?.takeIf { it.isNotBlank() } ?: nav.url ?: ""
+    }
+
+    private fun fillAppearance(dialog: BottomSheetDialog, box: LinearLayout, back: OnBackPressedCallback) {
+        startPanel(box, back, true)
+        val arrow = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            contentDescription = getString(R.string.back)
+            setOnClickListener { fillMenu(dialog, box, back) }
+        }
+        val title = label(getString(R.string.text_appearance), 16f, R.color.text, 600)
+        ViewCompat.setAccessibilityHeading(title, true)
+        box.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(arrow, px(48), px(48))
+            addView(title, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = px(4) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { marginStart = -px(12) })
+
+        section(box, R.string.text_size)
+        val value = label("${prefs.size}", 16f, R.color.text, 600).apply { gravity = Gravity.CENTER }
+        val smaller = pill("A−", false)
+        val larger = pill("A+", false)
+        smaller.contentDescription = getString(R.string.text_smaller)
+        larger.contentDescription = getString(R.string.text_larger)
+        fun refresh() {
+            value.text = "${prefs.size}"
+            smaller.isEnabled = prefs.size > SIZE_MIN
+            larger.isEnabled = prefs.size < SIZE_MAX
+            smaller.alpha = if (smaller.isEnabled) 1f else 0.4f
+            larger.alpha = if (larger.isEnabled) 1f else 0.4f
+        }
+        smaller.setOnClickListener { prefs.size -= 1; refresh(); pushPrefs() }
+        larger.setOnClickListener { prefs.size += 1; refresh(); pushPrefs() }
+        refresh()
+        box.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(smaller, LinearLayout.LayoutParams(0, px(48), 1f))
+            addView(value, LinearLayout.LayoutParams(px(64), WRAP_CONTENT))
+            addView(larger, LinearLayout.LayoutParams(0, px(48), 1f))
+        })
+
+        section(box, R.string.typeface)
+        choices(box, listOf("literata" to "Literata", "atkinson" to "Atkinson"), prefs.font) { prefs.font = it; pushPrefs() }
+
+        section(box, R.string.theme)
+        val themes = listOf("system" to getString(R.string.theme_system), "light" to getString(R.string.theme_light), "dark" to getString(R.string.theme_dark))
+        choices(box, themes, prefs.theme) { prefs.theme = it; pushPrefs() }
+
+        // Per site, so not for search results, nor without a page.
+        val url = nav.url
+        if (url != null && searchQuery(url) == null) {
+            box.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, px(12)))
+            divider(box)
+            val switch = MaterialSwitch(this).apply {
+                text = getString(R.string.always_reader)
+                textSize = 16f
+                setTextColor(getColor(R.color.text))
+                isChecked = prefs.alwaysReader(url)
+                val checked = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+                trackTintList = ColorStateList(checked, intArrayOf(getColor(R.color.accent), getColor(R.color.pill)))
+                trackDecorationTintList = ColorStateList(checked, intArrayOf(getColor(R.color.accent), getColor(R.color.textMuted)))
+                thumbTintList = ColorStateList(checked, intArrayOf(getColor(R.color.onAccent), getColor(R.color.textMuted)))
+                setOnCheckedChangeListener { _, on -> prefs.setAlwaysReader(url, on) }
+            }
+            box.addView(switch, LinearLayout.LayoutParams(MATCH_PARENT, px(56)))
+            box.addView(label(siteOf(url) ?: url, 14f, R.color.textMuted))
+        }
+    }
+
+    private fun label(text: String, size: Float, color: Int, weight: Int = 400) = TextView(this).apply {
+        this.text = text
+        textSize = size
+        setTextColor(getColor(color))
+        if (weight != 400) typeface = Typeface.create(Typeface.DEFAULT, weight, false)
+    }
+
+    private fun section(box: LinearLayout, text: Int) {
+        box.addView(label(getString(text), 14f, R.color.textMuted).apply { setPadding(0, px(16), 0, px(8)) })
+    }
+
+    private fun divider(box: LinearLayout) {
+        box.addView(View(this).apply { setBackgroundColor(getColor(R.color.border)) }, LinearLayout.LayoutParams(MATCH_PARENT, px(1)))
+    }
+
+    /** A 56dp row: 24dp muted icon, 16sp label, an optional icon at the end. Greyed out when not enabled. */
+    private fun action(box: LinearLayout, icon: Int, text: Int, enabled: Boolean, end: Int? = null, onClick: () -> Unit) {
+        val ripple = TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+        val muted = ColorStateList.valueOf(getColor(R.color.textMuted))
+        box.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(ripple.resourceId)
+            setOnClickListener { onClick() }
+            isEnabled = enabled
+            alpha = if (enabled) 1f else 0.4f
+            addView(ImageView(context).apply { setImageResource(icon); imageTintList = muted }, px(24), px(24))
+            addView(label(getString(text), 16f, R.color.text), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(16) })
+            if (end != null) addView(ImageView(context).apply { setImageResource(end); imageTintList = muted }, px(24), px(24))
+        }, LinearLayout.LayoutParams(MATCH_PARENT, px(56)))
+    }
+
+    /** A 48dp rounded button; the selected one is filled with the accent. */
+    private fun pill(text: String, selected: Boolean) = label(text, 16f, R.color.text).apply {
+        gravity = Gravity.CENTER
+        stylePill(this, selected)
+    }
+
+    private fun stylePill(view: TextView, selected: Boolean) {
+        view.isSelected = selected
+        view.setTextColor(getColor(if (selected) R.color.onAccent else R.color.text))
+        view.background = GradientDrawable().apply { cornerRadius = dp(24); setColor(getColor(if (selected) R.color.accent else R.color.pill)) }
+    }
+
+    /** One choice among a few, as a row of pills. */
+    private fun choices(box: LinearLayout, options: List<Pair<String, String>>, current: String, onPick: (String) -> Unit) {
+        val row = LinearLayout(this)
+        val pills = options.map { (key, text) -> pill(text, key == current).also { it.tag = key } }
+        for (p in pills) {
+            p.setOnClickListener {
+                for (other in pills) stylePill(other, other == p)
+                onPick(p.tag as String)
+            }
+            row.addView(p, LinearLayout.LayoutParams(0, px(48), 1f).apply { if (p != pills.first()) marginStart = px(8) })
+        }
+        box.addView(row)
+    }
+
+    /** Applies size, typeface and theme to the reader view without re-rendering it. */
+    private fun pushPrefs() {
+        if (readerReady) reader?.evaluateJavascript("lettura.style(${prefs.json()})", null)
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -454,14 +722,13 @@ class MainActivity : TauriActivity() {
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
-    /** Address without scheme: host in semibold, the rest muted; a lock only for https. */
     /**
      * DuckDuckGo results for the text, coloured like Prosa through DuckDuckGo's documented URL parameters
      * for the app's current theme. Never k1 (ads) or ko (header): their documentation asks apps to keep them.
      */
     private fun searchUrl(text: String): String? {
         val query = text.trim().ifEmpty { return null }
-        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = night == Configuration.UI_MODE_NIGHT_YES
         val look = if (dark) {
             listOf("kae" to "d", "k7" to "141417", "kj" to "141417", "k8" to "E7E4DD", "k9" to "8FD0C5", "kx" to "A29E95", "kaa" to "A29E95")
         } else {
@@ -473,6 +740,7 @@ class MainActivity : TauriActivity() {
         return builder.build().toString()
     }
 
+    /** Address without scheme: host in semibold, the rest muted; a lock only for https. Search results show the searched text. */
     private fun showAddress() {
         val url = nav.url
         val query = searchQuery(url)
@@ -498,6 +766,7 @@ class MainActivity : TauriActivity() {
 
     /** Remembers how far the page being left was read; a page reached with Back opens there again. */
     private fun leavePage(next: String) {
+        io.execute { CurrentArticle.clear() } // same thread as add(), so they stay in order
         val current = nav.url
         val view = reader
         if (current != null && view != null && nav.view == PageView.READER) {
@@ -510,7 +779,7 @@ class MainActivity : TauriActivity() {
     private fun syncReader() {
         if (!readerReady || nav.url == null) return
         val script = when (nav.view) {
-            PageView.READER -> article?.let { "lettura.show($it, $articleScroll)" }
+            PageView.READER -> article?.let { "lettura.show($it, ${prefs.json()}, $articleScroll)" }
             PageView.LOADING -> "lettura.loading()"
             PageView.ORIGINAL -> null
         }
@@ -525,7 +794,18 @@ class MainActivity : TauriActivity() {
         site.evaluateJavascript(extractScript) { json ->
             val found = json != null && json.startsWith("{")
             if (nav.finishExtraction(revision, found)) {
-                if (found) article = json
+                if (found) {
+                    article = json
+                    val url = nav.url
+                    val extracted = JSONObject(json)
+                    val title = extracted.optString("title")
+                    // The quote card's source: this article, its text and language. Off the main thread: a long article takes seconds.
+                    if (url != null) io.execute {
+                        val text = Html.fromHtml(extracted.optString("content"), Html.FROM_HTML_MODE_LEGACY).toString()
+                        CurrentArticle.add(url, title, text, extracted.optString("lang"), extracted = true)
+                    }
+                    if (url != null && title.isNotBlank()) io.execute { history.retitle(historyUrl(url), title) }
+                }
                 update()
                 if (found) watchForWall(revision, WALL_CHECKS)
             }
@@ -574,6 +854,22 @@ class MainActivity : TauriActivity() {
         override fun onPageFinished(view: WebView, url: String) {
             if (awaitingStart) return // the previous page finished after a new load was requested
             pageLoaded = true
+            // The page the user asked for (or a search), not the frames or redirects around it; before the extraction,
+            // whose title replaces this one.
+            val current = nav.url
+            if (current != null && webUrl(url) != null && historyUrl(url) == historyUrl(current)) {
+                val title = view.title?.takeIf { it.isNotBlank() } ?: current
+                val now = System.currentTimeMillis()
+                io.execute { history.record(historyUrl(current), title, now) }
+                // The quote card's source: the original page's text counts as well as the extracted article's.
+                view.evaluateJavascript(PAGE_TEXT_SCRIPT) { json ->
+                    if (nav.url != current || json == null || !json.startsWith("{")) return@evaluateJavascript
+                    io.execute {
+                        val page = JSONObject(json)
+                        CurrentArticle.add(current, page.optString("title"), page.optString("text"), page.optString("lang"), extracted = false)
+                    }
+                }
+            }
             maybeExtract()
         }
     }

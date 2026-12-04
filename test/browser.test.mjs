@@ -71,13 +71,13 @@ test('links within the same registrable domain get no arrow, across subdomains',
   assert.deepEqual(arrows('<p><a href="https://news.bbc.co.uk/x">news</a></p>', 'https://www.bbc.co.uk/a'), [false]);
 });
 
-test('a link to another site gets an arrow next to its last word and a label for screen readers', () => {
+test('a link to another site gets an arrow glued to its last letter and a label for screen readers', () => {
   const { window } = new JSDOM('<article></article>');
   const target = window.document.querySelector('article');
   renderArticle('<p><a href="https://github.com/mozilla/readability">Readability di Mozilla</a></p>', 'https://www.lemonde.fr/a', target);
   const link = target.querySelector('a');
   const nowrap = link.querySelector('span.nowrap');
-  assert.equal(nowrap?.firstChild?.textContent, 'Mozilla');
+  assert.equal(nowrap?.firstChild?.textContent, 'a');
   assert.equal(nowrap.querySelector('svg.ext')?.getAttribute('aria-hidden'), 'true');
   assert.equal(link.querySelector('.sr-only')?.textContent, ' (altro sito)');
   assert.equal(link.textContent, 'Readability di Mozilla (altro sito)');

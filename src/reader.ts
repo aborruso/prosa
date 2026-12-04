@@ -58,7 +58,8 @@ function markOtherSite(link: Element, label: string) {
   let last: Text | null = null;
   while (walker.nextNode()) if (walker.currentNode.textContent!.trim()) last = walker.currentNode as Text;
   if (last) {
-    const word = last.data.search(/\S+\s*$/);
+    // Only the last letter goes with the arrow: a long word, such as a written-out URL, can still wrap.
+    const word = last.data.search(/\S\s*$/);
     const tail = word > 0 ? last.splitText(word) : last;
     const nowrap = doc.createElement('span');
     nowrap.className = 'nowrap';

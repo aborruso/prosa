@@ -83,4 +83,24 @@ class NavigationTest {
         nav.navigate("https://github.com/mozilla/readability", Origin.INTERNAL)
         assertEquals(PageView.LOADING, nav.view)
     }
+
+    @Test
+    fun aSiteMarkedAlwaysInReadingOpensInReadingEvenFromTheOriginal() {
+        val nav = Navigation(alwaysReader = { it.startsWith("https://news.test/") })
+        nav.navigate(page("a"), Origin.EXTERNAL)
+        nav.switchMode(Mode.ORIGINAL)
+        nav.navigate("https://news.test/article", Origin.INTERNAL)
+        assertEquals(Mode.READER, nav.mode)
+        assertEquals(PageView.LOADING, nav.view)
+    }
+
+    @Test
+    fun anUnmarkedSiteKeepsTheChosenOriginalMode() {
+        val nav = Navigation(alwaysReader = { it.startsWith("https://news.test/") })
+        nav.navigate(page("a"), Origin.EXTERNAL)
+        nav.switchMode(Mode.ORIGINAL)
+        nav.navigate(page("b"), Origin.INTERNAL)
+        assertEquals(Mode.ORIGINAL, nav.mode)
+        assertEquals(PageView.ORIGINAL, nav.view)
+    }
 }
