@@ -3,9 +3,9 @@ name: DESIGN.md
 
 on:
   push:
-    paths: [DESIGN.md]
+    paths: [DESIGN.md, .github/workflows/design.yml]
   pull_request:
-    paths: [DESIGN.md]
+    paths: [DESIGN.md, .github/workflows/design.yml]
 
 jobs:
   lint:
