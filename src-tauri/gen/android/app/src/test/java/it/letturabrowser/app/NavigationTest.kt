@@ -1,0 +1,59 @@
+package it.letturabrowser.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavigationTest {
+    private fun page(letter: String) = "https://example.test/$letter"
+
+    @Test
+    fun aColdOrWarmExternalRequestStartsInReaderMode() {
+        val nav = Navigation()
+        assertTrue(nav.finishExtraction(nav.navigate(page("a"), Origin.EXTERNAL), true))
+        assertEquals(PageView.READER, nav.view)
+        nav.switchMode(Mode.ORIGINAL)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        nav.navigate(page("b"), Origin.EXTERNAL)
+        assertEquals(Mode.READER, nav.mode)
+        assertEquals(PageView.LOADING, nav.view)
+    }
+
+    @Test
+    fun internalLinksFollowTheChosenModeAndTogglesKeepTheUrl() {
+        val nav = Navigation()
+        nav.finishExtraction(nav.navigate(page("a"), Origin.EXTERNAL), true)
+        nav.switchMode(Mode.ORIGINAL)
+        nav.navigate(page("b"), Origin.INTERNAL)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        nav.finishExtraction(nav.switchMode(Mode.READER), true)
+        assertEquals(page("b"), nav.url)
+        assertEquals(PageView.READER, nav.view)
+        nav.finishExtraction(nav.navigate(page("c"), Origin.INTERNAL), true)
+        assertEquals(PageView.READER, nav.view)
+    }
+
+    @Test
+    fun aFailedOrTimedOutExtractionFallsBackForThatPageOnly() {
+        val nav = Navigation()
+        val attempt = nav.navigate(page("a"), Origin.EXTERNAL)
+        nav.finishExtraction(attempt, false)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertEquals(Mode.READER, nav.mode)
+        assertFalse(nav.finishExtraction(attempt, true))
+        nav.finishExtraction(nav.navigate(page("b"), Origin.INTERNAL), true)
+        assertEquals(PageView.READER, nav.view)
+    }
+
+    @Test
+    fun extractionResultsAreInvalidatedByANewPageOrMode() {
+        val nav = Navigation()
+        val a = nav.navigate(page("a"), Origin.EXTERNAL)
+        val b = nav.navigate(page("b"), Origin.INTERNAL)
+        assertFalse(nav.finishExtraction(a, true))
+        nav.switchMode(Mode.ORIGINAL)
+        assertFalse(nav.finishExtraction(b, true))
+        assertEquals(PageView.ORIGINAL, nav.view)
+    }
+}

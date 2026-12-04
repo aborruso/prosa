@@ -1,0 +1,34 @@
+package it.letturabrowser.app
+
+enum class Mode { READER, ORIGINAL }
+enum class PageView { LOADING, READER, ORIGINAL }
+enum class Origin { EXTERNAL, INTERNAL }
+
+class Navigation {
+    var revision = 0; private set
+    var mode = Mode.READER; private set
+    var url: String? = null; private set
+    var view = PageView.ORIGINAL; private set
+
+    fun navigate(url: String, origin: Origin): Int {
+        if (origin == Origin.EXTERNAL) mode = Mode.READER
+        this.url = url
+        return refresh()
+    }
+
+    fun switchMode(mode: Mode): Int {
+        this.mode = mode
+        return refresh()
+    }
+
+    fun finishExtraction(revision: Int, foundArticle: Boolean): Boolean {
+        if (revision != this.revision || view != PageView.LOADING) return false
+        view = if (foundArticle) PageView.READER else PageView.ORIGINAL
+        return true
+    }
+
+    private fun refresh(): Int {
+        view = if (url != null && mode == Mode.READER) PageView.LOADING else PageView.ORIGINAL
+        return ++revision
+    }
+}
