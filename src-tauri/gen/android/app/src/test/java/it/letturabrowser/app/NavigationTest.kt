@@ -103,4 +103,24 @@ class NavigationTest {
         assertEquals(Mode.ORIGINAL, nav.mode)
         assertEquals(PageView.ORIGINAL, nav.view)
     }
+
+    @Test
+    fun aPageThatReloadsItselfAfterAFailedExtractionIsTriedAgain() {
+        // As on hdblog.it: a "checking your connection" page, then the same URL again with the article.
+        val nav = Navigation()
+        nav.finishExtraction(nav.navigate(page("a"), Origin.EXTERNAL), false)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        val again = nav.reloaded()
+        assertEquals(PageView.LOADING, nav.view)
+        assertTrue(nav.finishExtraction(again, true))
+        assertEquals(PageView.READER, nav.view)
+        // A reload changes nothing while reading, or on the original page chosen by hand.
+        val revision = nav.revision
+        nav.reloaded()
+        assertEquals(PageView.READER, nav.view)
+        nav.switchMode(Mode.ORIGINAL)
+        nav.reloaded()
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertFalse(nav.revision == revision)
+    }
 }

@@ -59,6 +59,7 @@ import java.util.concurrent.Executors
 
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val WALL_CHECKS = 10 // one a second after the article is shown
+private const val EXPLAIN_MS = 5_750 // why reading is unavailable: a long Snackbar (2.75s) plus 3s, time to read two sentences
 private const val READER_ORIGIN = "http://tauri.localhost"
 private const val PAGE_TEXT_SCRIPT =
     "({title: document.title, text: document.body ? document.body.innerText : '', lang: document.documentElement.lang})"
@@ -649,7 +650,7 @@ class MainActivity : TauriActivity() {
     private fun explainUnavailable() {
         site.evaluateJavascript(paywallScript) { result ->
             val message = if (result == "true") R.string.reader_paywalled else R.string.reader_not_article
-            Snackbar.make(bar, message, Snackbar.LENGTH_LONG).setAnchorView(bar).apply {
+            Snackbar.make(bar, message, EXPLAIN_MS).setAnchorView(bar).apply {
                 view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
             }.show()
         }
@@ -854,6 +855,9 @@ class MainActivity : TauriActivity() {
             if (url != nav.url) {
                 leavePage(url)
                 nav.navigate(url, Origin.INTERNAL)
+                update()
+            } else if (nav.view == PageView.ORIGINAL && nav.mode == Mode.READER) {
+                nav.reloaded()
                 update()
             }
             goingBack = false
