@@ -1,0 +1,18 @@
+# Checks DESIGN.md against the design.md format with Google's linter: errors fail the run, warnings are only reported.
+name: DESIGN.md
+
+on:
+  push:
+    paths: [DESIGN.md]
+  pull_request:
+    paths: [DESIGN.md]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx -y @google/design.md@0.4.0 lint DESIGN.md
