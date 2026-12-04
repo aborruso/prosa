@@ -43,6 +43,11 @@ jobs:
 
       - run: npm ci
 
+      # Tauri writes its Gradle files (tauri.settings.gradle) during the first build, and the licence list
+      # (scripts/licenses.mjs, in npm run build) needs them: a first pass without it, then the real build.
+      - name: First pass
+        run: npm run tauri -- android build --apk --target aarch64 --config '{"build":{"beforeBuildCommand":"tsc && vite build && vite build -c vite.extract.config.ts"}}'
+
       - name: Build
         run: npm run tauri -- android build --apk --target aarch64
 
