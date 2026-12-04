@@ -1,16 +1,21 @@
 // Copies the licence texts of the components shipped in the app into its assets, for the "Open source licences" screen.
-// Texts are read from each component's own files: node_modules, the Cargo registry, the Gradle cache (POM) and the fonts folder.
+// Texts are read from each component's own files: node_modules, the Cargo registry (via cargo metadata), the Gradle cache
+// (dependency tree and POMs) and the fonts folder. Needs JAVA_HOME and ANDROID_HOME, as the Android build does.
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const out = 'src-tauri/gen/android/app/src/main/assets/licenses';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const entries = [];
+// Identical texts (the same Apache 2.0 for a hundred components) are written once, named by their hash.
 const add = (name, license, files) => {
-  const file = `${entries.length}.txt`;
-  writeFileSync(join(out, file), files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n----------\n\n'));
+  const text = files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n----------\n\n');
+  const file = `${createHash('sha256').update(text).digest('hex').slice(0, 16)}.txt`;
+  writeFileSync(join(out, file), text);
   entries.push({ name, license, file });
 };
 
@@ -21,28 +26,63 @@ for (const pkg of ['@mozilla/readability', 'dompurify', 'tldts', 'tldts-core']) 
   add(`${pkg} ${version}`, license, readdirSync(dir).filter((f) => /^LICEN[CS]E/i.test(f)).map((f) => `${dir}/${f}`));
 }
 
-// Rust: the Tauri runtime and its WebView layer, at the versions in Cargo.lock.
-const lock = readFileSync('src-tauri/Cargo.lock', 'utf8');
-const registry = join(process.env.CARGO_HOME ?? join(homedir(), '.cargo'), 'registry', 'src');
-const index = readdirSync(registry).map((d) => join(registry, d));
-for (const crate of ['tauri', 'wry']) {
-  const version = lock.match(new RegExp(`name = "${crate}"\nversion = "([^"]+)"`))[1];
-  const dir = index.map((d) => join(d, `${crate}-${version}`)).find(existsSync);
-  const files = readdirSync(dir).filter((f) => /^LICENSE-(MIT|APACHE)/.test(f)).map((f) => join(dir, f));
-  const license = readFileSync(join(dir, 'Cargo.toml'), 'utf8').match(/^license = "([^"]+)"/m)[1];
-  add(`${crate} ${version}`, license, files);
+// Rust: every crate compiled into the Android library (normal dependencies, not build scripts or proc macros).
+const meta = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--filter-platform', 'aarch64-linux-android'],
+  { cwd: 'src-tauri', maxBuffer: 1 << 28, encoding: 'utf8' }));
+const packages = new Map(meta.packages.map((p) => [p.id, p]));
+const nodes = new Map(meta.resolve.nodes.map((n) => [n.id, n]));
+const shipped = new Set();
+const todo = [meta.resolve.root];
+while (todo.length) {
+  for (const dep of nodes.get(todo.pop()).deps) {
+    const p = packages.get(dep.pkg);
+    if (shipped.has(p) || !dep.dep_kinds.some((k) => k.kind === null) || p.targets.every((t) => t.kind.includes('proc-macro'))) continue;
+    shipped.add(p);
+    todo.push(dep.pkg);
+  }
+}
+const licenceFiles = (p) => {
+  const dir = dirname(p.manifest_path);
+  return readdirSync(dir).filter((f) => /^(LICEN[CS]E|COPYING|UNLICENSE|NOTICE)/i.test(f)).sort().map((f) => join(dir, f));
+};
+// A few crates publish no licence file: they get the standard text of their licence, from a crate that has it.
+const textOf = (name) => licenceFiles([...shipped].find((p) => p.name === name))[0];
+const standard = { 'Apache-2.0': join(dirname([...shipped].find((p) => p.name === 'tauri').manifest_path), 'LICENSE-APACHE-2.0'),
+  'MPL-2.0': textOf('cssparser'), 'BSD-3-Clause': textOf('alloc-no-stdlib') };
+for (const p of [...shipped].sort((a, b) => a.name.localeCompare(b.name))) {
+  let files = licenceFiles(p);
+  if (!files.length) {
+    const spdx = Object.keys(standard).find((l) => p.license.includes(l));
+    if (!spdx) throw new Error(`${p.name}: no licence file and no standard text for ${p.license}`);
+    files = [standard[spdx]];
+  }
+  add(`${p.name} ${p.version}`, p.license, files);
 }
 
-// Android libraries: their POM declares the licence; the Apache 2.0 text comes from the Tauri crate above.
-const apache = join(index.map((d) => join(d, `tauri-${lock.match(/name = "tauri"\nversion = "([^"]+)"/)[1]}`)).find(existsSync), 'LICENSE-APACHE-2.0');
-const gradle = readFileSync('src-tauri/gen/android/app/build.gradle.kts', 'utf8');
+// Android libraries, direct and indirect, as Gradle resolves them for the release build. Their POM (or a parent POM)
+// declares the licence: all are Apache 2.0, whose text comes from the Tauri crate.
+const android = 'src-tauri/gen/android';
+const tree = execFileSync(join(process.cwd(), android, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew'),
+  ['-q', ':app:dependencies', '--configuration', 'arm64ReleaseRuntimeClasspath'], { cwd: android, encoding: 'utf8', shell: process.platform === 'win32' });
 const cache = join(homedir(), '.gradle', 'caches', 'modules-2', 'files-2.1');
-for (const [, group, artifact, version] of gradle.matchAll(/implementation\("([^:"]+):([^:"]+):([^"]+)"\)/g)) {
+const pomOf = (group, artifact, version) => {
   const dir = join(cache, group, artifact, version);
-  const pom = readdirSync(dir).map((h) => join(dir, h, `${artifact}-${version}.pom`)).find(existsSync);
-  const declared = readFileSync(pom, 'utf8').match(/<license>\s*<name>([^<]+)<\/name>/)[1];
-  if (!/Apache.*2\.0/.test(declared)) throw new Error(`${group}:${artifact}: unexpected licence ${declared}`);
-  add(`${group}:${artifact} ${version}`, 'Apache-2.0', [apache]);
+  return existsSync(dir) && readdirSync(dir).map((h) => join(dir, h, `${artifact}-${version}.pom`)).find(existsSync);
+};
+const declared = (group, artifact, version) => {
+  const pom = readFileSync(pomOf(group, artifact, version), 'utf8');
+  const name = pom.match(/<license>\s*<name>([^<]+)<\/name>/)?.[1];
+  if (name) return name;
+  const parent = pom.match(/<parent>\s*<groupId>([^<]+)<\/groupId>\s*<artifactId>([^<]+)<\/artifactId>\s*<version>([^<]+)<\/version>/);
+  if (!parent) throw new Error(`${group}:${artifact}: no licence in its POM`);
+  return declared(parent[1], parent[2], parent[3]);
+};
+const libraries = new Set([...tree.matchAll(/--- ([\w.-]+):([\w.-]+):([\w.-]+)(?: -> ([\w.-]+))?/g)].map(([, g, a, v, to]) => `${g}:${a}:${to ?? v}`));
+for (const coordinate of [...libraries].sort()) {
+  const [group, artifact, version] = coordinate.split(':');
+  const licence = declared(group, artifact, version);
+  if (!/Apache.*2\.0/.test(licence)) throw new Error(`${coordinate}: unexpected licence ${licence}`);
+  add(`${group}:${artifact} ${version}`, 'Apache-2.0', [standard['Apache-2.0']]);
 }
 
 // Fonts (SIL Open Font License 1.1), with the files that come with them.
