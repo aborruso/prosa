@@ -31,6 +31,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -52,6 +53,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONObject
@@ -60,6 +62,10 @@ import java.util.concurrent.Executors
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val WALL_CHECKS = 10 // one a second after the article is shown
 private const val EXPLAIN_MS = 5_750 // why reading is unavailable: a long Snackbar (2.75s) plus 3s, time to read two sentences
+private const val EMPTY_PAGE_DELAY_MS = 3_000L // pages that build themselves with scripts need a moment
+// Nothing to read or look at: no text, no picture, video, drawing or frame.
+private const val EMPTY_PAGE_SCRIPT =
+    "(function(){var b=document.body;return !b||(!b.innerText.trim()&&!b.querySelector('img,picture,svg,video,canvas,iframe,embed,object'));})()"
 private const val READER_ORIGIN = "http://tauri.localhost"
 private const val PAGE_TEXT_SCRIPT =
     "({title: document.title, text: document.body ? document.body.innerText : '', lang: document.documentElement.lang})"
@@ -132,6 +138,7 @@ class MainActivity : TauriActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = SiteClient()
+            setDownloadListener { url, _, _, type, _ -> fileReached(url, type) }
             setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
         }
         allowZoom(site)
@@ -413,16 +420,7 @@ class MainActivity : TauriActivity() {
         }
         action(box, R.drawable.ic_open_in_new, R.string.open_elsewhere, url != null) {
             dialog.dismiss()
-            // Asked plainly, Android answers a web link with the default browser only, which is this app:
-            // list every browser (MATCH_ALL), leave this app out and offer the others by name.
-            // The system chooser shows at most three of them.
-            val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
-            val browsers = packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL)
-                .map { it.activityInfo }.filter { it.packageName != packageName }
-                .map { Intent(view).setClassName(it.packageName, it.name) }
-            if (browsers.isEmpty()) Snackbar.make(bar, R.string.no_other_browser, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
-            else startActivity(Intent.createChooser(browsers.first(), null)
-                .putExtra(Intent.EXTRA_INITIAL_INTENTS, browsers.drop(1).toTypedArray()))
+            openElsewhere(page)
         }
         divider(box)
         action(box, R.drawable.ic_text_size, R.string.text_appearance, true, R.drawable.ic_chevron_right) {
@@ -650,6 +648,63 @@ class MainActivity : TauriActivity() {
             unavailable -> getString(R.string.reader_unavailable)
             else -> getString(R.string.original_page)
         }
+    }
+
+    private fun openElsewhere(page: String) {
+        // Asked plainly, Android answers a web link with the default browser only, which is this app:
+        // list every browser (MATCH_ALL), leave this app out and offer the others by name.
+        // The system chooser shows at most three of them.
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val browsers = packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL)
+            .map { it.activityInfo }.filter { it.packageName != packageName }
+            .map { Intent(view).setClassName(it.packageName, it.name) }
+        if (browsers.isEmpty()) Snackbar.make(bar, R.string.no_other_browser, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
+        else startActivity(Intent.createChooser(browsers.first(), null)
+            .putExtra(Intent.EXTRA_INITIAL_INTENTS, browsers.drop(1).toTypedArray()))
+    }
+
+    /**
+     * A link led to a file (a PDF, say), which the site view cannot show: say so and offer the apps that open it.
+     * Then back to the page before, still loaded; with none (opened from another app), back to that app.
+     */
+    private fun fileReached(url: String, type: String) {
+        val previous = site.url?.takeIf { webUrl(it) != null && it != url }
+        val kind = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)?.uppercase() ?: type
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.file_not_page, kind))
+            .setPositiveButton(R.string.open_with) { _, _ ->
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(url), type), null))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener {
+                when {
+                    previous == null -> finish()
+                    nav.url != previous -> {
+                        newHistory = false
+                        awaitingStart = false
+                        pageLoaded = true
+                        nav.navigate(previous, Origin.INTERNAL)
+                        update()
+                    }
+                }
+            }
+            .show()
+    }
+
+    /** A while after loading, the original page on screen still shows nothing: say so, and offer another browser. */
+    private fun watchForEmptyPage(revision: Int) {
+        handler.postDelayed({
+            val page = nav.url
+            if (nav.revision != revision || nav.view != PageView.ORIGINAL || page == null || site.url != page) return@postDelayed
+            site.evaluateJavascript(EMPTY_PAGE_SCRIPT) { result ->
+                if (result != "true" || nav.revision != revision || nav.view != PageView.ORIGINAL) return@evaluateJavascript
+                MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.page_empty)
+                    .setPositiveButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }, EMPTY_PAGE_DELAY_MS)
     }
 
     /** Why this page has no reading view: an article for subscribers only, or a page that is not an article. */
@@ -897,6 +952,7 @@ class MainActivity : TauriActivity() {
                 }
             }
             maybeExtract()
+            watchForEmptyPage(nav.revision)
         }
     }
 }
