@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://www.hdblog.it/android/articoli/n679353/it-wallet-app-io-attiva-italia-come-funziona/",
+    "expect": "reader",
+    "why": "Serves a connection-check page first, which reloads itself at the same URL with the article (issue #1)."
+  },
+  {
+    "url": "https://www.repubblica.it/sport/formulauno/2026/12/04/news/cena_piloti_hamilton_verstappen-425772015/",
+    "expect": "reader",
+    "why": "The iubenda consent banner has more text than the article: it must be left out of the extraction."
+  },
+  {
+    "url": "https://www.repubblica.it/",
+    "expect": "not-article",
+    "why": "A newspaper's home page."
+  },
+  {
+    "url": "https://www.ansa.it/sito/notizie/topnews/2026/12/04/il-parroco-di-san-giorgio-a-taybeh-non-accettiamo-soldi-da-israele_867d7ea4-7d7c-441b-9174-f0c1820be841.html",
+    "expect": "consent-wall",
+    "why": "\"Accept or subscribe\" wall (iubenda): the article is not in the page until a choice is made."
+  },
+  {
+    "url": "https://www.zeit.de/politik/ausland/2026-12/russische-schattenflotte-eu-sanktionen-russland-schiffe-gxe",
+    "expect": "consent-wall",
+    "why": "\"Accept or subscribe\" wall (Sourcepoint), added after the page loads, with the article underneath."
+  },
+  {
+    "url": "https://www.theinformation.com/articles/tesla-cancels-ai-chip-vehicles-leaving-gap-hardware-roadmap",
+    "expect": "paywall",
+    "why": "Subscriber-only article, declared in its schema.org data (isAccessibleForFree: false)."
+  }
+]

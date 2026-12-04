@@ -9,6 +9,7 @@
     "build": "tsc && vite build && vite build -c vite.extract.config.ts && node scripts/licenses.mjs",
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
+    "sites": "node scripts/sites.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
