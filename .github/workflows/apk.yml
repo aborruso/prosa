@@ -1,0 +1,65 @@
+# On every v* tag: builds the release APK for arm64 phones, signs it with the Prosa key and attaches it to a GitHub release.
+name: APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 29.0.13846066
+      BUILD_TOOLS: 36.0.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run tauri -- android build --apk --target aarch64
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/prosa.jks"
+          apk="Prosa-${GITHUB_REF_NAME#v}.apk"
+          "$tools/zipalign" -f -p 4 src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk "$apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/prosa.jks" --ks-key-alias prosa --ks-pass env:KEYSTORE_PASSWORD "$apk"
+          "$tools/apksigner" verify --print-certs "$apk"
+          rm "$RUNNER_TEMP/prosa.jks"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$APK" --title "Prosa ${GITHUB_REF_NAME#v}" --generate-notes
