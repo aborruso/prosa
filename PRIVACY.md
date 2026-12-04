@@ -25,4 +25,4 @@ Prosa only asks for Internet access, to load pages.
 
 ## Contact
 
-For questions: aborruso+prosa@gmail.com
+For questions, [open an issue](https://github.com/aborruso/prosa/issues).
