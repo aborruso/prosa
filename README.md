@@ -6,9 +6,13 @@ Prosa is a small Android browser with one purpose: letting you read. Every page 
 
 ## The idea
 
+The web today asks us to glance, not to read. Pages are built for a few seconds of attention: a headline, a scroll, a pop-up, then the next link. Prosa is a way out of that noise, a browser made for slowing down and reading what a page has to say.
+
 Most of what we read on the phone reaches us as a link: from a newsletter, a news reader, a chat, a social feed. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. The article is there, but it is buried.
 
-Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read. Set Prosa as your default browser and every link you tap opens straight into a clean page, with nothing to press first.
+Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.
+
+That is why it works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
 
 ## What it offers
 
