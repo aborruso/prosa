@@ -12,7 +12,6 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      NDK_VERSION: 29.0.13846066
       BUILD_TOOLS: 36.0.0
     steps:
       - uses: actions/checkout@v4
@@ -37,8 +36,10 @@ jobs:
 
       - name: Android SDK packages
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;$BUILD_TOOLS"
+          # The NDK already on the runner: installing another one asks to accept Google's licence.
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          grep Pkg.Revision "$ANDROID_NDK_LATEST_HOME/source.properties"
 
       - run: npm ci
 
