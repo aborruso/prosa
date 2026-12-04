@@ -1,29 +1,33 @@
 # Prosa
 
-Base di progetto Tauri 2 e TypeScript per Android 10+. **Non è ancora un browser installabile.** Le funzioni di lettura e la logica di modalità sono testate separatamente; l’integrazione con gli intent Android e la WebView dei siti deve ancora essere implementata. La specifica è in `PROMPT-WINDOWS.md`.
+**The web, for reading.**
 
-## Prerequisiti Windows
+Prosa is a small Android browser with one purpose: letting you read. Every page opens in reading mode, so what you see is the article itself, set in clear type, without menus, banners or cookie pop-ups in the way.
 
-- Nel **Visual Studio Installer**, modifica **Build Tools 2022** e aggiungi **Sviluppo di applicazioni desktop con C++**, includendo MSVC x64/x86 e un Windows SDK.
-- **Android Studio non è necessario.** Dalla [pagina dei download Android](https://developer.android.com/studio#command-tools), scarica solo **Command line tools only → Windows**, dopo aver esaminato la licenza. Estrai la cartella `cmdline-tools` dello ZIP come `$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest`, in modo che `sdkmanager.bat` sia in `latest\bin`.
-- Da una PowerShell interattiva, con `JAVA_HOME` impostato, esegui `& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'platform-tools'` ed esamina le licenze richieste. Sono circa 990 MiB di download compressi, incluso lo ZIP iniziale; lo spazio su disco dopo l’estrazione è maggiore. Gradle e le dipendenze verranno scaricati separatamente alla prima build. Non servono emulatore o immagini di sistema.
-- Per telefoni ARM64: `rustup target add aarch64-linux-android` (già eseguito sulla macchina di sviluppo).
+## The idea
 
-## Riprendere la preparazione in PowerShell
+Most of what we read on the phone reaches us as a link: from a newsletter, a news reader, a chat, a social feed. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. The article is there, but it is buried.
 
-```powershell
-Set-Location C:\progetti\lettura-browser
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-Get-ChildItem "$env:ANDROID_HOME\ndk" -Directory
-# Sostituisci <versione> con il nome della cartella del NDK installato.
-$env:NDK_HOME = Join-Path $env:ANDROID_HOME 'ndk\<versione>'
-npm.cmd ci
-npm.cmd test
-npm.cmd run build
-npm.cmd run tauri -- android init --ci
-```
+Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read. Set Prosa as your default browser and every link you tap opens straight into a clean page, with nothing to press first.
 
-Il primo tentativo di `android init` si è fermato con `Android SDK not found`. Quando l’integrazione nativa sarà pronta, si potrà compilare con `npm.cmd run tauri -- android build --debug --apk --target aarch64`, quindi verificare l’APK prodotto con `apksigner.bat verify --verbose --print-certs <percorso-apk>` dagli Android Build-Tools. Non c’è ancora un APK da firmare, verificare o installare.
+## What it offers
 
-I test Node coprono ingresso esterno e navigazione interna **come eventi simulati**, ripiego alla pagina originale, risultati tardivi, copia del DOM, link relativi e sanificazione. I flussi effettivi dal newsreader e la selezione del browser predefinito vanno verificati sul telefono.
+- **Reading first.** Pages open as text, laid out for comfortable reading. If you need the page as it really is, one tap on the book icon next to the address shows the original, and another tap brings the reading view back.
+- **Type that is easy on the eyes.** You choose the size, the light or dark theme, and the typeface: Literata, made for long reading on screens, or Atkinson Hyperlegible, designed to be easy to read for people with low vision.
+- **Your sites, your way.** You can tell Prosa to always open a site in reading mode.
+- **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
+- **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
+
+## Privacy
+
+Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches typed in the address bar go to DuckDuckGo. The details are in [PRIVACY.md](PRIVACY.md).
+
+## Getting it
+
+Prosa runs on Android 10 or later. It is not on the Play Store: the app file (APK) is attached to each version on the [Releases](https://github.com/aborruso/prosa/releases) page. To install it, open the file on your phone and allow installation from that source when Android asks. Then, in Android's settings, you can choose Prosa as your default browser.
+
+## Who made it
+
+An idea by Andrea Borruso. To write about Prosa: aborruso+prosa@gmail.com
+
+Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
