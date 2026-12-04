@@ -53,6 +53,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.snackbar.Snackbar
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
@@ -94,6 +95,7 @@ class MainActivity : TauriActivity() {
     private val extractBundle by lazy { assets.open("extract.js").bufferedReader().use { it.readText() } }
     private val extractScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.extract();})()" }
     private val wallScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.wall();})()" }
+    private val paywallScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.paywall();})()" }
 
     private var reader: WebView? = null
     private var readerReady = false
@@ -161,8 +163,12 @@ class MainActivity : TauriActivity() {
         toggle = ImageButton(this).apply {
             setImageResource(R.drawable.ic_reader)
             setOnClickListener {
-                nav.switchMode(if (nav.view == PageView.ORIGINAL) Mode.READER else Mode.ORIGINAL)
-                update()
+                // Reading already failed on this page: trying again would fail again, so say why instead.
+                if (nav.view == PageView.ORIGINAL && nav.mode == Mode.READER) explainUnavailable()
+                else {
+                    nav.switchMode(if (nav.view == PageView.ORIGINAL) Mode.READER else Mode.ORIGINAL)
+                    update()
+                }
             }
         }
 
@@ -636,6 +642,16 @@ class MainActivity : TauriActivity() {
             nav.view == PageView.LOADING -> getString(R.string.reader_preparing)
             unavailable -> getString(R.string.reader_unavailable)
             else -> getString(R.string.original_page)
+        }
+    }
+
+    /** Why this page has no reading view: an article for subscribers only, or a page that is not an article. */
+    private fun explainUnavailable() {
+        site.evaluateJavascript(paywallScript) { result ->
+            val message = if (result == "true") R.string.reader_paywalled else R.string.reader_not_article
+            Snackbar.make(bar, message, Snackbar.LENGTH_LONG).setAnchorView(bar).apply {
+                view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
+            }.show()
         }
     }
 

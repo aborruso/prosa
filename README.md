@@ -18,6 +18,12 @@ Prosa starts from a simple thought: if you opened a link to read it, the browser
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 
+## What it does not do
+
+Prosa reads only what a site already shows to everyone. There is no code in Prosa that gets around a paywall, a login or a subscription: it takes the page exactly as the site sends it and lays out the text that is there.
+
+So some pages stay as they are. When an article is for subscribers only, the site does not send its text, and Prosa shows the original page; tap the grey book icon and it tells you why. The same happens with pages that are not articles, such as a newspaper's home page.
+
 ## Privacy
 
 Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches typed in the address bar go to DuckDuckGo. The details are in [PRIVACY.md](PRIVACY.md).

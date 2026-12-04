@@ -86,3 +86,4 @@ main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display
 .brand .quote { color: var(--accent); }
 .tagline { font-family: "Literata", Georgia, serif; font-style: italic; font-size: 20px; color: var(--quote); margin: 0 0 0.75rem; }
 .help { font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; }
+.help + .help { margin-top: 0.75rem; }

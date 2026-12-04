@@ -4,8 +4,10 @@
     <string name="reader_mode">Modalità lettura</string>
     <string name="reader_active">Modalità lettura attiva. Tocca per la pagina originale</string>
     <string name="reader_preparing">Preparazione della lettura…</string>
-    <string name="reader_unavailable">Lettura non disponibile per questa pagina</string>
+    <string name="reader_unavailable">Lettura non disponibile per questa pagina. Tocca per sapere perché</string>
     <string name="original_page">Pagina originale. Tocca per la modalità lettura</string>
+    <string name="reader_paywalled">Articolo riservato agli abbonati: il sito non invia il testo a tutti. Prosa non aggira i paywall, quindi mostra la pagina originale.</string>
+    <string name="reader_not_article">Questa pagina non sembra un articolo: Prosa la mostra com\'è.</string>
     <string name="announce_reader">Modalità lettura</string>
     <string name="announce_unavailable">Lettura non disponibile, pagina originale</string>
     <string name="announce_original">Pagina originale</string>
@@ -19,6 +21,7 @@
     <string name="tagline_version">Il web, da leggere · versione %1$s</string>
     <string name="about_reading">Prosa apre ogni pagina in modalità lettura: resta il testo, composto per essere letto. Menu, banner e finestre dei cookie restano fuori.</string>
     <string name="about_original">Se ti serve la pagina com\'è, un tocco sul libro accanto all\'indirizzo la mostra.</string>
+    <string name="about_limits">Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.</string>
     <string name="about_private">L\'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo quando cerchi qualcosa dalla barra, la ricerca passa da DuckDuckGo.</string>
     <string name="about_fonts">Caratteri: Literata, Atkinson Hyperlegible</string>
     <string name="about_licenses">Licenze open source</string>

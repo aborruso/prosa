@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, isPaywalled, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -94,4 +94,14 @@ test('IP addresses and localhost compare the exact host name', () => {
 
 test('in-page anchors and links without a usable href get no arrow', () => {
   assert.deepEqual(arrows('<p><a href="#note-1">1</a> <a href="javascript:alert(1)">x</a> <a>y</a></p>', 'https://example.test/a'), [false, false, false]);
+});
+
+test('a page that declares itself for subscribers is recognised', () => {
+  const ld = (json) => page(`<script type="application/ld+json">${json}</script>`);
+  // As on theinformation.com: the value is a string.
+  assert.equal(isPaywalled(ld('{"@type":"NewsArticle","isAccessibleForFree":"False","hasPart":{"isAccessibleForFree":"False"}}')), true);
+  assert.equal(isPaywalled(ld('[{"@type":"NewsArticle","isAccessibleForFree":false}]')), true);
+  assert.equal(isPaywalled(ld('{"@type":"NewsArticle","isAccessibleForFree":true}')), false);
+  assert.equal(isPaywalled(ld('not json')), false);
+  assert.equal(isPaywalled(page('')), false);
 });

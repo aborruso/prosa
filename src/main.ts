@@ -10,11 +10,12 @@ const main = document.querySelector('main')!;
 // The few words of this view follow the system language: Italian, or English for any other.
 const italian = navigator.language.toLowerCase().startsWith('it');
 const text = italian
-  ? { minutes: 'min di lettura', otherSite: ' (altro sito)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.' }
-  : { minutes: 'min read', otherSite: ' (other site)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.' };
+  ? { minutes: 'min di lettura', otherSite: ' (altro sito)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.', limits: 'Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.' }
+  : { minutes: 'min read', otherSite: ' (other site)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.', limits: 'Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.' };
 document.documentElement.lang = italian ? 'it' : 'en';
 main.querySelector('.tagline')!.textContent = text.tagline;
 main.querySelector('.help')!.textContent = text.help;
+main.querySelector('.limits')!.textContent = text.limits;
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
 /** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */

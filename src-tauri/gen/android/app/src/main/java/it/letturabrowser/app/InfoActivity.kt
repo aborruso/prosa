@@ -120,7 +120,7 @@ class InfoActivity : AppCompatActivity() {
             setTextColor(getColor(R.color.textMuted))
         })
         val body = literata(400, 18)
-        for (paragraph in listOf(R.string.about_reading, R.string.about_original, R.string.about_private)) {
+        for (paragraph in listOf(R.string.about_reading, R.string.about_original, R.string.about_limits, R.string.about_private)) {
             content.addView(TextView(this).apply {
                 setText(paragraph)
                 typeface = body

@@ -31,6 +31,12 @@ export function isConsentWall(page: Document) {
   });
 }
 
+/** Whether the page says, in its structured data (schema.org), that the article is for subscribers only. */
+export function isPaywalled(page: Document) {
+  return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
+    /"isAccessibleForFree"\s*:\s*"?false"?/i.test(script.textContent ?? ''));
+}
+
 export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
   // Leave consent banners out, or their text can outweigh a short article.

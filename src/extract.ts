@@ -1,5 +1,5 @@
 import { isProbablyReaderable } from '@mozilla/readability';
-import { extractArticle, isConsentWall } from './reader';
+import { extractArticle, isConsentWall, isPaywalled } from './reader';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, or a consent wall to answer there).
@@ -13,4 +13,9 @@ export function extract() {
 // Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.
 export function wall() {
   return isConsentWall(document);
+}
+
+// Asked when reading is unavailable and the person taps the book: why, in one line.
+export function paywall() {
+  return isPaywalled(document);
 }
