@@ -36,6 +36,7 @@ private const val EXTRA_TITLE = "title"
 /** "About Prosa", the list of licences and each licence text, all in one screen with the bar's theme. */
 class InfoActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
+    private lateinit var footer: LinearLayout // below the scrolling content, always visible
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -44,16 +45,23 @@ class InfoActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), 0, dp(20), dp(24))
         }
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(getColor(R.color.bar))
-            addView(content, MATCH_PARENT, WRAP_CONTENT)
+        val scroll = ScrollView(this).apply { addView(content, MATCH_PARENT, WRAP_CONTENT) }
+        footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), 0, dp(20), 0)
         }
-        ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
+        val screen = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(getColor(R.color.bar))
+            addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(footer, MATCH_PARENT, WRAP_CONTENT)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(screen) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
-        setContentView(scroll)
+        setContentView(screen)
 
         val file = intent.getStringExtra(EXTRA_FILE)
         val list = intent.getStringExtra(EXTRA_LIST)
@@ -132,11 +140,10 @@ class InfoActivity : AppCompatActivity() {
         content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
         row(getString(R.string.about_fonts), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "fonts")) }
         row(getString(R.string.about_licenses), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "all")) }
-        divider()
         signature(version)
     }
 
-    /** "An idea by Andrea Borruso", with a round button that writes to the author. */
+    /** "An idea by Andrea Borruso", with a round button that writes to the author: a footer that stays while the rest scrolls. */
     private fun signature(version: String) {
         val by = getString(R.string.signature_by)
         val line = SpannableString("$by Andrea Borruso")
@@ -155,9 +162,10 @@ class InfoActivity : AppCompatActivity() {
             contentDescription = getString(R.string.write_to)
             setOnClickListener { writeToAuthor(this, version) }
         }
-        content.addView(LinearLayout(this).apply {
+        footer.addView(View(this).apply { setBackgroundColor(getColor(R.color.border)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
+        footer.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(28), dp(8), dp(28))
+            setPadding(dp(8), dp(16), dp(8), dp(16))
             addView(text, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(mail, dp(48), dp(48))
         })
