@@ -86,6 +86,17 @@ test('collapsed sections are part of the article (Wikipedia on phones, issue #77
   assert.equal(page.querySelector('[hidden="until-found"]') !== null, true, 'the live page is not touched');
 });
 
+test('text the page hides is left out of the article (ansa.it, issue #75)', () => {
+  const prose = '<p>The parish priest said the village would not take the money, and the families agreed with him at the meeting held on Sunday evening. </p>'.repeat(4);
+  const offer = '<p>If you chose not to accept profiling cookies, you can take out the Consentless subscription at a very low price, or choose another plan to keep reading. </p>'.repeat(6);
+  const page = new JSDOM(`<html><head><title>The priest</title><style>.prompt-to-accept { display: none }</style></head><body><div class="prompt-to-accept">${offer}</div><article><h1>The priest</h1>${prose}<div style="visibility: hidden"><p>A caption nobody sees.</p></div><div class="mw-collapsible-content" hidden="until-found"><p>A collapsed section, still part of the text.</p></div></article></body></html>`, { url: 'https://example.test/priest' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /parish priest/);
+  assert.doesNotMatch(article.textContent, /Consentless/);
+  assert.doesNotMatch(article.textContent, /nobody sees/);
+  assert.match(article.textContent, /collapsed section/);
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });

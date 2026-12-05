@@ -66,12 +66,6 @@ export function isPaywalled(page: Document) {
 }
 
 /**
- * Readability takes the page's h1 as the title, but keeps a short line set next to it, such as a description
- * of the subject: in the reading view it looks like a broken first sentence. Such a line is a plain block
- * (div) in the heading's own block, holding a short phrase rather than a sentence. A standfirst written as
- * a sentence stays, and so do bylines and subheadings, which are not plain blocks.
- */
-/**
  * A block whose text is almost all links (a column of other articles' cards, a menu) is not the article.
  * Readability usually leaves such blocks out, but not one set beside the article in the same row.
  */
@@ -89,6 +83,12 @@ function dropLinkBlocks(copy: Document) {
   }
 }
 
+/**
+ * Readability takes the page's h1 as the title, but keeps a short line set next to it, such as a description
+ * of the subject: in the reading view it looks like a broken first sentence. Such a line is a plain block
+ * (div) in the heading's own block, holding a short phrase rather than a sentence. A standfirst written as
+ * a sentence stays, and so do bylines and subheadings, which are not plain blocks.
+ */
 function dropTitleTaglines(copy: Document) {
   const heading = copy.querySelector('h1');
   const block = heading?.parentElement;
@@ -99,8 +99,27 @@ function dropTitleTaglines(copy: Document) {
   }
 }
 
+/**
+ * Text the page hides (display: none, visibility: hidden) is not what it shows: an offer the site withdraws
+ * once consent is given, the later steps of a quiz. Readability works on a copy and cannot see the site's
+ * styles, so the live page is asked; the copy has the same elements in the same order. Collapsed sections
+ * (hidden="until-found") are not hidden this way.
+ */
+function hiddenText(page: Document) {
+  const view = page.defaultView;
+  if (!view || !page.body) return [];
+  return [...page.body.querySelectorAll('*')].flatMap((element, index) => {
+    if (element.matches('script, style, noscript, template') || !element.textContent?.trim()) return [];
+    const style = view.getComputedStyle(element);
+    return style.display === 'none' || style.visibility === 'hidden' ? [index] : [];
+  });
+}
+
 export function extractArticle(page: Document) {
+  const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
+  const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
+  hidden.forEach((index) => elements[index].remove());
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
