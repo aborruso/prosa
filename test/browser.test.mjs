@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, plainTitle, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -121,6 +121,16 @@ test('a heading that repeats the title is left out of the text (ansa.it, issue #
   assert.doesNotMatch(article.content, />\s*The priest refuses the money\s*</);
   assert.match(article.textContent, /The church was burnt in the summer/, 'other headings stay');
   assert.match(article.textContent, /parish priest/);
+});
+
+test('a page that declares itself an article is tried even without paragraphs (eurosport.it, issue #89)', () => {
+  const body = `<h1>Jacobs will skip the indoor season</h1><h2>Interviewed on television, the sprinter explains his plans for the coming months and the summer.</h2><div>${'He will start training again in Miami in a few days, and will stay there until May, far from the cold. <i>The first period will be here, also for the weather.</i> '.repeat(5)}</div>`;
+  const doc = (head) => new JSDOM(`<html><head><title>Jacobs</title>${head}</head><body><main>${body}</main></body></html>`, { url: 'https://example.test/jacobs' }).window.document;
+  assert.equal(mayBeArticle(doc('')), false, 'no paragraphs and no declaration: not tried');
+  assert.equal(mayBeArticle(doc('<meta property="og:type" content="article">')), true);
+  assert.equal(mayBeArticle(doc('<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Jacobs"}</script>')), true);
+  assert.equal(mayBeArticle(doc('<meta property="og:type" content="website">')), false);
+  assert.match(extractArticle(doc('<meta property="og:type" content="article">')).textContent, /training again in Miami/);
 });
 
 test('Readability works on a copy of the page', () => {
