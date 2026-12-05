@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Prosa: the web, for reading</title>
+  <meta name="description" content="Prosa is a small Android browser that opens every page with just its text.">
+  <link rel="alternate" hreflang="it" href="it/">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="Prosa: the web, for reading">
+  <meta property="og:description" content="Every page opens with just its text.">
+  <meta property="og:image" content="https://aborruso.github.io/prosa/social-preview.png">
+</head>
+<body>
+  <header>
+    <a class="skip" href="#content">Skip to content</a>
+    <nav aria-label="Language"><a href="it/" hreflang="it" lang="it">Italiano</a></nav>
+  </header>
+
+  <main id="content">
+    <div class="hero">
+      <img src="icon.svg" alt="" width="96" height="96">
+      <h1 class="brand">Prosa</h1>
+      <p class="tagline">The web, for reading.</p>
+      <p class="meta">Every page opens with just its text. An Android browser, free and open source.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/aborruso/prosa/releases/latest">Download for Android</a>
+        <a href="install.html">How to install it</a>
+      </p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        <li><a href="#difference">The difference</a></li>
+        <li><a href="#original">The original page</a></li>
+        <li><a href="#appearance">Text appearance</a></li>
+        <li><a href="#cards">Quote cards</a></li>
+        <li><a href="#why">Why</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </nav>
+
+    <section id="difference">
+      <h2>The difference</h2>
+      <p>The same news article, opened from the same link. In a normal browser the whole first screen is logo, menus, recommended videos and buttons: not one line of the article yet. In Prosa the text starts at once.</p>
+      <div class="shots">
+        <figure>
+          <img src="img/before-360.webp" srcset="img/before-360.webp 360w, img/before-720.webp 720w"
+               sizes="(min-width: 40rem) 17rem, 45vw" width="360" height="757"
+               alt="A Fox News article in Chrome. The screen is filled by the site's logo, Log In and Watch Live buttons, two recommended videos, the headline, share buttons and a video player; the article's text is not visible.">
+          <figcaption>Before: the article in Chrome.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/after-en-360.webp" srcset="img/after-en-360.webp 360w, img/after-en-720.webp 720w"
+               sizes="(min-width: 40rem) 17rem, 45vw" width="360" height="757"
+               alt="The same article in Prosa: the headline, the site and the reading time, then the article's paragraphs in a large, clear typeface.">
+          <figcaption>After: the same article in Prosa.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="original">
+      <h2>The original page, one tap away</h2>
+      <p>Prosa never takes the page away from you. One tap on the book icon shows the site as it was made; another brings the text back. From the menu you can also share the link or the whole text, or open the page in another browser.</p>
+      <div class="shots">
+        <figure>
+          <img src="img/original-en-360.webp" srcset="img/original-en-360.webp 360w, img/original-en-720.webp 720w"
+               sizes="(min-width: 40rem) 17rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The Fox News page in its original form inside Prosa, with the address bar and the book icon at the bottom.">
+          <figcaption>The site as it was made.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/menu-en-360.webp" srcset="img/menu-en-360.webp 360w, img/menu-en-720.webp 720w"
+               sizes="(min-width: 40rem) 17rem, 45vw" width="360" height="757" loading="lazy"
+               alt="Prosa's menu: History, Share, Share text, Copy link, Open in another browser, Text appearance, About Prosa.">
+          <figcaption>The menu.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="appearance">
+      <h2>Text appearance</h2>
+      <p>Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark. A site you read often can always open as text.</p>
+      <div class="shots">
+        <figure>
+          <img src="img/appearance-en-360.webp" srcset="img/appearance-en-360.webp 360w, img/appearance-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The Text appearance panel: size with A− and A+ buttons, typeface Literata or Atkinson, theme System, Light or Dark, and the switch Always open in reading for this site.">
+          <figcaption>The panel.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/light-en-360.webp" srcset="img/light-en-360.webp 360w, img/light-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The Wikipedia article Lighthouse in Prosa, light theme: dark text on a warm white background, links in teal.">
+          <figcaption>Light theme.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/dark-en-360.webp" srcset="img/dark-en-360.webp 360w, img/dark-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The same article in the dark theme: light text on a near-black background.">
+          <figcaption>Dark theme.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="cards">
+      <h2>Quote cards</h2>
+      <p>Select a sentence and turn it into an image, with the title and the site underneath: square, 4:5 for a post or tall for a story. Save it, send it to a chat or share it on social media.</p>
+      <div class="shots">
+        <figure>
+          <img src="img/card1-en-360.webp" srcset="img/card1-en-360.webp 360w, img/card1-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="A square quote card, dark: the opening sentence of the Lighthouse article in large italic type, with the title and en.wikipedia.org underneath.">
+          <figcaption>Square, dark.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/card2-en-360.webp" srcset="img/card2-en-360.webp 360w, img/card2-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The same card in the 4:5 post format, light: dark text on a warm white background.">
+          <figcaption>Post 4:5, light.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/card3-en-360.webp" srcset="img/card3-en-360.webp 360w, img/card3-en-720.webp 720w"
+               sizes="(min-width: 40rem) 11rem, 45vw" width="360" height="757" loading="lazy"
+               alt="The same card in the tall story format, teal: light text on a teal background.">
+          <figcaption>Story, teal.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why</h2>
+      <p>Most of what we read on the phone reaches us as a link. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.</p>
+      <p>It works best as your <strong>default browser</strong>: then the links you tap in a chat, an email or another app open as text. It is for anyone who no longer wants the web to be only scrolling, and would like it to be, above all, slow and focused reading again.</p>
+      <p>It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p>No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Your history and settings stay on your phone. The details are in the <a href="https://github.com/aborruso/prosa/blob/main/PRIVACY.md">privacy notes</a>.</p>
+    </section>
+
+    <section id="download">
+      <h2>Download</h2>
+      <p class="note">Prosa is brand new. It is not in the Play Store yet: in the coming weeks we will work on publishing it there, and on F-Droid.</p>
+      <p>For now you install it by hand from GitHub, the site where its code lives. It takes a few steps, and works on Android 10 or later.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/aborruso/prosa/releases/latest">Download for Android</a>
+        <a href="install.html">How to install it, step by step</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/aborruso/prosa">Source code</a> on GitHub, under the MIT licence.</p>
+    <p>The comparison shows an article from foxnews.com, as an example of a news page; Prosa has no connection with it. The other screenshots show Wikipedia articles (CC BY-SA).</p>
+  </footer>
+  <dialog id="viewer" aria-label="Screenshot viewer" data-enlarge="Enlarge">
+    <div class="strip" tabindex="0" role="group" aria-label="Screenshots"></div>
+    <button type="button" class="step prev" aria-label="Previous screenshot">‹</button>
+    <button type="button" class="step next" aria-label="Next screenshot">›</button>
+    <button type="button" class="close" autofocus>Close</button>
+  </dialog>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
