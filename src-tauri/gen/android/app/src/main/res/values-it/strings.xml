@@ -62,8 +62,11 @@
     <string name="open_in_app_always">Sì, sempre</string>
     <string name="open_in_app_once">Solo questa volta</string>
     <string name="read_here">No, leggi qui</string>
-    <string name="app_choices_forget">Dimentica le scelte sulle app</string>
-    <string name="app_choices_forgotten">Prosa chiederà di nuovo quali link aprire nelle app</string>
+    <string name="app_choices">Scelte sulle app</string>
+    <string name="app_choices_app">Si aprono nell\'app</string>
+    <string name="app_choices_read">Si leggono in Prosa</string>
+    <string name="app_choice_remove">Togli %1$s</string>
+    <string name="app_choice_forgotten">Per %1$s Prosa chiederà di nuovo</string>
     <string name="cancel">Annulla</string>
     <string name="clear">Cancella</string>
     <string name="cartolina">Cartolina</string>

@@ -24,6 +24,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Html
 import android.text.SpannableString
 import android.text.Spanned
@@ -92,7 +93,27 @@ private fun webUrl(value: String?): String? {
 /** Plain http goes over https, as current browsers do: the app allows no cleartext traffic. */
 private fun secure(url: String) = if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url
 
+/** The app Android verified as the owner of this link's site (App Links, Android 12 and later), if any. */
+fun Context.verifiedApp(url: String): ActivityInfo? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val host = Uri.parse(url).host ?: return null
+    val domains = getSystemService(DomainVerificationManager::class.java)
+    val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+    return packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL).map { it.activityInfo }.firstOrNull { app ->
+        val state = app.packageName.takeIf { it != packageName }?.let { domains.getDomainVerificationUserState(it) }
+        state != null && state.isLinkHandlingAllowed && state.hostToStateMap.any { (domain, verified) ->
+            verified == DomainVerificationUserState.DOMAIN_STATE_VERIFIED &&
+                (domain == host || domain.startsWith("*.") && host.endsWith(domain.substring(1)))
+        }
+    }
+}
+
 class MainActivity : TauriActivity() {
+    companion object {
+        // Outlives the activity, which finishes when it was opened only to pass a link on.
+        private val handoff = Handoff(SystemClock::elapsedRealtime)
+    }
+
     private val prefs by lazy { Prefs(this) }
     private val nav = Navigation { prefs.alwaysReader(it) }
     private val history by lazy { HistoryDb(this) }
@@ -645,30 +666,16 @@ class MainActivity : TauriActivity() {
         }
     }
 
-    /** The app Android verified as the owner of this link's site (App Links, Android 12 and later), if any. */
-    private fun verifiedApp(url: String): ActivityInfo? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-        val host = Uri.parse(url).host ?: return null
-        val domains = getSystemService(DomainVerificationManager::class.java)
-        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
-        return packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL).map { it.activityInfo }.firstOrNull { app ->
-            val state = app.packageName.takeIf { it != packageName }?.let { domains.getDomainVerificationUserState(it) }
-            state != null && state.isLinkHandlingAllowed && state.hostToStateMap.any { (domain, verified) ->
-                verified == DomainVerificationUserState.DOMAIN_STATE_VERIFIED &&
-                    (domain == host || domain.startsWith("*.") && host.endsWith(domain.substring(1)))
-            }
-        }
-    }
-
     /**
      * A link whose site has a verified app: open it there, or read it here, as chosen for the site;
      * the first time, ask. Returns false when the link is simply read here; [readHere] is called if the
      * person chooses to read it here after being asked.
      */
     private fun toApp(url: String, readHere: () -> Unit): Boolean {
-        if (prefs.appChoice(url) == "read") return false
+        if (prefs.appChoice(url) == "read" || handoff.isBounce(url)) return false
         val app = verifiedApp(url) ?: return false
         val launch = {
+            handoff.sent(url)
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app.packageName))
             if (nav.url == null) finish() // opened only to pass the link on
         }

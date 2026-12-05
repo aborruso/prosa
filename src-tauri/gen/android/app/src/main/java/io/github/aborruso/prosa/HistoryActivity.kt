@@ -112,25 +112,14 @@ class HistoryActivity : AppCompatActivity() {
             setPadding(dp(20), dp(12), dp(20), dp(24))
             setOnClickListener { confirmClearSites() }
         }
-        val forgetApps = TextView(this).apply {
-            setText(R.string.app_choices_forget)
-            textSize = 16f
-            setTextColor(getColor(R.color.accent))
-            setPadding(dp(20), dp(12), dp(20), dp(24))
-            setOnClickListener {
-                Prefs(this@HistoryActivity).forgetAppChoices()
-                Snackbar.make(list, R.string.app_choices_forgotten, Snackbar.LENGTH_SHORT)
-                    .setBackgroundTint(getColor(R.color.text))
-                    .setTextColor(getColor(R.color.bar))
-                    .show()
-            }
-        }
+        val appChoices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fillAppChoices(appChoices)
         list = ListView(this).apply {
             divider = null
             adapter = this@HistoryActivity.adapter
             addFooterView(footer, null, false)
             addFooterView(clearSites, null, false)
-            addFooterView(forgetApps, null, false)
+            addFooterView(appChoices, null, false)
             setOnItemClickListener { _, _, position, _ ->
                 (items.getOrNull(position) as? Visit)?.let {
                     setResult(RESULT_OK, Intent().putExtra(EXTRA_URL, it.url))
@@ -297,6 +286,49 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     // Cookies, web storage and cache of every site: consent choices too, so walls show again. History stays.
+    /** The sites whose links open in their app, or are read here, as answered when Prosa asked; each can be removed. */
+    private fun fillAppChoices(box: LinearLayout) {
+        box.removeAllViews()
+        val choices = Prefs(this).appChoices()
+        if (choices.isEmpty()) return
+        box.addView(dayHeader(getString(R.string.app_choices)))
+        for ((choice, label) in listOf("app" to R.string.app_choices_app, "read" to R.string.app_choices_read)) {
+            val sites = choices.filter { it.second == choice }.map { it.first }
+            if (sites.isEmpty()) continue
+            box.addView(TextView(this).apply {
+                setText(label)
+                textSize = 14f
+                setTextColor(getColor(R.color.textMuted))
+                setPadding(dp(20), dp(8), dp(20), dp(4))
+            })
+            for (site in sites) {
+                val app = if (choice == "app") verifiedApp("https://$site/")?.applicationInfo?.loadLabel(packageManager) else null
+                val name = TextView(this).apply {
+                    text = if (app != null) "$site · $app" else site
+                    textSize = 16f
+                    setTextColor(getColor(R.color.text))
+                }
+                val remove = iconButton(R.drawable.ic_close, R.string.app_choice_remove) {
+                    Prefs(this).forgetAppChoice(site)
+                    fillAppChoices(box)
+                    Snackbar.make(list, getString(R.string.app_choice_forgotten, site), Snackbar.LENGTH_SHORT)
+                        .setBackgroundTint(getColor(R.color.text))
+                        .setTextColor(getColor(R.color.bar))
+                        .show()
+                }
+                remove.contentDescription = getString(R.string.app_choice_remove, site)
+                box.addView(LinearLayout(this).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(48)
+                    setPaddingRelative(dp(20), 0, dp(8), 0)
+                    addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                    addView(remove, dp(48), dp(48))
+                })
+            }
+        }
+        box.addView(View(this), MATCH_PARENT, dp(24))
+    }
+
     private fun confirmClearSites() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setMessage(R.string.site_data_clear_confirm)
