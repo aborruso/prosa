@@ -15,6 +15,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
 import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -102,10 +105,18 @@ class HistoryActivity : AppCompatActivity() {
             setTextColor(getColor(R.color.textMuted))
             setPadding(dp(20), dp(24), dp(20), dp(24))
         }
+        val clearSites = TextView(this).apply {
+            setText(R.string.site_data_clear)
+            textSize = 16f
+            setTextColor(getColor(R.color.accent))
+            setPadding(dp(20), dp(12), dp(20), dp(24))
+            setOnClickListener { confirmClearSites() }
+        }
         list = ListView(this).apply {
             divider = null
             adapter = this@HistoryActivity.adapter
             addFooterView(footer, null, false)
+            addFooterView(clearSites, null, false)
             setOnItemClickListener { _, _, position, _ ->
                 (items.getOrNull(position) as? Visit)?.let {
                     setResult(RESULT_OK, Intent().putExtra(EXTRA_URL, it.url))
@@ -269,6 +280,26 @@ class HistoryActivity : AppCompatActivity() {
             .setActionTextColor(getColor(R.color.bar))
             .setAction(R.string.undo) { io.execute { history.restore(visit); handler.post { load() } } }
             .show()
+    }
+
+    // Cookies, web storage and cache of every site: consent choices too, so walls show again. History stays.
+    private fun confirmClearSites() {
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.site_data_clear_confirm)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.clear) { _, _ ->
+                CookieManager.getInstance().removeAllCookies { CookieManager.getInstance().flush() }
+                WebStorage.getInstance().deleteAllData()
+                WebView(this).apply { clearCache(true); destroy() }
+                Snackbar.make(list, R.string.site_data_cleared, Snackbar.LENGTH_SHORT)
+                    .setBackgroundTint(getColor(R.color.text))
+                    .setTextColor(getColor(R.color.bar))
+                    .show()
+            }
+            .show()
+        for (which in listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE)) {
+            dialog.getButton(which).setTextColor(getColor(R.color.accent))
+        }
     }
 
     private fun confirmClear() {
