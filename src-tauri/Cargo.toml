@@ -1,6 +1,6 @@
 [package]
 name = "lettura-browser"
-version = "0.1.5"
+version = "0.2.0"
 description = "Browser personale con modalità lettura"
 edition = "2024"
 license = "MIT"
