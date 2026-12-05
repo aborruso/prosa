@@ -74,6 +74,7 @@
     <string name="clear">Clear</string>
     <string name="cartolina">Quote card</string>
     <string name="card_close">Close</string>
+    <string name="card_quote_too_long">Too long for a quote card: at most %1$d characters.</string>
     <string name="card_square">Square</string>
     <string name="card_post">Post 4:5</string>
     <string name="card_story">Story</string>
