@@ -4,21 +4,27 @@ enum class Mode { READER, ORIGINAL }
 enum class PageView { LOADING, READER, ORIGINAL }
 enum class Origin { EXTERNAL, INTERNAL }
 
-/** [alwaysReader] tells whether the user chose "always open in reading" for a URL's site. */
-class Navigation(private val alwaysReader: (String) -> Boolean = { false }) {
+/**
+ * [preferred] gives the preferred view of a URL's site, if the user chose one. It decides that page's [mode] and
+ * does not carry over to other sites, which follow the mode the user last chose with the book.
+ */
+class Navigation(private val preferred: (String) -> Mode? = { null }) {
     var revision = 0; private set
     var mode = Mode.READER; private set
     var url: String? = null; private set
     var view = PageView.ORIGINAL; private set
+    private var chosen = Mode.READER
 
     fun navigate(url: String, origin: Origin): Int {
-        if (origin == Origin.EXTERNAL || alwaysReader(url)) mode = Mode.READER
+        if (origin == Origin.EXTERNAL) chosen = Mode.READER
+        mode = preferred(url) ?: chosen
         this.url = url
         return refresh()
     }
 
     fun switchMode(mode: Mode): Int {
         this.mode = mode
+        chosen = mode
         return refresh()
     }
 
