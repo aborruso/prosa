@@ -18,6 +18,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +33,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
@@ -65,7 +67,6 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
 import org.json.JSONObject
@@ -116,7 +117,7 @@ class MainActivity : TauriActivity() {
     }
 
     private val prefs by lazy { Prefs(this) }
-    private val nav = Navigation { prefs.alwaysReader(it) }
+    private val nav = Navigation { prefs.preferredView(it) }
     private val history by lazy { HistoryDb(this) }
     private val io = Executors.newSingleThreadExecutor() // history reads and writes, never on the main thread
     // An entry tapped in the history opens like a link from another app; a search is redone in the current theme.
@@ -216,6 +217,7 @@ class MainActivity : TauriActivity() {
                     update()
                 }
             }
+            setOnLongClickListener { togglePreferredView() }
         }
 
         menu = ImageButton(this).apply {
@@ -537,22 +539,16 @@ class MainActivity : TauriActivity() {
 
         // Per site, so not for search results, nor without a page.
         val url = nav.url
-        if (url != null && searchQuery(url) == null) {
+        val site = url?.let { siteOf(it) }
+        if (url != null && site != null && searchQuery(url) == null) {
             box.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, px(12)))
             divider(box)
-            val switch = MaterialSwitch(this).apply {
-                text = getString(R.string.always_reader)
-                textSize = 16f
-                setTextColor(getColor(R.color.text))
-                isChecked = prefs.alwaysReader(url)
-                val checked = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-                trackTintList = ColorStateList(checked, intArrayOf(getColor(R.color.accent), getColor(R.color.pill)))
-                trackDecorationTintList = ColorStateList(checked, intArrayOf(getColor(R.color.accent), getColor(R.color.textMuted)))
-                thumbTintList = ColorStateList(checked, intArrayOf(getColor(R.color.onAccent), getColor(R.color.textMuted)))
-                setOnCheckedChangeListener { _, on -> prefs.setAlwaysReader(url, on) }
+            box.addView(label(getString(R.string.preferred_view_for, site), 14f, R.color.textMuted).apply { setPadding(0, px(16), 0, px(8)) })
+            val views = listOf("" to getString(R.string.view_none), Mode.READER.name to getString(R.string.view_reader), Mode.ORIGINAL.name to getString(R.string.view_original))
+            choices(box, views, prefs.preferredView(url)?.name ?: "") { picked ->
+                prefs.setPreferredView(url, Mode.entries.find { it.name == picked })
+                styleToggle()
             }
-            box.addView(switch, LinearLayout.LayoutParams(MATCH_PARENT, px(56)))
-            box.addView(label(siteOf(url) ?: url, 14f, R.color.textMuted))
         }
     }
 
@@ -715,6 +711,56 @@ class MainActivity : TauriActivity() {
 
     private fun dp(value: Int) = value * resources.displayMetrics.density
 
+    override fun onResume() {
+        super.onResume()
+        if (::toggle.isInitialized) styleToggle() // a preferred view may have been removed in History
+    }
+
+    /**
+     * Long press on the book: with no preferred view for the site, keep the view on screen as its preferred view;
+     * with one, remove it. Not while loading, without a page, or on search results.
+     */
+    private fun togglePreferredView(): Boolean {
+        val url = nav.url ?: return false
+        val site = siteOf(url) ?: return false
+        if (nav.view == PageView.LOADING || searchQuery(url) != null) return false
+        val message = if (prefs.preferredView(url) != null) {
+            prefs.setPreferredView(url, null)
+            getString(R.string.preferred_view_removed, site)
+        } else if (nav.view == PageView.READER) {
+            prefs.setPreferredView(url, Mode.READER)
+            getString(R.string.preferred_view_reader, site)
+        } else {
+            prefs.setPreferredView(url, Mode.ORIGINAL)
+            getString(R.string.preferred_view_original, site)
+        }
+        toggle.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        styleToggle()
+        Snackbar.make(bar, message, Snackbar.LENGTH_SHORT).setAnchorView(bar).show()
+        return true
+    }
+
+    /** A small accent check at the book's top end: the page's site has a preferred view. */
+    private fun preferredMark(): LayerDrawable {
+        val size = dp(16).toInt()
+        val dot = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(getColor(R.color.accent))
+            setStroke(dp(2).toInt(), getColor(R.color.bar))
+        }
+        val check = getDrawable(R.drawable.ic_check)!!.mutate().apply { setTint(getColor(R.color.onAccent)) }
+        return LayerDrawable(arrayOf(dot, check)).apply {
+            for (layer in 0..1) {
+                setLayerGravity(layer, Gravity.TOP or Gravity.END)
+                setLayerSize(layer, size, size)
+            }
+            val inset = dp(3).toInt()
+            setLayerSize(1, size - 2 * inset, size - 2 * inset)
+            setLayerInsetTop(1, inset)
+            setLayerInsetEnd(1, inset)
+        }
+    }
+
     /** Reader/original button: filled while reading, outlined on the original page, grey when reading is unavailable. */
     private fun styleToggle() {
         val accent = getColor(R.color.accent)
@@ -735,13 +781,16 @@ class MainActivity : TauriActivity() {
         toggle.alpha = if (nav.url != null) 1f else 0.4f
         toggle.isSelected = reading
         toggle.isActivated = reading
-        toggle.contentDescription = when {
+        val preferred = nav.url?.let { prefs.preferredView(it) } != null
+        toggle.foreground = if (preferred) preferredMark() else null
+        val state = when {
             nav.url == null -> getString(R.string.reader_mode)
             nav.view == PageView.READER -> getString(R.string.reader_active)
             nav.view == PageView.LOADING -> getString(R.string.reader_preparing)
             unavailable -> getString(R.string.reader_unavailable)
             else -> getString(R.string.original_page)
         }
+        toggle.contentDescription = if (preferred) getString(R.string.preferred_view_chosen, state) else state
     }
 
     private fun openElsewhere(page: String) {

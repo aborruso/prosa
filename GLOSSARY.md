@@ -12,6 +12,10 @@ _Avoid_: reader mode, reader
 The page as the site made it, shown by Prosa when it has no **Reading view** for it or when the person asks for it.
 _Avoid_: site view, web view
 
+**Preferred view**:
+The view the person chose for a site: the **Reading view** or the **Original page**. Prosa opens that site's pages in it, and a tap on the book switches the view for one page only.
+_Avoid_: site mode, default mode, readability flag
+
 ## What stands in the way
 
 **Consent banner**:

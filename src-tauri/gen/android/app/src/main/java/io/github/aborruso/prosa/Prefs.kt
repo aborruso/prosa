@@ -8,12 +8,19 @@ import org.json.JSONObject
 const val SIZE_MIN = 16
 const val SIZE_MAX = 24
 
-/** The site a URL belongs to, for "always open in reading": its host without "www.". */
+/** The site a URL belongs to, for its preferred view and app choices: its host without "www.". */
 fun siteOf(url: String): String? = Uri.parse(url).host?.removePrefix("www.")
 
 /** Text appearance and per-site reading choices, kept in SharedPreferences. */
 class Prefs(context: Context) {
     private val store = context.getSharedPreferences("prosa", Context.MODE_PRIVATE)
+
+    init {
+        // "Always open in reading" (up to 0.3.0) became the preferred view "reading".
+        store.getStringSet("alwaysReader", null)?.let { sites ->
+            store.edit().apply { sites.forEach { putString("view:$it", Mode.READER.name) } }.remove("alwaysReader").apply()
+        }
+    }
 
     var size: Int
         get() = store.getInt("size", 19)
@@ -47,14 +54,23 @@ class Prefs(context: Context) {
         }
     )
 
-    private fun readerSites() = store.getStringSet("alwaysReader", emptySet())!!
+    /** The view the user chose for a URL's site, or null for none. */
+    fun preferredView(url: String): Mode? =
+        siteOf(url)?.let { store.getString("view:$it", null) }?.let { name -> Mode.entries.find { it.name == name } }
 
-    fun alwaysReader(url: String) = siteOf(url) in readerSites()
-
-    fun setAlwaysReader(url: String, on: Boolean) {
+    fun setPreferredView(url: String, mode: Mode?) {
         val site = siteOf(url) ?: return
-        store.edit().putStringSet("alwaysReader", if (on) readerSites() + site else readerSites() - site).apply()
+        store.edit().apply { if (mode == null) remove("view:$site") else putString("view:$site", mode.name) }.apply()
     }
+
+    /** Every preferred view, site to view, sorted by site. */
+    fun preferredViews(): List<Pair<String, Mode>> =
+        store.all.mapNotNull { (key, value) ->
+            val mode = Mode.entries.find { it.name == value }
+            if (key.startsWith("view:") && mode != null) key.removePrefix("view:") to mode else null
+        }.sortedBy { it.first }
+
+    fun forgetPreferredView(site: String) = store.edit().remove("view:$site").apply()
 
     /** For links that have a verified app: "app" (always open it), "read" (always read here), or null (ask). */
     fun appChoice(url: String): String? = siteOf(url)?.let { store.getString("app:$it", null) }

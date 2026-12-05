@@ -85,8 +85,8 @@ class NavigationTest {
     }
 
     @Test
-    fun aSiteMarkedAlwaysInReadingOpensInReadingEvenFromTheOriginal() {
-        val nav = Navigation(alwaysReader = { it.startsWith("https://news.test/") })
+    fun aSitePreferredInReadingOpensInReadingEvenFromTheOriginal() {
+        val nav = Navigation(preferred = { if (it.startsWith("https://news.test/")) Mode.READER else null })
         nav.navigate(page("a"), Origin.EXTERNAL)
         nav.switchMode(Mode.ORIGINAL)
         nav.navigate("https://news.test/article", Origin.INTERNAL)
@@ -96,12 +96,40 @@ class NavigationTest {
 
     @Test
     fun anUnmarkedSiteKeepsTheChosenOriginalMode() {
-        val nav = Navigation(alwaysReader = { it.startsWith("https://news.test/") })
+        val nav = Navigation(preferred = { if (it.startsWith("https://news.test/")) Mode.READER else null })
         nav.navigate(page("a"), Origin.EXTERNAL)
         nav.switchMode(Mode.ORIGINAL)
         nav.navigate(page("b"), Origin.INTERNAL)
         assertEquals(Mode.ORIGINAL, nav.mode)
         assertEquals(PageView.ORIGINAL, nav.view)
+    }
+
+    @Test
+    fun aSitePreferredAsTheOriginalOpensAsTheOriginalEvenFromAnotherApp() {
+        val nav = Navigation(preferred = { if (it.startsWith("https://news.test/")) Mode.ORIGINAL else null })
+        nav.navigate("https://news.test/article", Origin.EXTERNAL)
+        assertEquals(Mode.ORIGINAL, nav.mode)
+        assertEquals(PageView.ORIGINAL, nav.view)
+    }
+
+    @Test
+    fun aTapSwitchesOnePageAndTheNextPageOfTheSiteFollowsThePreferenceAgain() {
+        val nav = Navigation(preferred = { if (it.startsWith("https://news.test/")) Mode.ORIGINAL else null })
+        nav.navigate("https://news.test/one", Origin.EXTERNAL)
+        nav.finishExtraction(nav.switchMode(Mode.READER), true)
+        assertEquals(PageView.READER, nav.view)
+        nav.navigate("https://news.test/two", Origin.INTERNAL)
+        assertEquals(PageView.ORIGINAL, nav.view)
+    }
+
+    @Test
+    fun aPreferenceDoesNotCarryOverToAnotherSite() {
+        val nav = Navigation(preferred = { if (it.startsWith("https://news.test/")) Mode.ORIGINAL else null })
+        nav.navigate("https://news.test/article", Origin.EXTERNAL)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        nav.navigate(page("b"), Origin.INTERNAL)
+        assertEquals(Mode.READER, nav.mode)
+        assertEquals(PageView.LOADING, nav.view)
     }
 
     @Test
