@@ -40,6 +40,7 @@
         <li><a href="#appearance">Text appearance</a></li>
         <li><a href="#cards">Quote cards</a></li>
         <li><a href="#why">Why</a></li>
+        <li><a href="#built">How it is built</a></li>
         <li><a href="#privacy">Privacy</a></li>
         <li><a href="#download">Download</a></li>
       </ul>
@@ -138,6 +139,12 @@
       <p>Most of what we read on the phone reaches us as a link. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.</p>
       <p>It works best as your <strong>default browser</strong>: then the links you tap in a chat, an email or another app open as text. It is for anyone who no longer wants the web to be only scrolling, and would like it to be, above all, slow and focused reading again.</p>
       <p>It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.</p>
+    </section>
+
+    <section id="built">
+      <h2>How it is built</h2>
+      <p>Prosa is an Android app made with Tauri. The page you open loads in a normal Android web view; Readability, the same library behind Firefox's Reader View, finds the article in it, and a second view shows the article alone, in Literata or Atkinson Hyperlegible. History, settings and quote cards are native Android code.</p>
+      <p>Its <a href="https://github.com/aborruso/prosa">source code</a> is free and open, under the MIT licence. The components are described in <a href="https://github.com/aborruso/prosa#how-it-is-built">How it is built</a>, in the README.</p>
     </section>
 
     <section id="privacy">
