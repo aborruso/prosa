@@ -121,6 +121,22 @@ test('a page whose document is still loading is not judged yet (kdnuggets.com, i
   assert.equal(isStillLoading(doc), true);
 });
 
+test('a short description next to the page title is left out of the article (it.wikipedia.org, issue #56)', () => {
+  const body = '<p>Un faro è una struttura, in genere una torre, dotata alla sommità di una lampada e di un sistema di lenti, capace di emettere potenti segnali luminosi.</p>'.repeat(4);
+  const heading = (extra) => `<div class="page-heading"><h1>Faro</h1>${extra}</div>`;
+  const doc = (extra) => new JSDOM(`<html><head><title>Faro - Wikipedia</title></head><body><div id="bodyContent">${heading(extra)}${body}</div></body></html>`,
+    { url: 'https://it.wikipedia.org/wiki/Faro' }).window.document;
+  const tagline = extractArticle(doc('<div class="tagline">strumento di segnalazione ottica per la navigazione notturna</div>'));
+  assert.doesNotMatch(tagline.textContent, /strumento di segnalazione/);
+  assert.match(tagline.textContent, /Un faro è una struttura/);
+  // A standfirst written as a sentence is part of the article and stays.
+  const standfirst = extractArticle(doc('<div class="summary">I fari italiani sono quasi tutti automatici e molti si possono visitare.</div>'));
+  assert.match(standfirst.textContent, /quasi tutti automatici/);
+  // So does the author's name next to the title (repubblica.it).
+  const byline = extractArticle(doc('<em>di Mario Lucente</em>'));
+  assert.match(byline.textContent, /di Mario Lucente/);
+});
+
 test('a text-to-speech player in the article body is left out (foxnews.com, BeyondWords, issue #55)', () => {
   const body = '<p>Have you ever been walking toward someone on a sidewalk and found yourself doing that awkward little dance where you both move in the same direction?</p>'.repeat(4);
   const player = '<div id="beyondwords-wrapper" class="beyondwords-wrapper"><div class="info"><span class="label-bg">NEW</span>You can now listen to Fox News articles!</div><div class="beyondwords-player bwp"><p>Listen to this article</p><div><p>8 min</p></div></div></div>';
