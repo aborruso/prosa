@@ -117,6 +117,20 @@ function hiddenText(page: Document) {
 
 const PARAGRAPH_CHARS = 140;
 
+/**
+ * The reading view shows the title above the text, so a heading that repeats it is left out: one equal to the
+ * page's title, or to its start followed by a separator, as in "Title - Section - Site". Readability leaves out
+ * only the first heading that resembles the title, which can be the site's logo.
+ */
+function dropTitleHeadings(copy: Document) {
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const title = plain(copy.querySelector('meta[property="og:title"]')?.getAttribute('content') || copy.title);
+  for (const heading of copy.querySelectorAll('h1')) {
+    const text = plain(heading.textContent ?? '');
+    if (text && title.startsWith(text) && /^(\s*[-|–—:·»]|$)/.test(title.slice(text.length))) heading.remove();
+  }
+}
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
@@ -141,6 +155,7 @@ export function extractArticle(page: Document) {
   }
   dropLinkBlocks(copy);
   dropTitleTaglines(copy);
+  dropTitleHeadings(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
 }
 
