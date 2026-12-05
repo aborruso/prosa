@@ -16,10 +16,12 @@ export function webUrl(value: string, base?: string): URL | null {
 // Sourcepoint, Quantcast, Usercentrics, Cookiebot.
 const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog';
 const SUBSCRIBE = /abbona|abonn|subscri|suscri/i;
+const WITHOUT_ACCEPTING = /continua senza accettare|continue without accepting|continuer sans accepter|weiter ohne|continuar sin aceptar/i;
 
 /**
  * A visible consent message that offers a subscription instead of refusing (accept or pay),
  * or whose choices sit in a frame that cannot be read. The person decides there, on the original page.
+ * A box that also lets you continue without accepting is no wall: the article can be read anyway.
  */
 export function isConsentWall(page: Document) {
   const view = page.defaultView!;
@@ -27,7 +29,8 @@ export function isConsentWall(page: Document) {
     const style = view.getComputedStyle(box);
     if (style.display === 'none' || style.visibility === 'hidden') return false;
     if (box.querySelector('iframe')) return true;
-    return [...box.querySelectorAll('button, a, [role="button"]')].some((choice) => SUBSCRIBE.test(choice.textContent ?? ''));
+    const choices = [...box.querySelectorAll('button, a, [role="button"]')].map((choice) => choice.textContent ?? '');
+    return choices.some((text) => SUBSCRIBE.test(text)) && !choices.some((text) => WITHOUT_ACCEPTING.test(text));
   });
 }
 

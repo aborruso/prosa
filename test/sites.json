@@ -28,5 +28,15 @@
     "url": "https://www.theinformation.com/articles/tesla-cancels-ai-chip-vehicles-leaving-gap-hardware-roadmap",
     "expect": "paywall",
     "why": "Subscriber-only article, declared in its schema.org data (isAccessibleForFree: false)."
+  },
+  {
+    "url": "https://collider.com/prime-video-shows-binge-december-5-2026/",
+    "expect": "consent-wall",
+    "why": "Full-screen Sourcepoint message in a frame, on a fresh profile. Once consent is given, the reading view showed a quiz promo instead of the article."
+  },
+  {
+    "url": "https://www.palermotoday.it/eventi/inaugurazione-portadimare-5-6-dicembre-2026.html",
+    "expect": "consent-wall",
+    "why": "\"Accept or subscribe\" wall (iubenda: \"Rifiuta e abbonati\" / \"Accetta\"), with no way to continue without choosing. Readable once consent is given."
   }
 ]
