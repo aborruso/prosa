@@ -1,0 +1,134 @@
+/* Prosa's site: the reading view's colours and type (design/SPEC.md), light or dark from the system. */
+@font-face {
+  font-family: "Literata";
+  src: url("fonts/Literata.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/AtkinsonHyperlegibleNext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --bg-light: #FAF8F4;  --bg-dark: #141417;
+  --text-light: #22201C; --text-dark: #E7E4DD;
+  --muted-light: #6B665D; --muted-dark: #A29E95;
+  --border-light: #E2DDD3; --border-dark: #2C2C33;
+  --accent-light: #1E6A61; --accent-dark: #8FD0C5;
+  --on-accent-light: #FFFFFF; --on-accent-dark: #0E2B27;
+
+  --bg: var(--bg-light); --text: var(--text-light); --muted: var(--muted-light);
+  --border: var(--border-light); --accent: var(--accent-light); --on-accent: var(--on-accent-light);
+
+  /* Fallback for browsers without light-dark() */
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark); --text: var(--text-dark); --muted: var(--muted-dark);
+    --border: var(--border-dark); --accent: var(--accent-dark); --on-accent: var(--on-accent-dark);
+  }
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --on-accent: light-dark(var(--on-accent-light), var(--on-accent-dark));
+  }
+
+  color-scheme: light dark;
+  accent-color: var(--accent);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Literata", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-size-adjust: from-font;
+  overflow-wrap: break-word;
+}
+
+body > header, main > *, footer { max-width: 60ch; margin-inline: auto; padding-inline: 1.25rem; }
+section { padding-block: 2rem; border-top: 1px solid var(--border); }
+
+h1, h2 { line-height: 1.15; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.5rem, 1.75rem + 3vw, 4rem); font-weight: 600; margin: 0; }
+main > h1:first-child { margin-block-start: 1.5rem; }
+h1.brand::before { content: "\201C" / ""; color: var(--accent); margin-inline-end: 0.05em; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 0 0 0.75rem; }
+p, li { text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+
+body > header, .meta, figcaption, footer, .button, .toc {
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+body > header { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem 0; font-size: 0.95rem; }
+
+/* Keyboard users: a link to skip to the content, and a clear focus ring. */
+.skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+:where(a:any-link):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.hero { padding-block: 1.5rem 2.5rem; }
+.hero img { border-radius: 22%; display: block; margin-block-end: 1.25rem; }
+.tagline { font-size: 1.35rem; font-style: italic; margin: 0.75rem 0 0.25rem; }
+.meta { color: var(--muted); margin: 0 0 1.5rem; }
+
+.button {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 0.7em 1.3em;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.actions a:not(.button) { font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; padding-block: 0.5em; }
+.note { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
+
+.toc ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
+.toc li + li { margin: 0; }
+.toc a { display: inline-block; padding-block: 0.35em; }
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem 0;
+}
+.shots figure { margin: 0; }
+.shots img {
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+figcaption { color: var(--muted); font-size: 0.9rem; margin-block-start: 0.5rem; }
+
+ul, ol { padding-inline-start: 1.2em; }
+li + li { margin-block-start: 0.5rem; }
+
+footer { color: var(--muted); font-size: 0.9rem; padding-block: 2rem 3rem; border-top: 1px solid var(--border); }
+figure { margin-inline: 0; }
+figure img { max-inline-size: 100%; block-size: auto; }
+
+/* Full-screen viewer: one screenshot at a time, swipe or arrows to move within the section. */
+.zoom { display: block; inline-size: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 1rem; }
+.zoom:focus-visible, #viewer button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#viewer { inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / 0.92); color: #fff; }
+#viewer::backdrop { background: rgb(0 0 0 / 0.92); }
+.strip { display: flex; block-size: 100%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.strip img { flex: 0 0 100%; min-inline-size: 0; block-size: 100%; object-fit: contain; padding: 3.5rem 0.75rem 1rem; box-sizing: border-box; scroll-snap-align: center; }
+#viewer button:not(.zoom) { position: fixed; font: 600 1rem "Atkinson Hyperlegible Next", system-ui, sans-serif; color: #fff; background: rgb(0 0 0 / 0.7); border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; min-inline-size: 2.75rem; min-block-size: 2.75rem; cursor: pointer; }
+#viewer .close { inset-block-start: 0.75rem; inset-inline-end: 0.75rem; padding-inline: 1.1rem; }
+#viewer .step { inset-block-start: 50%; translate: 0 -50%; font-size: 1.75rem; line-height: 1; }
+#viewer .prev { inset-inline-start: 0.5rem; }
+#viewer .next { inset-inline-end: 0.5rem; }
+#viewer .step[hidden] { display: none; }
+@media (pointer: coarse) { #viewer .step { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .strip { scroll-behavior: smooth; } }
+.strip:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: -3px; }
