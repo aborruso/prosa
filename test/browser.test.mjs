@@ -114,6 +114,15 @@ test('a paragraph an ad script has marked stays in the article (collider.com, is
   assert.match(extractArticle(page).textContent, /first full weekend of December/);
 });
 
+test('a heading that repeats the title is left out of the text (ansa.it, issue #85)', () => {
+  const prose = '<p>The parish priest said the village would not take the money, and the families agreed with him at the meeting held on Sunday evening.</p>'.repeat(4);
+  const page = new JSDOM(`<html><head><title>The priest refuses the money - Latest news - Ansa.it</title><meta property="og:title" content="The priest refuses the money - Latest news - Ansa.it"></head><body><header><h1>ANSA.it</h1></header><article><h1>The priest refuses the money</h1><h2>The church was burnt in the summer</h2>${prose}</article></body></html>`, { url: 'https://example.test/priest' }).window.document;
+  const article = extractArticle(page);
+  assert.doesNotMatch(article.content, />\s*The priest refuses the money\s*</);
+  assert.match(article.textContent, /The church was burnt in the summer/, 'other headings stay');
+  assert.match(article.textContent, /parish priest/);
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });
