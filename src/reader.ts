@@ -115,6 +115,8 @@ function hiddenText(page: Document) {
   });
 }
 
+const PARAGRAPH_CHARS = 140;
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
@@ -131,6 +133,11 @@ export function extractArticle(page: Document) {
   for (const link of copy.querySelectorAll('a[href^="#"]')) {
     const target = copy.getElementById(decodeURIComponent(link.getAttribute('href')!.slice(1)));
     if (target?.querySelector('h1')) link.remove();
+  }
+  // A long paragraph is text, whatever its class says: advertising scripts mark the paragraph they put an ad
+  // after (a class with "-ad-" in it), and Readability drops elements with such classes as likely ads.
+  for (const paragraph of copy.querySelectorAll('p[class]')) {
+    if ((paragraph.textContent ?? '').trim().length >= PARAGRAPH_CHARS) paragraph.removeAttribute('class');
   }
   dropLinkBlocks(copy);
   dropTitleTaglines(copy);
