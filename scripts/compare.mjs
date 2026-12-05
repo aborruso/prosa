@@ -97,8 +97,18 @@ const size = (text) => (text === null ? 'none' : String(text.length));
 const start = (text) => (text === null ? '' : JSON.stringify(text.replace(/\n/g, ' ').slice(0, 60)));
 let changed = 0;
 let slowest = 0;
+// Several pages at once, each in its own tab and still compared on its own load; printed in the list's order.
+const TABS = 6;
+const results = [];
+let taken = 0;
+await Promise.all(Array.from({ length: TABS }, async () => {
+  while (taken < urls.length) {
+    const index = taken++;
+    results[index] = await compare(urls[index]);
+  }
+}));
 for (const [index, url] of urls.entries()) {
-  const { before, after } = await compare(url);
+  const { before, after } = results[index];
   slowest = Math.max(slowest, after.ms);
   if (before.text === after.text) {
     console.log(`same  ${size(after.text).padStart(6)}  ${String(after.ms).padStart(4)} ms  ${url}`);
