@@ -21,6 +21,11 @@ timestamp: 2026-12-05
 1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`.
 2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
 3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes.
+4. Replace the generated notes (`gh release edit v<version> --notes-file ...`) with a text for the people who use Prosa, not for developers: plain words, what changes for them.
+   - **What's new**: the new features, each in a short paragraph.
+   - **Fixes**: what works better now, as the reader sees it.
+   - **How to update**: download the APK and open it; history and settings stay.
+   - **Technical notes**, at the end and only if useful, then the link to the full changelog.
 
 # Rules
 
