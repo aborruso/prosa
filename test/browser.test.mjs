@@ -97,6 +97,17 @@ test('text the page hides is left out of the article (ansa.it, issue #75)', () =
   assert.match(article.textContent, /collapsed section/);
 });
 
+test('a short menu marked as navigation and the skip link are left out of the article (ansa.it, issue #80)', () => {
+  // Paragraphs this short leave Readability without a best block, so it keeps the whole page, as on ansa.it.
+  const lines = ['The priest said no.', 'The village agreed.', 'The church burnt.', 'They will rebuild.'];
+  const page = new JSDOM(`<html><head><title>The priest</title></head><body><a href="#main-content">Salta al contenuto principale</a><div id="page"><header><nav aria-label="Sezioni principali"><ul><li><a href="/ultima-ora">Ultima ora</a></li><li><a href="/photo">Photoansa 2026</a></li></ul></nav><div role="navigation"><a href="/russia">Russia</a></div></header><main id="main-content"><h1>The priest</h1>${lines.map((line) => `<p>${line}</p>`).join('')}<p>So says <a href="#note-1">the parish</a>.</p><ol><li id="note-1">A note.</li></ol></main></div></body></html>`, { url: 'https://example.test/priest' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /They will rebuild/);
+  assert.doesNotMatch(article.textContent, /Photoansa|Russia/);
+  assert.doesNotMatch(article.textContent, /Salta al contenuto/);
+  assert.ok(article.content.includes('#note-1'), 'a link to a note stays');
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });

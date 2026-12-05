@@ -124,6 +124,14 @@ export function extractArticle(page: Document) {
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
   copy.querySelectorAll('[hidden="until-found"]').forEach((part) => part.removeAttribute('hidden'));
+  // A site's menus are marked as navigation: never the article, however short (Readability keeps them on short pages).
+  copy.querySelectorAll('nav, [role="navigation"]').forEach((menu) => menu.remove());
+  // A "skip to content" link jumps to the part of the page that holds the title: in the reading view it leads nowhere.
+  // Links to notes stay: their targets do not hold the title.
+  for (const link of copy.querySelectorAll('a[href^="#"]')) {
+    const target = copy.getElementById(decodeURIComponent(link.getAttribute('href')!.slice(1)));
+    if (target?.querySelector('h1')) link.remove();
+  }
   dropLinkBlocks(copy);
   dropTitleTaglines(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
