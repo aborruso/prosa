@@ -16,8 +16,8 @@
     <string name="share">Share</string>
     <string name="copy_link">Copy link</string>
     <string name="open_elsewhere">Open in another browser</string>
-    <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can open the file with another app.</string>
-    <string name="open_with">Open with…</string>
+    <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from the notification.</string>
+    <string name="download">Download</string>
     <string name="page_empty">This page cannot be shown here. If you like, you can open it in another browser.</string>
     <string name="page_failed">This page could not be opened. If you like, you can try it in another browser.</string>
     <string name="no_other_browser">No other browser is installed</string>
