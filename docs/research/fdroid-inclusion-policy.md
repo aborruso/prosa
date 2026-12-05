@@ -44,7 +44,7 @@ What `src/` imports, read from the code (`src/reader.ts`, `src/extract.ts`, `src
 
 `src-tauri/Cargo.toml` names `tauri` and `tauri-build`. `Cargo.lock` is committed. `cargo metadata --filter-platform aarch64-linux-android --offline` resolves 258 packages:
 
-- 257 come from crates.io and 1 is the app itself.
+- 257 come from crates.io and 1 is the app itself. The policy does not name crates.io, but Cargo compiles crates from source. That meets "Library dependencies must be built from source or provided in a trusted Maven repo" [1].
 - 212 crates are compiled into the Android library, by the same walk `scripts/licenses.mjs` makes (normal dependencies, not build scripts or proc macros).
 - Licences found, alone or in combination: MIT, Apache-2.0, BSD-3-Clause, MPL-2.0 (4 crates), Unicode-3.0 (18 crates), Unlicense, Zlib, CC0-1.0, MIT-0 and 0BSD. All are OSI-approved or FSF-libre [7]. Every crate declares a licence.
 
@@ -63,7 +63,7 @@ The policy wants binary dependencies built from source or taken from trusted sou
 |---|---|---|
 | `src-tauri/gen/android/gradle/wrapper/gradle-wrapper.jar`, `gradlew`, `gradlew.bat` | Deleted automatically, not counted as an error [4] | Fine |
 | `src/assets/fonts/*.ttf`, `*.woff2` (Literata, Atkinson Hyperlegible Next and Mono) | No rule matches them, and they are not executable (mode 100644), so they are not flagged [4] | Fine. OFL-1.1, with licence files alongside |
-| PNG icons in `res/mipmap-*`, `src-tauri/icons/`, `design/` | `drawable`/`mipmap` PNGs are on the scanner's safe list. The others are not executable, so they are not flagged [4] | Fine. Prosa's own artwork |
+| PNG icons in `res/mipmap-*`, `src-tauri/icons/`, `design/` | `drawable`/`mipmap` PNGs are on the scanner's safe list. All are mode 100644 (`git ls-files -s`), so they are not flagged [4] | The scanner lets them through. The repo does not say where the artwork comes from or under which licence: the owner should confirm |
 | `src-tauri/icons/icon.icns`, `icon.ico` | Not matched, not executable | Fine |
 | Vector drawables `res/drawable/ic_*.xml` | Text, not scanned as binaries | Only `ic_more_vert.xml` says where it comes from ("Material icon … (Apache 2.0)"). The others say nothing |
 | `package.json` and `Cargo.toml` | The scanner wants a lock file next to each one [4] | `package-lock.json` and `Cargo.lock` are committed |
@@ -79,7 +79,7 @@ From `PRIVACY.md` and the code:
 - **Google Safe Browsing, left on in Android's WebView:** *Unverified.* `PRIVACY.md` discloses it. `Tracking` covers data that "is tracked or leaks, by default", including requests to a data-collecting service [3]. I found no F-Droid text or metadata about WebView Safe Browsing, so I do not assign the label. The FOSS Browser (WebView-based) has no anti-features in fdroiddata [5], but I did not check how it handles Safe Browsing. A reviewer may ask.
 - **Android backup:** handled by the operating system, not by the app. Not an anti-feature of Prosa.
 - **No analytics, crash reporting, update checks, ads, API keys, or downloads of executable code.** The only Cargo dependency is `tauri`, with no updater plugin. So `Tracking` (as the docs give examples [2]), `Ads`, and rule 5 on downloading executables [1] do not apply.
-- **Other anti-features:** `NonFreeAssets` does not apply (fonts are OFL-1.1, icons are Prosa's own or Apache-2.0). `NonFreeDep` and `NonFreeAdd` do not apply. `KnownVuln` and `DisabledAlgorithm` are set by F-Droid's tools, not declared by the developer [2].
+- **Other anti-features:** `NonFreeAssets` does not apply to the fonts (OFL-1.1). For the icons it depends on where they come from, which the repo states only for `ic_more_vert.xml` (Apache-2.0): the owner should confirm. `NonFreeDep` and `NonFreeAdd` do not apply. `KnownVuln` and `DisabledAlgorithm` are set by F-Droid's tools, not declared by the developer [2].
 
 # Other policy points
 
@@ -93,7 +93,8 @@ From `PRIVACY.md` and the code:
 | Item | Status |
 |---|---|
 | Licences: app, npm, crates, Maven, fonts | Fine |
-| Repositories: crates.io, Google Maven, Maven Central | Fine (npm registry: not covered by the policy text) |
+| Repositories: Google Maven, Maven Central; crates built from source | Fine (npm registry: not covered by the policy text) |
+| Icon artwork (apart from `ic_more_vert`) | Origin and licence not stated in the repo |
 | Proprietary SDKs (GMS, Firebase, ads, analytics) | None |
 | gradle-wrapper.jar | Deleted by the scanner, fine |
 | Fonts and PSL data | Fine. MPL-2.0 notice for the PSL missing from the licences screen |
