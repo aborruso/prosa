@@ -1,4 +1,4 @@
-import { Readability } from '@mozilla/readability';
+import { isProbablyReaderable, Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
 
@@ -129,6 +129,18 @@ function dropTitleHeadings(copy: Document) {
     const text = plain(heading.textContent ?? '');
     if (text && title.startsWith(text) && /^(\s*[-|–—:·»]|$)/.test(title.slice(text.length))) heading.remove();
   }
+}
+
+/**
+ * Whether to try the extraction at all. Readability's quick check counts long paragraphs; a page that declares
+ * itself an article (og:type, or a schema.org Article type in JSON-LD) is tried even when its text is not in
+ * paragraphs, as on eurosport.it. If Readability then finds nothing, the original page is shown.
+ */
+export function mayBeArticle(page: Document) {
+  if (isProbablyReaderable(page)) return true;
+  if (page.querySelector('meta[property="og:type"]')?.getAttribute('content')?.trim().toLowerCase() === 'article') return true;
+  return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
+    /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''));
 }
 
 export function extractArticle(page: Document) {
