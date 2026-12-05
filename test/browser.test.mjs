@@ -66,6 +66,16 @@ test('a page for subscribers that gives only a preview is recognised, a full one
   assert.equal(isSubscriberPreview(page(''), words(60)), false, 'a short page that does not declare itself for subscribers');
 });
 
+test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {
+  const card = (n) => `<a href="/altro-${n}"><div><strong>Un altro articolo, numero ${n}, con un titolo lungo come quelli veri</strong> Il patrimonio del fondatore ammonta a circa 135 miliardi, ma la cosa più interessante, per tutti, sta in ciò che questo sorpasso significa per l’industria.</div></a>`;
+  const prose = '<p>Il nuovo sito permette di trovare il proprio gemello musicale, e in pochi giorni centomila persone si sono iscritte per conoscerlo, raccontando la loro esperienza, i loro ascolti, le loro attese. <a href="https://example.test/fonte">La fonte</a> lo racconta.</p>'.repeat(4);
+  const doc = new JSDOM(`<html><head><title>Il gemello musicale</title></head><body><div><h1>Il gemello musicale</h1><div class="brevi">${[1, 2, 3, 4, 5, 6].map(card).join('')}</div>${prose}</div></body></html>`, { url: 'https://example.test/gemello' }).window.document;
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /gemello musicale/);
+  assert.match(article.textContent, /La fonte/, 'links within the prose stay');
+  assert.doesNotMatch(article.textContent, /Un altro articolo/);
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });

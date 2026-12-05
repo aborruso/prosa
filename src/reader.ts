@@ -71,6 +71,24 @@ export function isPaywalled(page: Document) {
  * (div) in the heading's own block, holding a short phrase rather than a sentence. A standfirst written as
  * a sentence stays, and so do bylines and subheadings, which are not plain blocks.
  */
+/**
+ * A block whose text is almost all links (a column of other articles' cards, a menu) is not the article.
+ * Readability usually leaves such blocks out, but not one set beside the article in the same row.
+ */
+const LINK_BLOCK_CHARS = 200;
+const LINK_BLOCK_SHARE = 0.9;
+
+function dropLinkBlocks(copy: Document) {
+  const chars = (node: Node) => (node.textContent ?? '').replace(/\s+/g, '').length;
+  for (const block of copy.body.querySelectorAll('div, section, aside, ul, ol, nav')) {
+    if (!block.isConnected) continue;
+    const text = chars(block);
+    if (text < LINK_BLOCK_CHARS) continue;
+    const linked = [...block.querySelectorAll('a')].reduce((sum, link) => sum + chars(link), 0);
+    if (linked / text >= LINK_BLOCK_SHARE) block.remove();
+  }
+}
+
 function dropTitleTaglines(copy: Document) {
   const heading = copy.querySelector('h1');
   const block = heading?.parentElement;
@@ -85,6 +103,7 @@ export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
+  dropLinkBlocks(copy);
   dropTitleTaglines(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
 }
