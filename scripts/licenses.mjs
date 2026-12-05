@@ -25,6 +25,8 @@ for (const pkg of ['@mozilla/readability', 'dompurify', 'tldts', 'tldts-core', '
   const { version, license } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
   add(`${pkg} ${version}`, license, readdirSync(dir).filter((f) => /^LICEN[CS]E/i.test(f)).map((f) => `${dir}/${f}`));
 }
+// tldts bundles the Public Suffix List (https://publicsuffix.org), under MPL 2.0: its text comes with DOMPurify.
+add('Public Suffix List (in tldts)', 'MPL-2.0', ['node_modules/dompurify/LICENSE-MPL']);
 
 // Rust: every crate compiled into the Android library (normal dependencies, not build scripts or proc macros).
 const meta = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--filter-platform', 'aarch64-linux-android'],
