@@ -14,6 +14,7 @@
     <string name="announce_unavailable">Reading not available, original page</string>
     <string name="announce_original">Original page</string>
     <string name="share">Share</string>
+    <string name="share_text">Share text</string>
     <string name="copy_link">Copy link</string>
     <string name="open_elsewhere">Open in another browser</string>
     <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from the notification.</string>

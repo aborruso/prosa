@@ -66,6 +66,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
@@ -435,6 +436,10 @@ class MainActivity : TauriActivity() {
             dialog.dismiss()
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, page), null))
         }
+        action(box, R.drawable.ic_notes, R.string.share_text, nav.view == PageView.READER && article != null) {
+            dialog.dismiss()
+            shareText()
+        }
         action(box, R.drawable.ic_link, R.string.copy_link, url != null) {
             dialog.dismiss()
             (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", page))
@@ -625,6 +630,19 @@ class MainActivity : TauriActivity() {
         awaitingStart = true
         site.loadUrl(url)
         update()
+    }
+
+    /** The article being read as plain text, for an AI app or any other: title, link, and the text in Markdown. */
+    private fun shareText() {
+        val extracted = JSONObject(article ?: return)
+        val url = nav.url ?: return
+        val html = JSONObject.quote(extracted.optString("content"))
+        site.evaluateJavascript("(function(){$extractBundle\nreturn LetturaExtract.markdown($html);})()") { result ->
+            val markdown = runCatching { JSONArray("[$result]").getString(0) }.getOrNull() ?: return@evaluateJavascript
+            val text = "# ${extracted.optString("title")}\n\n$url\n\n$markdown"
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, extracted.optString("title")).putExtra(Intent.EXTRA_TEXT, text), null))
+        }
     }
 
     /** The app Android verified as the owner of this link's site (App Links, Android 12 and later), if any. */

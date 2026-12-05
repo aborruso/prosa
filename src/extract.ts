@@ -1,4 +1,5 @@
 import { isProbablyReaderable } from '@mozilla/readability';
+import { toMarkdown } from './markdown';
 import { extractArticle, isConsentWall, isPaywalled } from './reader';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
@@ -13,6 +14,11 @@ export function extract() {
 // Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.
 export function wall() {
   return isConsentWall(document);
+}
+
+// "Share text": the extracted article's HTML as Markdown.
+export function markdown(html: string) {
+  return toMarkdown(html);
 }
 
 // Asked when reading is unavailable and the person taps the book: why, in one line.
