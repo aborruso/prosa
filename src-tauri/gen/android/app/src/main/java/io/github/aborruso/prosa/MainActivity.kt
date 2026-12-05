@@ -970,6 +970,11 @@ class MainActivity : TauriActivity() {
         val revision = nav.revision
         extractingRevision = revision
         site.evaluateJavascript(extractScript) { json ->
+            // The page had not really finished: the next onPageFinished tries again (the timeout still applies).
+            if (json == "\"loading\"") {
+                if (extractingRevision == revision) extractingRevision = -1
+                return@evaluateJavascript
+            }
             val found = json != null && json.startsWith("{")
             if (nav.finishExtraction(revision, found)) {
                 if (found) {

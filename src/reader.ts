@@ -34,6 +34,11 @@ export function isConsentWall(page: Document) {
   });
 }
 
+/** The WebView can report a page as finished while its document is still being parsed, with no body yet. */
+export function isStillLoading(page: Document) {
+  return page.readyState === 'loading' || !page.body;
+}
+
 /** Whether the page says, in its structured data (schema.org), that the article is for subscribers only. */
 export function isPaywalled(page: Document) {
   return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
