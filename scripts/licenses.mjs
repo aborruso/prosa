@@ -20,7 +20,7 @@ const add = (name, license, files) => {
 };
 
 // JavaScript, in the reader view and the injected extraction script.
-for (const pkg of ['@mozilla/readability', 'dompurify', 'tldts', 'tldts-core']) {
+for (const pkg of ['@mozilla/readability', 'dompurify', 'tldts', 'tldts-core', 'turndown']) {
   const dir = `node_modules/${pkg}`;
   const { version, license } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
   add(`${pkg} ${version}`, license, readdirSync(dir).filter((f) => /^LICEN[CS]E/i.test(f)).map((f) => `${dir}/${f}`));
