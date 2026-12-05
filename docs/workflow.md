@@ -1,0 +1,28 @@
+---
+type: Playbook
+title: Workflow
+description: From a report to a release - issue, branch, pull request, tag.
+resource: https://github.com/aborruso/prosa
+tags: [github, release]
+timestamp: 2026-12-05
+---
+
+# Steps
+
+1. **Issue**, in English: what happens, why, and the proposed fix. Link the page that shows the problem, if it is public.
+2. **Branch** from `main`, named after the change (`fix/...`, `feature/...`).
+3. **Check on a phone** with a release build: see [Build and install](/build-and-install.md) and [Testing on a phone](/phone-testing.md). If a page fooled the reading view, add it to the [hard sites](/hard-sites.md).
+4. **Pull request** that closes the issue (`Fixes #n`), saying what was checked and how.
+5. **Merge** only when the maintainer asks.
+6. **Release**, when asked: see below.
+
+# Release
+
+1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`.
+2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
+3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes.
+
+# Rules
+
+- No code that gets around paywalls or logins.
+- The signing key and its password never enter the repository.
