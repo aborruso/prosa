@@ -71,6 +71,7 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
+private const val LOADING_RETRY_MS = 500L // the document was still loading when the page reported itself finished
 private const val WALL_CHECKS = 10 // one a second after the article is shown
 private const val ANSWER_CHECKS = 120 // one a second while a consent wall waits for an answer
 private const val EXPLAIN_MS = 5_750 // why reading is unavailable: a long Snackbar (2.75s) plus 3s, time to read two sentences
@@ -970,9 +971,11 @@ class MainActivity : TauriActivity() {
         val revision = nav.revision
         extractingRevision = revision
         site.evaluateJavascript(extractScript) { json ->
-            // The page had not really finished: the next onPageFinished tries again (the timeout still applies).
+            // The page had not really finished: try again shortly, since another onPageFinished may never come
+            // (the timeout still applies).
             if (json == "\"loading\"") {
                 if (extractingRevision == revision) extractingRevision = -1
+                handler.postDelayed({ if (nav.revision == revision) maybeExtract() }, LOADING_RETRY_MS)
                 return@evaluateJavascript
             }
             val found = json != null && json.startsWith("{")
