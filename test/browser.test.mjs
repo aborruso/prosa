@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, isPaywalled, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, isPaywalled, isStillLoading, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -109,4 +109,14 @@ test('a page that declares itself for subscribers is recognised', () => {
   assert.equal(isPaywalled(ld('{"@type":"NewsArticle","isAccessibleForFree":true}')), false);
   assert.equal(isPaywalled(ld('not json')), false);
   assert.equal(isPaywalled(page('')), false);
+});
+
+test('a page whose document is still loading is not judged yet (kdnuggets.com, issue #51)', async () => {
+  const doc = page('');
+  assert.equal(doc.readyState, 'loading');
+  assert.equal(isStillLoading(doc), true);
+  await new Promise((done) => doc.defaultView.addEventListener('load', done));
+  assert.equal(isStillLoading(doc), false);
+  doc.body.remove();
+  assert.equal(isStillLoading(doc), true);
 });
