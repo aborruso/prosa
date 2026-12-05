@@ -30,6 +30,12 @@ Dà il meglio come **browser predefinito**: così i link che tocchi in una chat,
 
 Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
 
+## Come è fatta
+
+Prosa è un'app Android costruita con Tauri. La pagina che apri si carica in una normale vista web di Android; Readability, la stessa libreria della vista lettura di Firefox, ci trova l'articolo, e una seconda vista mostra soltanto quello, in Literata o Atkinson Hyperlegible. Cronologia, impostazioni e cartoline sono codice Android nativo.
+
+Il suo [codice sorgente](https://github.com/aborruso/prosa) è libero e aperto, con licenza MIT. I componenti sono descritti nella sezione [How it is built](https://github.com/aborruso/prosa#how-it-is-built) del README (in inglese).
+
 ## Privacy
 
 Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle [note sulla privacy](https://github.com/aborruso/prosa/blob/main/PRIVACY.md) (in inglese).
