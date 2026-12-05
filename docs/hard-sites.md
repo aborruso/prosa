@@ -13,6 +13,12 @@ timestamp: 2026-12-05
 
 Only permalinks are kept, never copies of the articles.
 
+# Fixes are general, not per site
+
+A hard site is fixed by recognising the *behaviour* that fooled Prosa, so the fix holds for every site that behaves the same way: a check page that reloads itself (hdblog, issue #1), a consent banner with more text than the article (repubblica), the WebView reporting a page as finished before its document is there (kdnuggets, issue #51). The site goes into `test/sites.json`, which is the catalogue of the cases; the fix goes into the shared code. The only list of known names is `CONSENT_SELECTOR` in `src/reader.ts`, the consent managers' boxes.
+
+No per-site rules for now: they break when the site changes and do not help the next site with the same problem. If a case ever needs one (an article selector, an element to drop), it becomes declarative data in a folder of its own, one file per domain, not code: [`ftr-site-config`](https://github.com/fivefilters/ftr-site-config) (FiveFilters, used by Wallabag) is a tested format to start from. That folder is decided when the first such case arrives.
+
 # Schema
 
 | Field    | Meaning |
