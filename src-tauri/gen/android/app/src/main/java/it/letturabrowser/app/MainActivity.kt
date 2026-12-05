@@ -2,6 +2,7 @@ package it.letturabrowser.app
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.app.assist.AssistContent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -32,6 +33,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.MimeTypeMap
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -77,6 +79,9 @@ private fun webUrl(value: String?): String? {
     return if (web && !uri.host.isNullOrEmpty() && uri.userInfo == null) uri.toString() else null
 }
 
+/** Plain http goes over https, as current browsers do: the app allows no cleartext traffic. */
+private fun secure(url: String) = if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url
+
 class MainActivity : TauriActivity() {
     private val prefs by lazy { Prefs(this) }
     private val nav = Navigation { prefs.alwaysReader(it) }
@@ -110,6 +115,7 @@ class MainActivity : TauriActivity() {
     private var pageLoaded = false
     private var awaitingStart = false // a load was requested but its page has not started yet
     private var extractingRevision = -1
+    private var failedRevision = -1 // the page of this revision did not load: nothing to extract from it
     private val readerScroll = HashMap<String, Int>() // reader position (CSS px) of the pages left while reading
     private var goingBack = false // the next page start comes from the Back key
     private var articleScroll = 0 // where the reader view opens the current article
@@ -207,6 +213,12 @@ class MainActivity : TauriActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
+    }
+
+    // The page on screen, for sharing from the recent apps screen; unanswered, Android picks an old link by itself.
+    override fun onProvideAssistContent(outContent: AssistContent) {
+        super.onProvideAssistContent(outContent)
+        nav.url?.let { outContent.webUri = Uri.parse(it) }
     }
 
     // Tauri creates its WebView (the reader view) before loading the local page.
@@ -587,7 +599,8 @@ class MainActivity : TauriActivity() {
         open(url, Origin.INTERNAL)
     }
 
-    private fun open(url: String, origin: Origin) {
+    private fun open(link: String, origin: Origin) {
+        val url = secure(link)
         if (origin == Origin.EXTERNAL) {
             newHistory = true
             readerScroll.clear()
@@ -696,15 +709,20 @@ class MainActivity : TauriActivity() {
         handler.postDelayed({
             val page = nav.url
             if (nav.revision != revision || nav.view != PageView.ORIGINAL || page == null || site.url != page) return@postDelayed
+            if (failedRevision == revision) return@postDelayed
             site.evaluateJavascript(EMPTY_PAGE_SCRIPT) { result ->
                 if (result != "true" || nav.revision != revision || nav.view != PageView.ORIGINAL) return@evaluateJavascript
-                MaterialAlertDialogBuilder(this)
-                    .setMessage(R.string.page_empty)
-                    .setPositiveButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
-                    .setNegativeButton(R.string.cancel, null)
-                    .show()
+                offerElsewhere(R.string.page_empty, page)
             }
         }, EMPTY_PAGE_DELAY_MS)
+    }
+
+    private fun offerElsewhere(message: Int, page: String) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(message)
+            .setPositiveButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** Why this page has no reading view: an article for subscribers only, or a page that is not an article. */
@@ -866,7 +884,7 @@ class MainActivity : TauriActivity() {
 
     /** Extracts from the page already loaded in the site view; it never reloads it. */
     private fun maybeExtract() {
-        if (nav.view != PageView.LOADING || !pageLoaded || extractingRevision == nav.revision) return
+        if (nav.view != PageView.LOADING || !pageLoaded || extractingRevision == nav.revision || failedRevision == nav.revision) return
         val revision = nav.revision
         extractingRevision = revision
         site.evaluateJavascript(extractScript) { json ->
@@ -906,8 +924,24 @@ class MainActivity : TauriActivity() {
 
     private inner class SiteClient : WebViewClient() {
         // Keep non-web schemes (intent:, javascript:, file:...) out of the site view.
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-            webUrl(request.url.toString()) == null
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val url = request.url.toString()
+            if (webUrl(url) == null) return true
+            if (request.isForMainFrame && request.url.scheme == "http") {
+                view.loadUrl(secure(url))
+                return true
+            }
+            return false
+        }
+
+        // The page itself did not load (no connection, no such site, no https): never leave earlier content
+        // on screen as if it were this page. The original page shows the error, and another browser is offered.
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (!request.isForMainFrame || error.description == "net::ERR_ABORTED") return // aborted: a file, or another load
+            failedRevision = nav.revision
+            if (nav.finishExtraction(nav.revision, false)) update()
+            offerElsewhere(R.string.page_failed, request.url.toString())
+        }
 
         // Links, redirects and back/forward inside the site are internal navigation.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
