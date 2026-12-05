@@ -64,7 +64,12 @@ class Prefs(context: Context) {
         store.edit().putString("app:$site", choice).apply()
     }
 
-    fun forgetAppChoices() = store.edit().apply { store.all.keys.filter { it.startsWith("app:") }.forEach(::remove) }.apply()
+    /** Every saved choice, site to "app" or "read", sorted by site. */
+    fun appChoices(): List<Pair<String, String>> =
+        store.all.mapNotNull { (key, value) -> if (key.startsWith("app:") && value is String) key.removePrefix("app:") to value else null }
+            .sortedBy { it.first }
+
+    fun forgetAppChoice(site: String) = store.edit().remove("app:$site").apply()
 
     /** What the reader view needs: lettura.show(article, prefs) and lettura.style(prefs). */
     fun json(): String = JSONObject().put("size", size).put("font", font).put("theme", theme).toString()
