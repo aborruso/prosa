@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, isPaywalled, isStillLoading, plainTitle, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, plainTitle, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -52,6 +52,18 @@ test('a title escaped twice by the site shows plain characters (balarm.it)', () 
   const doc = page('');
   assert.equal(plainTitle('Il palco per &quot;L&#x27;Anno che verr&#x00E0;&quot;', doc), "Il palco per \"L'Anno che verrà\"");
   assert.equal(plainTitle('Tom & Jerry <3', doc), 'Tom & Jerry <3');
+});
+
+test('a consent box in a frame with choices that can be read is a banner, not a wall (databricks.com, OneTrust, issue #67)', () => {
+  assert.equal(isConsentWall(page('<div id="onetrust-consent-sdk"><iframe src="https://consent.example.test/"></iframe><button>Reject all cookies</button><button>Accept all cookies</button></div>')), false);
+});
+
+test('a page for subscribers that gives only a preview is recognised, a full one is not (theinformation.com, issue #67)', () => {
+  const declared = new JSDOM('<html><head><script type="application/ld+json">{"isAccessibleForFree": false}</script></head><body></body></html>').window.document;
+  const words = (n) => 'parola '.repeat(n);
+  assert.equal(isSubscriberPreview(declared, words(300)), true);
+  assert.equal(isSubscriberPreview(declared, words(1500)), false);
+  assert.equal(isSubscriberPreview(page(''), words(60)), false, 'a short page that does not declare itself for subscribers');
 });
 
 test('Readability works on a copy of the page', () => {

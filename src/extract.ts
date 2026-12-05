@@ -1,15 +1,15 @@
 import { isProbablyReaderable } from '@mozilla/readability';
 import { toMarkdown } from './markdown';
-import { extractArticle, isConsentWall, isPaywalled, isStillLoading, plainTitle } from './reader';
+import { extractArticle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, plainTitle } from './reader';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
-// null means: show the original page (not an article, or a consent wall to answer there).
+// null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
 // 'loading': the WebView said the page had finished before its document was there (no body yet); ask again later.
 export function extract() {
   if (isStillLoading(document)) return 'loading';
   if (!isProbablyReaderable(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
-  if (!article?.content) return null;
+  if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
   return { title: plainTitle(article.title ?? document.title, document), content: article.content, url: location.href, lang: document.documentElement.lang };
 }
 

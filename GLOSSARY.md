@@ -1,0 +1,27 @@
+# Prosa
+
+An Android browser that opens every page in reading mode. These are the words for what Prosa finds on a page and what it shows.
+
+## Views
+
+**Reading view**:
+The page's article alone, set by Prosa in its own type and theme.
+_Avoid_: reader mode, reader
+
+**Original page**:
+The page as the site made it, shown by Prosa when it has no **Reading view** for it or when the person asks for it.
+_Avoid_: site view, web view
+
+## What stands in the way
+
+**Consent banner**:
+A box asking for consent to cookies that still lets the article be read, also by refusing. Prosa leaves it out and shows the **Reading view**.
+_Avoid_: cookie popup, cookie notice
+
+**Consent wall**:
+A box asking for consent to cookies that keeps the article from being read until it is answered: it offers only accepting or subscribing, or its choices sit where Prosa cannot read them. Prosa shows the **Original page** and reads the article once it is answered.
+_Avoid_: cookie wall, consent banner
+
+**Subscriber-only page**:
+A page whose site does not send the article's text to people who are not subscribers. Prosa shows the **Original page**. A page that declares itself for subscribers but sends the whole text to everyone is not one.
+_Avoid_: paywalled page, premium article
