@@ -41,3 +41,14 @@ Prosa runs on Android 10 or later. It is not on the Play Store: the app file (AP
 An idea by Andrea Borruso. For questions, ideas or problems, [open an issue](https://github.com/aborruso/prosa/issues).
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
+
+## Thanks
+
+Prosa stands on the work of the people who write and maintain these libraries. Thank you.
+
+- [Tauri](https://github.com/tauri-apps/tauri): the frame of the app, joining Android and the web view.
+- [Readability](https://github.com/mozilla/readability), by Mozilla: finds the article in a page, as in Firefox's Reader View.
+- [DOMPurify](https://github.com/cure53/DOMPurify), by Cure53: cleans the article before it is shown.
+- [tldts](https://github.com/remusao/tldts): tells which site a link belongs to, from the Public Suffix List.
+- [Turndown](https://github.com/mixmark-io/turndown): turns the article into Markdown, to share its text.
+- [Material Components for Android](https://github.com/material-components/material-components-android), by Google: menus, dialogs and messages.
