@@ -61,6 +61,7 @@ import java.util.concurrent.Executors
 
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val WALL_CHECKS = 10 // one a second after the article is shown
+private const val ANSWER_CHECKS = 120 // one a second while a consent wall waits for an answer
 private const val EXPLAIN_MS = 5_750 // why reading is unavailable: a long Snackbar (2.75s) plus 3s, time to read two sentences
 private const val EMPTY_PAGE_DELAY_MS = 3_000L // pages that build themselves with scripts need a moment
 // Nothing to read or look at: no text, no picture, video, drawing or frame.
@@ -886,6 +887,7 @@ class MainActivity : TauriActivity() {
                 }
                 update()
                 if (found) watchForWall(revision, WALL_CHECKS)
+                else site.evaluateJavascript(wallScript) { if (it == "true") watchForAnswer(revision, ANSWER_CHECKS) }
             }
         }
     }
@@ -896,9 +898,32 @@ class MainActivity : TauriActivity() {
             if (nav.revision != revision || nav.view != PageView.READER) return@postDelayed
             site.evaluateJavascript(wallScript) { result ->
                 if (result == "true") {
-                    if (nav.consentWall(revision)) update()
+                    if (nav.consentWall(revision)) {
+                        update()
+                        watchForAnswer(revision, ANSWER_CHECKS)
+                    }
                 } else if (checks > 1) {
                     watchForWall(revision, checks - 1)
+                }
+            }
+        }, 1_000L)
+    }
+
+    /**
+     * The original page shows a consent wall: once the person answers it, the wall goes away, often without
+     * a reload. Then read the page again, as it is now.
+     */
+    private fun watchForAnswer(revision: Int, checks: Int) {
+        handler.postDelayed({
+            if (nav.revision != revision || nav.view != PageView.ORIGINAL) return@postDelayed
+            site.evaluateJavascript(wallScript) { result ->
+                if (nav.revision != revision) return@evaluateJavascript
+                if (result == "false") {
+                    nav.reloaded()
+                    update()
+                    maybeExtract()
+                } else if (checks > 1) {
+                    watchForAnswer(revision, checks - 1)
                 }
             }
         }, 1_000L)
