@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

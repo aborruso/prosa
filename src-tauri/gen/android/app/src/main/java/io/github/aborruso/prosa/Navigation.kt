@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 enum class Mode { READER, ORIGINAL }
 enum class PageView { LOADING, READER, ORIGINAL }

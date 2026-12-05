@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 import android.content.Intent
 import android.content.res.ColorStateList
