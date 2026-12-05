@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
     "sites": "node scripts/sites.mjs",
+    "compare": "node scripts/compare.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

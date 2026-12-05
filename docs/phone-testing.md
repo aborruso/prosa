@@ -32,6 +32,22 @@ adb logcat -d | grep -iE "chromium|ERR_"
 
 `-p io.github.aborruso.prosa` sends the link to Prosa even when it is not the default browser. With Git Bash, set `MSYS_NO_PATHCONV=1` first, or it rewrites paths such as `/sdcard/...`.
 
+# Look inside Prosa's WebView
+
+When the phone behaves differently from a desktop browser, look at the page inside Prosa itself.
+
+1. Build an APK with WebView debugging on: in `MainActivity.onCreate`, add `WebView.setWebContentsDebuggingEnabled(true)`. **Never commit it**: undo the line right after the build, and install a normal build when done.
+2. Forward the WebView's debugging socket and list its pages:
+   ```bash
+   adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof io.github.aborruso.prosa | tr -d '\r')
+   curl -s localhost:9333/json
+   ```
+   The page being read and the reading view (`http://tauri.localhost/`) are listed separately.
+3. Run JavaScript in a page through its `webSocketDebuggerUrl` with the DevTools protocol (`Runtime.evaluate`), from a small Node script. The extraction script (`src-tauri/gen/android/app/src/main/assets/extract.js`) can be run there too, to see what Prosa gets.
+4. `adb forward --remove tcp:9333` when done.
+
+A release build's preferences and databases cannot be read with adb (`run-as` needs a debuggable app): look at them through the app's own screens.
+
 # Before touching the screen
 
 Taps at fixed coordinates land on whatever is on screen. Twice they opened an ad and a link in a page instead of Prosa's menu. Before every tap:
