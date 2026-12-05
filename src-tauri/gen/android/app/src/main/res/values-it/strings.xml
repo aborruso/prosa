@@ -12,6 +12,7 @@
     <string name="announce_unavailable">Lettura non disponibile, pagina originale</string>
     <string name="announce_original">Pagina originale</string>
     <string name="share">Condividi</string>
+    <string name="share_text">Condividi il testo</string>
     <string name="copy_link">Copia link</string>
     <string name="open_elsewhere">Apri in altro browser</string>
     <string name="file_not_page">Questo link porta a un file (%1$s), non a una pagina web. Prosa mostra solo pagine web: puoi scaricare il file e aprirlo dalla notifica.</string>

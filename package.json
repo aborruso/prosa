@@ -16,10 +16,12 @@
     "@mozilla/readability": "^0.6.0",
     "@tauri-apps/api": "^2",
     "dompurify": "^3.5.0",
-    "tldts": "^7.6.4"
+    "tldts": "^7.6.4",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
+    "@types/turndown": "^5.0.6",
     "jsdom": "^29.1.1",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
