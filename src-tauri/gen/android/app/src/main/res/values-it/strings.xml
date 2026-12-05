@@ -54,6 +54,9 @@
     <string name="history_deleted">Voce eliminata</string>
     <string name="undo">Annulla</string>
     <string name="history_clear_confirm">Cancellare tutta la cronologia? Non si può annullare.</string>
+    <string name="site_data_clear">Cancella cookie e dati dei siti</string>
+    <string name="site_data_clear_confirm">Cancellare cookie e dati di tutti i siti? Accessi e scelte sui cookie verranno dimenticati; la cronologia resta.</string>
+    <string name="site_data_cleared">Cookie e dati dei siti cancellati</string>
     <string name="cancel">Annulla</string>
     <string name="clear">Cancella</string>
     <string name="cartolina">Cartolina</string>
