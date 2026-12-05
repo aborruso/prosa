@@ -45,10 +45,27 @@ export function isPaywalled(page: Document) {
     /"isAccessibleForFree"\s*:\s*"?false"?/i.test(script.textContent ?? ''));
 }
 
+/**
+ * Readability takes the page's h1 as the title, but keeps a short line set next to it, such as a description
+ * of the subject: in the reading view it looks like a broken first sentence. Such a line is a plain block
+ * (div) in the heading's own block, holding a short phrase rather than a sentence. A standfirst written as
+ * a sentence stays, and so do bylines and subheadings, which are not plain blocks.
+ */
+function dropTitleTaglines(copy: Document) {
+  const heading = copy.querySelector('h1');
+  const block = heading?.parentElement;
+  if (!block || block === copy.body || block.querySelector('p')) return;
+  for (const line of [...block.children]) {
+    const text = line.textContent?.trim() ?? '';
+    if (line.tagName === 'DIV' && text && text.length < 150 && !/[.!?…:]$/.test(text)) line.remove();
+  }
+}
+
 export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
   // Leave consent banners out, or their text can outweigh a short article.
   copy.querySelectorAll(CONSENT_SELECTOR).forEach((box) => box.remove());
+  dropTitleTaglines(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
 }
 
