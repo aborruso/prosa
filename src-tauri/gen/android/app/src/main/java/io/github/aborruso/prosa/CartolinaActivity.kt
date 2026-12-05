@@ -21,6 +21,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -32,6 +33,7 @@ import java.io.File
 import java.util.concurrent.Executors
 
 private const val LONG_QUOTE = 300 // characters: past this, a gentle warning
+private const val MAX_QUOTE = 1_000 // characters: past this, no card; it would not fit even at the smallest type, and the image would grow with it
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 // This screen is always dark, whatever the theme: colours of the dark palette.
@@ -62,6 +64,11 @@ class CartolinaActivity : AppCompatActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         quote = cleanQuote(intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: "")
+        if (quote.length > MAX_QUOTE) {
+            Toast.makeText(this, getString(R.string.card_quote_too_long, MAX_QUOTE), Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
         synchronized(CurrentArticle) {
             val url = CurrentArticle.url
             if (url != null && quoteInText(quote, CurrentArticle.text)) {

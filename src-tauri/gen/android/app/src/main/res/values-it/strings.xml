@@ -72,6 +72,7 @@
     <string name="clear">Cancella</string>
     <string name="cartolina">Cartolina</string>
     <string name="card_close">Chiudi</string>
+    <string name="card_quote_too_long">Troppo lungo per una cartolina: al massimo %1$d caratteri.</string>
     <string name="card_square">Quadrato</string>
     <string name="card_post">Post 4:5</string>
     <string name="card_story">Storia</string>
