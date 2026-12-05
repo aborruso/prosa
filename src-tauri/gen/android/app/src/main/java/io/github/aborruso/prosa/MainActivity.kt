@@ -815,14 +815,20 @@ class MainActivity : TauriActivity() {
             .show()
     }
 
-    /** Why this page has no reading view: an article for subscribers only, or a page that is not an article. */
+    /** Why this page has no reading view: a consent wall to answer, an article for subscribers only, or a page that is not an article. */
     private fun explainUnavailable() {
-        site.evaluateJavascript(paywallScript) { result ->
-            val message = if (result == "true") R.string.reader_paywalled else R.string.reader_not_article
-            Snackbar.make(bar, message, EXPLAIN_MS).setAnchorView(bar).apply {
-                view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
-            }.show()
+        site.evaluateJavascript(wallScript) { wall ->
+            if (wall == "true") return@evaluateJavascript explain(R.string.reader_consent_wall)
+            site.evaluateJavascript(paywallScript) { result ->
+                explain(if (result == "true") R.string.reader_paywalled else R.string.reader_not_article)
+            }
         }
+    }
+
+    private fun explain(message: Int) {
+        Snackbar.make(bar, message, EXPLAIN_MS).setAnchorView(bar).apply {
+            view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
+        }.show()
     }
 
     /** Tells TalkBack when the page switches between reading and original (also when the app switches by itself). */

@@ -23,7 +23,7 @@ const WITHOUT_ACCEPTING = /continua senza accettare|continue without accepting|c
 
 /**
  * A visible consent message that offers a subscription instead of refusing (accept or pay),
- * or whose choices sit in a frame that cannot be read. The person decides there, on the original page.
+ * or whose choices sit only in a frame that cannot be read. The person decides there, on the original page.
  * A box that also lets you continue without accepting is no wall: the article can be read anyway.
  */
 export function isConsentWall(page: Document) {
@@ -31,8 +31,8 @@ export function isConsentWall(page: Document) {
   return [...page.querySelectorAll(CONSENT_SELECTOR)].some((box) => {
     const style = view.getComputedStyle(box);
     if (style.display === 'none' || style.visibility === 'hidden') return false;
-    if (box.querySelector('iframe')) return true;
     const choices = [...box.querySelectorAll('button, a, [role="button"]')].map((choice) => choice.textContent ?? '');
+    if (!choices.some((text) => text.trim()) && box.querySelector('iframe')) return true;
     return choices.some((text) => SUBSCRIBE.test(text)) && !choices.some((text) => WITHOUT_ACCEPTING.test(text));
   });
 }
@@ -49,6 +49,17 @@ export function isStillLoading(page: Document) {
 }
 
 /** Whether the page says, in its structured data (schema.org), that the article is for subscribers only. */
+/**
+ * A page that declares itself for subscribers and gives fewer words than this shows a preview: the site does not
+ * send the whole article to everyone. Measured in December 2026: previews up to about 320 words (The Atlantic,
+ * Washington Post), full articles from about 1,400 (Corriere, repubblica.it).
+ */
+const PREVIEW_WORDS = 400;
+
+export function isSubscriberPreview(page: Document, text: string) {
+  return isPaywalled(page) && text.split(/\s+/).filter(Boolean).length < PREVIEW_WORDS;
+}
+
 export function isPaywalled(page: Document) {
   return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
     /"isAccessibleForFree"\s*:\s*"?false"?/i.test(script.textContent ?? ''));

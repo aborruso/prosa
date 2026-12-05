@@ -6,8 +6,8 @@
   },
   {
     "url": "https://www.repubblica.it/sport/formulauno/2026/12/04/news/cena_piloti_hamilton_verstappen-425772015/",
-    "expect": "reader",
-    "why": "The iubenda consent banner has more text than the article: it must be left out of the extraction."
+    "expect": "paywall",
+    "why": "Readable by everyone when added; a day later the site sends only a preview (\"Abbonati per continuare a leggere\", also on a phone), which the page declares for subscribers: the original page (issue #67). The iubenda banner left out of the extraction stays covered by test/browser.test.mjs."
   },
   {
     "url": "https://www.repubblica.it/",
@@ -43,5 +43,10 @@
     "url": "https://www.foxnews.com/tech/delivery-robots-learning-sidewalk-manners",
     "expect": "reader",
     "why": "A BeyondWords text-to-speech player sits in the article body: its labels must be left out of the reading view (issue #55)."
+  },
+  {
+    "url": "https://www.databricks.com/blog/build-end-end-ml-workflows-genie-code",
+    "expect": "reader",
+    "why": "The OneTrust consent box holds a frame but also choices that can be read: a consent banner, not a wall (issue #67)."
   }
 ]
