@@ -26,7 +26,7 @@ cp src-tauri/gen/android/app/src/main/assets/extract.js /tmp/after.js
 npm run compare -- /tmp/before.js /tmp/after.js pages.txt
 ```
 
-`pages.txt` has one URL per line (lines starting with `#` are skipped); without it, the pages of `test/sites.json`. For each page the script prints `same` or `DIFF`, the length of the text and the time the extraction took; for each page that changed, the first words before and after, and two files with the texts, one paragraph per line.
+`pages.txt` has one URL per line (lines starting with `#` are skipped); without it, the pages of `test/sites.json`. Six pages load at once, each in its own tab, so fifty pages take about two minutes; the extraction times run higher than with one page alone, and are meant for comparing before and after. For each page the script prints `same` or `DIFF`, the length of the text and the time the extraction took; for each page that changed, the first words before and after, and two files with the texts, one paragraph per line.
 
 Then:
 
