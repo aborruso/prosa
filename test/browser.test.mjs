@@ -76,6 +76,16 @@ test('a block of links to other articles is left out of the article (rivistastud
   assert.doesNotMatch(article.textContent, /Un altro articolo/);
 });
 
+test('collapsed sections are part of the article (Wikipedia on phones, issue #77)', () => {
+  const section = (name) => `<section><div class="mw-heading"><h2>${name}</h2></div><div class="mw-collapsible-content" hidden="until-found">${'<p>The lamp of the lighthouse turned all night, and the keeper wrote down every ship that passed the rocks, with the hour and the weather. </p>'.repeat(4)}<p>${name} ends here.</p></div></section>`;
+  const page = new JSDOM(`<html><head><title>Lighthouse</title></head><body><main><h1>Lighthouse</h1><section><p>A lighthouse is a tower that sends out light to guide ships at sea, built where the coast is dangerous.</p></section>${['History', 'Technology', 'Keepers'].map(section).join('')}<div hidden><p>A note the page never shows.</p></div></main></body></html>`, { url: 'https://example.test/wiki/Lighthouse' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /History ends here/);
+  assert.match(article.textContent, /Keepers ends here/);
+  assert.doesNotMatch(article.textContent, /never shows/, 'plain hidden stays out');
+  assert.equal(page.querySelector('[hidden="until-found"]') !== null, true, 'the live page is not touched');
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });
