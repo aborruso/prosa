@@ -103,6 +103,8 @@ export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
+  // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
+  copy.querySelectorAll('[hidden="until-found"]').forEach((part) => part.removeAttribute('hidden'));
   dropLinkBlocks(copy);
   dropTitleTaglines(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
