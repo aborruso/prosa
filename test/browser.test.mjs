@@ -31,6 +31,11 @@ test('a consent wall that asks to subscribe is recognised', () => {
   assert.equal(isConsentWall(doc), true);
 });
 
+test('a consent box that also lets you continue without accepting is not a wall (repubblica.it, issue #5)', () => {
+  const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<button>Continua senza accettare</button><button>Rifiuta e abbonati</button><button>Accetta</button></div>`);
+  assert.equal(isConsentWall(doc), false);
+});
+
 test('a consent message in a frame counts as a wall, a hidden one does not', () => {
   assert.equal(isConsentWall(page('<div id="sp_message_container_1476394"><iframe src="https://consent.example.test/"></iframe></div>')), true);
   assert.equal(isConsentWall(page('<div id="sp_message_container_1476394" style="display: none"><iframe src="https://consent.example.test/"></iframe></div>')), false);
