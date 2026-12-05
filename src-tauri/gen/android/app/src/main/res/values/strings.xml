@@ -60,6 +60,12 @@
     <string name="site_data_clear">Clear cookies and site data</string>
     <string name="site_data_clear_confirm">Clear the cookies and data of all sites? Logins and cookie choices are forgotten; history stays.</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>
+    <string name="open_in_app">This link can open in the %1$s app.</string>
+    <string name="open_in_app_always">Yes, always</string>
+    <string name="open_in_app_once">Just this once</string>
+    <string name="read_here">No, read here</string>
+    <string name="app_choices_forget">Forget the choices about apps</string>
+    <string name="app_choices_forgotten">Prosa will ask again which links to open in their app</string>
     <string name="cancel">Cancel</string>
     <string name="clear">Clear</string>
     <string name="cartolina">Quote card</string>

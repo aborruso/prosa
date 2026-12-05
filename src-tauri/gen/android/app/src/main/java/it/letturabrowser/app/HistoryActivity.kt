@@ -112,11 +112,25 @@ class HistoryActivity : AppCompatActivity() {
             setPadding(dp(20), dp(12), dp(20), dp(24))
             setOnClickListener { confirmClearSites() }
         }
+        val forgetApps = TextView(this).apply {
+            setText(R.string.app_choices_forget)
+            textSize = 16f
+            setTextColor(getColor(R.color.accent))
+            setPadding(dp(20), dp(12), dp(20), dp(24))
+            setOnClickListener {
+                Prefs(this@HistoryActivity).forgetAppChoices()
+                Snackbar.make(list, R.string.app_choices_forgotten, Snackbar.LENGTH_SHORT)
+                    .setBackgroundTint(getColor(R.color.text))
+                    .setTextColor(getColor(R.color.bar))
+                    .show()
+            }
+        }
         list = ListView(this).apply {
             divider = null
             adapter = this@HistoryActivity.adapter
             addFooterView(footer, null, false)
             addFooterView(clearSites, null, false)
+            addFooterView(forgetApps, null, false)
             setOnItemClickListener { _, _, position, _ ->
                 (items.getOrNull(position) as? Visit)?.let {
                     setResult(RESULT_OK, Intent().putExtra(EXTRA_URL, it.url))

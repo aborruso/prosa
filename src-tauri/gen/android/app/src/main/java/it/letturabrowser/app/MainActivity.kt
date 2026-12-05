@@ -8,7 +8,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.pm.verify.domain.DomainVerificationManager
+import android.content.pm.verify.domain.DomainVerificationUserState
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -16,6 +19,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
@@ -611,6 +615,10 @@ class MainActivity : TauriActivity() {
 
     private fun open(link: String, origin: Origin) {
         val url = secure(link)
+        if (!toApp(url) { load(url, origin) }) load(url, origin)
+    }
+
+    private fun load(url: String, origin: Origin) {
         if (origin == Origin.EXTERNAL) {
             newHistory = true
             readerScroll.clear()
@@ -635,6 +643,48 @@ class MainActivity : TauriActivity() {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, extracted.optString("title")).putExtra(Intent.EXTRA_TEXT, text), null))
         }
+    }
+
+    /** The app Android verified as the owner of this link's site (App Links, Android 12 and later), if any. */
+    private fun verifiedApp(url: String): ActivityInfo? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val host = Uri.parse(url).host ?: return null
+        val domains = getSystemService(DomainVerificationManager::class.java)
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+        return packageManager.queryIntentActivities(view, PackageManager.MATCH_ALL).map { it.activityInfo }.firstOrNull { app ->
+            val state = app.packageName.takeIf { it != packageName }?.let { domains.getDomainVerificationUserState(it) }
+            state != null && state.isLinkHandlingAllowed && state.hostToStateMap.any { (domain, verified) ->
+                verified == DomainVerificationUserState.DOMAIN_STATE_VERIFIED &&
+                    (domain == host || domain.startsWith("*.") && host.endsWith(domain.substring(1)))
+            }
+        }
+    }
+
+    /**
+     * A link whose site has a verified app: open it there, or read it here, as chosen for the site;
+     * the first time, ask. Returns false when the link is simply read here; [readHere] is called if the
+     * person chooses to read it here after being asked.
+     */
+    private fun toApp(url: String, readHere: () -> Unit): Boolean {
+        if (prefs.appChoice(url) == "read") return false
+        val app = verifiedApp(url) ?: return false
+        val launch = {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app.packageName))
+            if (nav.url == null) finish() // opened only to pass the link on
+        }
+        if (prefs.appChoice(url) == "app") {
+            launch()
+            return true
+        }
+        val name = app.applicationInfo.loadLabel(packageManager)
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.open_in_app, name))
+            .setPositiveButton(R.string.open_in_app_always) { _, _ -> prefs.setAppChoice(url, "app"); launch() }
+            .setNeutralButton(R.string.open_in_app_once) { _, _ -> launch() }
+            .setNegativeButton(R.string.read_here) { _, _ -> prefs.setAppChoice(url, "read"); readHere() }
+            .setOnCancelListener { readHere() }
+            .show()
+        return true
     }
 
     /** Applies the navigation state to the views; call after every change of `nav`. */
@@ -983,6 +1033,7 @@ class MainActivity : TauriActivity() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url.toString()
             if (webUrl(url) == null) return true
+            if (request.isForMainFrame && toApp(url) { view.loadUrl(url) }) return true
             if (request.isForMainFrame && request.url.scheme == "http") {
                 view.loadUrl(secure(url))
                 return true
