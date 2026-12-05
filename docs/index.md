@@ -10,6 +10,10 @@
 * [Issue tracker](/agents/issue-tracker.md) - Where issues live (GitHub Issues, through gh), Wayfinder maps included.
 * [Domain docs](/agents/domain.md) - How agent skills read GLOSSARY.md and docs/adr/.
 
+# Decisions
+
+* [0001 F-Droid ships Prosa with our own signature](/adr/0001-fdroid-ships-our-signature.md) - Reproducible builds, so GitHub and F-Droid ship the same APK.
+
 # History
 
 * [Log](/log.md) - Changes to these notes.
