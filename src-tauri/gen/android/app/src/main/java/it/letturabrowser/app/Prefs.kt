@@ -56,6 +56,16 @@ class Prefs(context: Context) {
         store.edit().putStringSet("alwaysReader", if (on) readerSites() + site else readerSites() - site).apply()
     }
 
+    /** For links that have a verified app: "app" (always open it), "read" (always read here), or null (ask). */
+    fun appChoice(url: String): String? = siteOf(url)?.let { store.getString("app:$it", null) }
+
+    fun setAppChoice(url: String, choice: String) {
+        val site = siteOf(url) ?: return
+        store.edit().putString("app:$site", choice).apply()
+    }
+
+    fun forgetAppChoices() = store.edit().apply { store.all.keys.filter { it.startsWith("app:") }.forEach(::remove) }.apply()
+
     /** What the reader view needs: lettura.show(article, prefs) and lettura.style(prefs). */
     fun json(): String = JSONObject().put("size", size).put("font", font).put("theme", theme).toString()
 }
