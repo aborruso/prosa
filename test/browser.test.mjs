@@ -123,6 +123,14 @@ test('a heading that repeats the title is left out of the text (ansa.it, issue #
   assert.match(article.textContent, /parish priest/);
 });
 
+test('a heading that repeats the tab title is left out, also when og:title is a shorter title (eurosport.it, issue #92)', () => {
+  const prose = '<p>The sprinter will start training again in Miami in a few days, and will stay there until May, far from the cold weather.</p>'.repeat(4);
+  const page = new JSDOM(`<html><head><title>Jacobs will skip the indoor season to be at his best in September - Eurosport</title><meta property="og:title" content="Jacobs: no indoor season"></head><body><article><h1>Jacobs will skip the indoor season to be at his best in September</h1>${prose}</article></body></html>`, { url: 'https://example.test/jacobs' }).window.document;
+  const article = extractArticle(page);
+  assert.doesNotMatch(article.content, />\s*Jacobs will skip the indoor season to be at his best in September\s*</);
+  assert.match(article.textContent, /training again in Miami/);
+});
+
 test('a page that declares itself an article is tried even without paragraphs (eurosport.it, issue #89)', () => {
   const body = `<h1>Jacobs will skip the indoor season</h1><h2>Interviewed on television, the sprinter explains his plans for the coming months and the summer.</h2><div>${'He will start training again in Miami in a few days, and will stay there until May, far from the cold. <i>The first period will be here, also for the weather.</i> '.repeat(5)}</div>`;
   const doc = (head) => new JSDOM(`<html><head><title>Jacobs</title>${head}</head><body><main>${body}</main></body></html>`, { url: 'https://example.test/jacobs' }).window.document;
