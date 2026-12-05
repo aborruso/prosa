@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 private const val OUTER_QUOTES = "\"“”«»'‘’„"
 private val SPACES = Regex("""\s+""")

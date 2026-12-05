@@ -16,7 +16,7 @@ The app is called **Prosa**, instead of "Lettura Browser". Only what the user se
 | `index.html` | `<title>` and the placeholder text `<h1>` → `Prosa` |
 | `README.md` | title and first line |
 
-**Do not change** the `identifier` (`it.letturabrowser.app`), the Kotlin package, the theme name `Theme.lettura_browser`, the folder name or the Rust library name. Changing them would make the app a different app for Android: it would not update over the installed one and would lose the default browser setting. If it is ever needed, it will be done as a separate step.
+**Do not change** the `identifier` (`io.github.aborruso.prosa`, since the change from `it.letturabrowser.app` decided in #41), the Kotlin package, the theme name `Theme.lettura_browser`, the folder name or the Rust library name. Changing them would make the app a different app for Android: it would not update over the installed one and would lose the default browser setting. If it is ever needed, it will be done as a separate step.
 
 Make the change when no builds are running, then rerun tests and build. Check that "Prosa" appears under the icon.
 

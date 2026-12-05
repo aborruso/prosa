@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 import android.content.Context
 import android.net.Uri

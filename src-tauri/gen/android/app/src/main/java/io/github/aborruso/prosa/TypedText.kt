@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 import java.net.URI
 import java.net.URLDecoder

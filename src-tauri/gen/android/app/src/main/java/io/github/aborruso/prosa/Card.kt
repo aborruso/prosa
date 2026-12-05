@@ -1,4 +1,4 @@
-package it.letturabrowser.app
+package io.github.aborruso.prosa
 
 import android.content.res.AssetManager
 import android.graphics.Bitmap

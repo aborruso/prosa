@@ -25,12 +25,12 @@ Start it from a shell that keeps running (in the background), not with a detache
 # Open a page in Prosa
 
 ```bash
-adb shell am start -W -a android.intent.action.VIEW -d "<url>" -p it.letturabrowser.app
+adb shell am start -W -a android.intent.action.VIEW -d "<url>" -p io.github.aborruso.prosa
 adb exec-out screencap -p > screen.png
 adb logcat -d | grep -iE "chromium|ERR_"
 ```
 
-`-p it.letturabrowser.app` sends the link to Prosa even when it is not the default browser. With Git Bash, set `MSYS_NO_PATHCONV=1` first, or it rewrites paths such as `/sdcard/...`.
+`-p io.github.aborruso.prosa` sends the link to Prosa even when it is not the default browser. With Git Bash, set `MSYS_NO_PATHCONV=1` first, or it rewrites paths such as `/sdcard/...`.
 
 # Before touching the screen
 
@@ -40,7 +40,7 @@ Taps at fixed coordinates land on whatever is on screen. Twice they opened an ad
    ```bash
    adb shell dumpsys activity activities | grep -m1 topResumedActivity
    ```
-   It must name `it.letturabrowser.app/.MainActivity`.
+   It must name `io.github.aborruso.prosa/.MainActivity`.
 2. Read the screen with uiautomator and tap an element by its bounds, not by remembered coordinates:
    ```bash
    adb shell uiautomator dump /sdcard/u.xml && adb shell cat /sdcard/u.xml
