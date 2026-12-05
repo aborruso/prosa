@@ -108,6 +108,12 @@ test('a short menu marked as navigation and the skip link are left out of the ar
   assert.ok(article.content.includes('#note-1'), 'a link to a note stays');
 });
 
+test('a paragraph an ad script has marked stays in the article (collider.com, issue #81)', () => {
+  const prose = (n) => `<p>Paragraph ${n} of the story goes on about the series, its cast and why it is worth a weekend, with enough words to read as text.</p>`;
+  const page = new JSDOM(`<html><head><title>Series</title></head><body><article><h1>Series</h1><p class="adsninja-injected-repeatable-ad-afterend">It is the first full weekend of December, and once again the streaming service holds the key to starting your month with a bang, with three series worth a long weekend on the sofa.</p>${[1, 2, 3, 4].map(prose).join('')}</article></body></html>`, { url: 'https://example.test/series' }).window.document;
+  assert.match(extractArticle(page).textContent, /first full weekend of December/);
+});
+
 test('Readability works on a copy of the page', () => {
   const paragraph = 'Questo è il testo principale dell’articolo, scritto per verificare la modalità lettura. '.repeat(20);
   const { window } = new JSDOM(`<html><head><title>Una notizia</title></head><body><article><p>${paragraph}</p><a href="../notizie">Altre notizie</a></article></body></html>`, { url: 'https://example.test/oggi/articolo' });
