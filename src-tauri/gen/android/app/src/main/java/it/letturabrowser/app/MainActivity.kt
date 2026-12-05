@@ -2,6 +2,7 @@ package it.letturabrowser.app
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.app.DownloadManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -15,6 +16,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.text.Html
@@ -31,7 +33,9 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
+import android.webkit.URLUtil
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -138,7 +142,7 @@ class MainActivity : TauriActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = SiteClient()
-            setDownloadListener { url, _, _, type, _ -> fileReached(url, type) }
+            setDownloadListener { url, agent, disposition, type, _ -> fileReached(url, agent, disposition, type) }
             setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
         }
         allowZoom(site)
@@ -664,16 +668,25 @@ class MainActivity : TauriActivity() {
     }
 
     /**
-     * A link led to a file (a PDF, say), which the site view cannot show: say so and offer the apps that open it.
+     * A link led to a file (a PDF, an APK), which the site view cannot show: say so and offer to download it.
+     * Android's download manager saves it in Downloads; its notification opens or installs it.
      * Then back to the page before, still loaded; with none (opened from another app), back to that app.
      */
-    private fun fileReached(url: String, type: String) {
+    private fun fileReached(url: String, agent: String, disposition: String?, type: String) {
         val previous = site.url?.takeIf { webUrl(it) != null && it != url }
         val kind = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)?.uppercase() ?: type
         MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.file_not_page, kind))
-            .setPositiveButton(R.string.open_with) { _, _ ->
-                startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(url), type), null))
+            .setPositiveButton(R.string.download) { _, _ ->
+                val name = URLUtil.guessFileName(url, disposition, type)
+                val request = DownloadManager.Request(Uri.parse(url))
+                    .setMimeType(type)
+                    .addRequestHeader("User-Agent", agent)
+                    .apply { CookieManager.getInstance().getCookie(url)?.let { addRequestHeader("Cookie", it) } }
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
             }
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener {
