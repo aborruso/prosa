@@ -136,3 +136,14 @@ test('a short description next to the page title is left out of the article (it.
   const byline = extractArticle(doc('<em>di Mario Lucente</em>'));
   assert.match(byline.textContent, /di Mario Lucente/);
 });
+
+test('a text-to-speech player in the article body is left out (foxnews.com, BeyondWords, issue #55)', () => {
+  const body = '<p>Have you ever been walking toward someone on a sidewalk and found yourself doing that awkward little dance where you both move in the same direction?</p>'.repeat(4);
+  const player = '<div id="beyondwords-wrapper" class="beyondwords-wrapper"><div class="info"><span class="label-bg">NEW</span>You can now listen to Fox News articles!</div><div class="beyondwords-player bwp"><p>Listen to this article</p><div><p>8 min</p></div></div></div>';
+  const doc = new JSDOM(`<html><head><title>Delivery robots</title></head><body><article>${player}${body}</article></body></html>`,
+    { url: 'https://www.foxnews.com/tech/delivery-robots' }).window.document;
+  const article = extractArticle(doc);
+  assert.doesNotMatch(article.textContent, /listen to Fox News|Listen to this article|8 min/);
+  assert.match(article.textContent, /^\s*Have you ever been walking/);
+  assert.ok(doc.getElementById('beyondwords-wrapper'), 'the live page keeps its player');
+});

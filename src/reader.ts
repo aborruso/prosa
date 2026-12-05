@@ -15,6 +15,9 @@ export function webUrl(value: string, base?: string): URL | null {
 // Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
 // Sourcepoint, Quantcast, Usercentrics, Cookiebot.
 const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog';
+// Text-to-speech players that sites put inside the article body: their labels ("You can now listen to…",
+// the duration) would open the reading view. BeyondWords.
+const AUDIO_PLAYER_SELECTOR = '.beyondwords-wrapper, .beyondwords-player';
 const SUBSCRIBE = /abbona|abonn|subscri|suscri/i;
 const WITHOUT_ACCEPTING = /continua senza accettare|continue without accepting|continuer sans accepter|weiter ohne|continuar sin aceptar/i;
 
@@ -63,8 +66,8 @@ function dropTitleTaglines(copy: Document) {
 
 export function extractArticle(page: Document) {
   const copy = page.cloneNode(true) as Document;
-  // Leave consent banners out, or their text can outweigh a short article.
-  copy.querySelectorAll(CONSENT_SELECTOR).forEach((box) => box.remove());
+  // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
+  copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   dropTitleTaglines(copy);
   return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
 }

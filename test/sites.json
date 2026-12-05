@@ -38,5 +38,10 @@
     "url": "https://www.palermotoday.it/eventi/inaugurazione-portadimare-5-6-dicembre-2026.html",
     "expect": "consent-wall",
     "why": "\"Accept or subscribe\" wall (iubenda: \"Rifiuta e abbonati\" / \"Accetta\"), with no way to continue without choosing. Readable once consent is given."
+  },
+  {
+    "url": "https://www.foxnews.com/tech/delivery-robots-learning-sidewalk-manners",
+    "expect": "reader",
+    "why": "A BeyondWords text-to-speech player sits in the article body: its labels must be left out of the reading view (issue #55)."
   }
 ]
