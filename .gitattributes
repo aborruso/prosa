@@ -1,0 +1,10 @@
+# Text files are stored and checked out with LF, on every system.
+* text=auto eol=lf
+
+# Binary files: never converted.
+*.png binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.woff2 binary
+*.jar binary
