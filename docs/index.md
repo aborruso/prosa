@@ -5,6 +5,11 @@
 * [Testing on a phone](/phone-testing.md) - adb, scrcpy to see the phone on the desktop, and the checks before touching the screen.
 * [Hard sites](/hard-sites.md) - Pages that once fooled the reading view, checked live in headless Chrome.
 
+# Agent skills
+
+* [Issue tracker](/agents/issue-tracker.md) - Where issues live (GitHub Issues, through gh), Wayfinder maps included.
+* [Domain docs](/agents/domain.md) - How agent skills read GLOSSARY.md and docs/adr/.
+
 # History
 
 * [Log](/log.md) - Changes to these notes.
