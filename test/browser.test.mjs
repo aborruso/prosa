@@ -97,6 +97,14 @@ test('text the page hides is left out of the article (ansa.it, issue #75)', () =
   assert.match(article.textContent, /collapsed section/);
 });
 
+test('a section collapsed under its heading by the page style is kept (Wikipedia on phones while loading, issue #97)', () => {
+  const prose = (topic) => `<p>The ${topic} of lighthouses changed over the centuries, as lamps, lenses and towers were improved by engineers and keepers.</p>`.repeat(3);
+  const page = new JSDOM(`<html><head><title>Lighthouse</title><style>.client-js .mw-collapsible-content { display: none }</style></head><body class="client-js"><main><section><p>A lighthouse is a tower that emits light to guide ships at sea.</p></section><section><div class="mw-heading"><h2>History</h2></div><div class="mw-collapsible-content">${prose('history')}</div></section><section><div class="mw-heading"><h2>Construction</h2></div><div class="mw-collapsible-content">${prose('construction')}</div></section></main></body></html>`, { url: 'https://example.test/lighthouse' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /history of lighthouses/);
+  assert.match(article.textContent, /construction of lighthouses/);
+});
+
 test('a short menu marked as navigation and the skip link are left out of the article (ansa.it, issue #80)', () => {
   // Paragraphs this short leave Readability without a best block, so it keeps the whole page, as on ansa.it.
   const lines = ['The priest said no.', 'The village agreed.', 'The church burnt.', 'They will rebuild.'];
