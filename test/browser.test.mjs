@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, isPaywalled, isStillLoading, renderArticle } from '../src/reader.ts';
+import { extractArticle, isConsentWall, isPaywalled, isStillLoading, plainTitle, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -39,6 +39,19 @@ test('a consent box that also lets you continue without accepting is not a wall 
 test('a consent message in a frame counts as a wall, a hidden one does not', () => {
   assert.equal(isConsentWall(page('<div id="sp_message_container_1476394"><iframe src="https://consent.example.test/"></iframe></div>')), true);
   assert.equal(isConsentWall(page('<div id="sp_message_container_1476394" style="display: none"><iframe src="https://consent.example.test/"></iframe></div>')), false);
+});
+
+test('the Pubtech consent banner is left out of the article (palermo.gds.it)', () => {
+  const doc = page(`<div id="pubtech-cmp">${CONSENT_TEXT}<button>Accetta tutti</button><button>Gestisci opzioni</button></div>`);
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /banchetto di fine stagione/);
+  assert.doesNotMatch(article.textContent, /terze parti/);
+});
+
+test('a title escaped twice by the site shows plain characters (balarm.it)', () => {
+  const doc = page('');
+  assert.equal(plainTitle('Il palco per &quot;L&#x27;Anno che verr&#x00E0;&quot;', doc), "Il palco per \"L'Anno che verrà\"");
+  assert.equal(plainTitle('Tom & Jerry <3', doc), 'Tom & Jerry <3');
 });
 
 test('Readability works on a copy of the page', () => {

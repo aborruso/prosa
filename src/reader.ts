@@ -14,7 +14,7 @@ export function webUrl(value: string, base?: string): URL | null {
 
 // Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
 // Sourcepoint, Quantcast, Usercentrics, Cookiebot.
-const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog';
+const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp';
 // Text-to-speech players that sites put inside the article body: their labels ("You can now listen to…",
 // the duration) would open the reading view. BeyondWords.
 const AUDIO_PLAYER_SELECTOR = '.beyondwords-wrapper, .beyondwords-player';
@@ -35,6 +35,12 @@ export function isConsentWall(page: Document) {
     const choices = [...box.querySelectorAll('button, a, [role="button"]')].map((choice) => choice.textContent ?? '');
     return choices.some((text) => SUBSCRIBE.test(text)) && !choices.some((text) => WITHOUT_ACCEPTING.test(text));
   });
+}
+
+/** Some sites escape the title in their structured data twice, and Readability takes it from there: "&quot;" would show. */
+export function plainTitle(title: string, page: Document) {
+  if (!/&(#\d+|#x[\da-f]+|[a-z]+);/i.test(title)) return title;
+  return new page.defaultView!.DOMParser().parseFromString(title, 'text/html').documentElement.textContent ?? title;
 }
 
 /** The WebView can report a page as finished while its document is still being parsed, with no body yet. */
