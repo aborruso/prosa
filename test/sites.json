@@ -48,5 +48,15 @@
     "url": "https://www.databricks.com/blog/build-end-end-ml-workflows-genie-code",
     "expect": "reader",
     "why": "The OneTrust consent box holds a frame but also choices that can be read: a consent banner, not a wall (issue #67)."
+  },
+  {
+    "url": "https://www.rivistastudio.com/spotify-wrapped-audio-twin-sito-gemello/",
+    "expect": "reader",
+    "why": "A column of cards linking to other stories sits beside the article, in the same row: the reading view opened with another story (issue #69)."
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Lighthouse",
+    "expect": "reader",
+    "why": "On phones every section is collapsed (hidden=\"until-found\"): the reading view showed the introduction only (issue #77)."
   }
 ]

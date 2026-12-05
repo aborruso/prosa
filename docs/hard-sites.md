@@ -19,6 +19,25 @@ A hard site is fixed by recognising the *behaviour* that fooled Prosa, so the fi
 
 No per-site rules for now: they break when the site changes and do not help the next site with the same problem. If a case ever needs one (an article selector, an element to drop), it becomes declarative data in a folder of its own, one file per domain, not code: [`ftr-site-config`](https://github.com/fivefilters/ftr-site-config) (FiveFilters, used by Wallabag) is a tested format to start from. That folder is decided when the first such case arrives.
 
+# Behaviours recognised
+
+Each rule below works on Prosa's copy of the page, before Readability, or on the result; the issue tells the case that showed it.
+
+| Behaviour | What Prosa does | Issue |
+|-----------|-----------------|-------|
+| A check page reloads itself with the article | Waits for the reload | #1 |
+| The WebView says the page finished before its document is there | Waits for the document; if the extraction answers "loading", asks again after 500 ms | #51, #72 |
+| A consent box drawn inside a frame, with readable choices | Not a wall: the article is read | #67 |
+| The page declares itself for subscribers and shows fewer than 400 words | A preview: the original page, with a message | #67 |
+| Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |
+| Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
+| A block of 200+ characters, 90% of it inside links | Left out: other stories' cards, menus | #69 |
+| `nav` and `[role="navigation"]`, however short | Left out | #80 |
+| An in-page link whose target holds the `h1` ("skip to content") | Left out | #80 |
+| A paragraph of 140+ characters with a class an ad script gave it (`-ad-`) | Kept: Readability would drop it as an ad | #81 |
+| An `h1` equal to the page's title, or to its start before a separator | Left out: the reading view shows the title above the text | #85 |
+| A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
+
 # Schema
 
 | Field    | Meaning |

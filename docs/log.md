@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-05
+* **Creation**: [Before and after](/before-after.md): compare the extraction of `main` and of a branch on the same pages with `scripts/compare.mjs`.
+* **Update**: [Testing on a phone](/phone-testing.md): looking inside Prosa's WebView with a debugging build that is never committed; release builds' preferences cannot be read with adb.
+* **Update**: [Hard sites](/hard-sites.md): a table of the behaviours the extraction recognises (#67, #69, #72, #75, #77, #80, #81, #85); rivistastudio.com and Wikipedia "Lighthouse" added to the catalogue.
 * **Update**: [Hard sites](/hard-sites.md): a second list of known names, the text-to-speech players left out of the article (#55).
 * **Update**: [Hard sites](/hard-sites.md): fixes are general, not per site; per-site rules only as declarative data, when the first case needs one.
 * **Creation**: First decision record, [0001 F-Droid ships Prosa with our own signature](/adr/0001-fdroid-ships-our-signature.md).
