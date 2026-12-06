@@ -29,6 +29,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The WebView says the page finished before its document is there | Waits for the document; if the extraction answers "loading", asks again after 500 ms | #51, #72 |
 | A consent box drawn inside a frame, with readable choices | Not a wall: the article is read | #67 |
 | The page declares itself for subscribers and shows fewer than 400 words | A preview: the original page, with a message | #67 |
+| …but it says which part is for subscribers (`hasPart` with a `cssSelector`), shows that part, and the text covers 90% of its declared `articleBody` | A whole short article: the reading view (ilfattoquotidiano.it) | #99 |
 | Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
 | A block of 200+ characters, 90% of it inside links | Left out: other stories' cards, menus | #69 |

@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Creation**: [F-Droid](/fdroid.md): what makes the build reproducible, the trial build on the `fdroid-trial` branch, and the submission checklist with the draft recipe (#48, #110, #33).
+* **Update**: [Hard sites](/hard-sites.md): a short article that shows the part it declares for subscribers is whole (#99).
+* **Update**: [Build and install](/build-and-install.md): Rust pinned by `rust-toolchain.toml`; why the published APK is signed without zipalign and a local one may use it.
+* **Update**: [Workflow](/workflow.md): checks after a release; toolchain and signing changes wait for a reproducible trial build.
+* **Update**: [0001 F-Droid ships Prosa with our own signature](/adr/0001-fdroid-ships-our-signature.md): the check is `apksigcopier compare`, not diffoscope.
 * **Update**: release APKs carry a build provenance attestation, checked with `gh attestation verify` (#102).
 * **Update**: [Workflow](/workflow.md): release notes end with the signing certificate's SHA-256 fingerprint (#101).
 

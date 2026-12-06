@@ -12,7 +12,7 @@ Test on a release build, not a debug one: they differ. For example, the release 
 
 # Requirements
 
-- JDK 17, the Android SDK with build-tools 36.0.0 and an NDK, Rust with the `aarch64-linux-android` target, Node 24.
+- JDK 17, the Android SDK with build-tools 36.0.0 and an NDK, Node 24, and rustup: the Rust version and its Android target are pinned in `rust-toolchain.toml`, and rustup installs them at the first build.
 - The Prosa keystore (alias `prosa`) and a file with its password, both **outside** the repository.
 
 # Build
@@ -41,4 +41,9 @@ Signing with the same key as the published releases lets `adb install -r` replac
 
 # Examples
 
-The same steps, run by GitHub on every `v*` tag: [`.github/workflows/apk.yml`](../.github/workflows/apk.yml).
+GitHub builds the published APK on every `v*` tag: [`.github/workflows/apk.yml`](../.github/workflows/apk.yml). It differs from the steps above on purpose:
+- it uses the pinned NDK (30.0.16248370);
+- it remaps the cargo path;
+- it signs with `--alignment-preserved` and no `zipalign`.
+
+That makes the APK reproducible by F-Droid ([F-Droid](/fdroid.md)). A local build only goes to a phone, so `zipalign` is fine there.
