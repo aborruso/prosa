@@ -165,7 +165,8 @@ function dropTitleTaglines(copy: Document) {
  * once consent is given, the later steps of a quiz. Readability works on a copy and cannot see the site's
  * styles, so the live page is asked; the copy has the same elements in the same order. Collapsed sections are
  * not hidden text: neither hidden="until-found" nor a block right after its heading, which Wikipedia on phones
- * hides with its style until its scripts make it "until-found" (issue #97).
+ * hides with its style until its scripts make it "until-found" (issue #97). A hidden heading is not a section's
+ * content: a copy of the standfirst for large screens, right after the title, stays out (ilsole24ore.com, issue #146).
  */
 function hiddenText(page: Document) {
   const view = page.defaultView;
@@ -175,7 +176,7 @@ function hiddenText(page: Document) {
     (!!element.querySelector(':scope > :is(h1, h2, h3, h4, h5, h6)') && (element.textContent?.trim().length ?? 0) < 200));
   return [...page.body.querySelectorAll('*')].flatMap((element, index) => {
     if (element.matches('script, style, noscript, template') || !element.textContent?.trim()) return [];
-    if (isHeading(element.previousElementSibling)) return [];
+    if (!element.matches(heading) && isHeading(element.previousElementSibling)) return [];
     const style = view.getComputedStyle(element);
     return style.display === 'none' || style.visibility === 'hidden' ? [index] : [];
   });
