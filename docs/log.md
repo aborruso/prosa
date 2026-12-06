@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: [Workflow](/workflow.md): the release bumps `bundle.android.versionCode` too (#115).
 * **Creation**: [F-Droid](/fdroid.md): what makes the build reproducible, the trial build on the `fdroid-trial` branch, and the submission checklist with the draft recipe (#48, #110, #33).
 * **Update**: [Hard sites](/hard-sites.md): a short article that shows the part it declares for subscribers is whole (#99).
 * **Update**: [Build and install](/build-and-install.md): Rust pinned by `rust-toolchain.toml`; why the published APK is signed without zipalign and a local one may use it.

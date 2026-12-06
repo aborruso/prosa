@@ -18,7 +18,7 @@ timestamp: 2026-12-05
 
 # Release
 
-1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`.
+1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`. In `tauri.conf.json` also bump `bundle.android.versionCode`, as `major*1000000 + minor*1000 + patch` (0.5.2 → 5002): F-Droid reads it to notice new versions.
 2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
 3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes.
 4. Replace the generated notes (`gh release edit v<version> --notes-file ...`) with a text for the people who use Prosa, not for developers: plain words, what changes for them.
