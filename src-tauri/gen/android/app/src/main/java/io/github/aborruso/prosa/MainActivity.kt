@@ -21,6 +21,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.print.PrintManager
 import android.provider.MediaStore
@@ -197,6 +199,7 @@ class MainActivity : TauriActivity() {
     private var awaitingStart = false // a load was requested but its page has not started yet
     private var extractingRevision = -1
     private var failedRevision = -1 // the page of this revision did not load: nothing to extract from it
+    private var failedBox: androidx.appcompat.app.AlertDialog? = null
     private val readerScroll = HashMap<String, Int>() // reader position (CSS px) of the pages left while reading
     private var goingBack = false // the next page start comes from the Back key
     private var articleScroll = 0 // where the reader view opens the current article
@@ -317,6 +320,13 @@ class MainActivity : TauriActivity() {
                     // Finishing would destroy the activity in a live process, which crashes Tauri.
                     moveTaskToBack(true)
                 }
+            }
+        })
+
+        // The connection is back: the page that did not load, if still on screen, loads again by itself (issue #147).
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                runOnUiThread { if (failedRevision == nav.revision) tryAgain() }
             }
         })
 
@@ -1090,12 +1100,19 @@ class MainActivity : TauriActivity() {
         }, EMPTY_PAGE_DELAY_MS)
     }
 
-    private fun offerElsewhere(message: Int, page: String) {
-        MaterialAlertDialogBuilder(this)
-            .setMessage(message)
-            .setPositiveButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+    private fun offerElsewhere(message: Int, page: String, retry: Boolean = false) {
+        val box = MaterialAlertDialogBuilder(this).setMessage(message).setNegativeButton(R.string.cancel, null)
+        if (retry) box.setPositiveButton(R.string.try_again) { _, _ -> tryAgain() }
+            .setNeutralButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
+        else box.setPositiveButton(R.string.open_elsewhere) { _, _ -> openElsewhere(page) }
+        failedBox = box.show()
+    }
+
+    /** The page that did not load, once more: from Try again, or by itself when the connection comes back. */
+    private fun tryAgain() {
+        failedRevision = -1
+        failedBox?.dismiss()
+        site.reload()
     }
 
     /** Why this page has no reading view: a consent wall to answer, an article for subscribers only, or a page that is not an article. */
@@ -1521,7 +1538,7 @@ class MainActivity : TauriActivity() {
             if (!request.isForMainFrame || error.description == "net::ERR_ABORTED") return // aborted: a file, or another load
             failedRevision = nav.revision
             if (nav.finishExtraction(nav.revision, false)) update()
-            offerElsewhere(R.string.page_failed, request.url.toString())
+            offerElsewhere(R.string.page_failed, request.url.toString(), retry = true)
         }
 
         // Links, redirects and back/forward inside the site are internal navigation.
