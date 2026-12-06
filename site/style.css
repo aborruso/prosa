@@ -110,7 +110,7 @@ body > header { display: flex; justify-content: space-between; gap: 1rem; paddin
 }
 figcaption { color: var(--muted); font-size: 0.9rem; margin-block-start: 0.5rem; }
 
-ul, ol { padding-inline-start: calc(1.25rem + 1.2em); }
+ul, ol { padding-inline-start: calc(1.25rem + 1.9em); }
 li + li { margin-block-start: 0.5rem; }
 
 footer { color: var(--muted); font-size: 0.9rem; padding-block: 2rem 3rem; border-top: 1px solid var(--border); }
