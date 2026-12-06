@@ -18,6 +18,7 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
+      - mkdir -p /home/runner && chown vagrant /home/runner
     output: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
     build:
       - rustup set profile minimal
@@ -25,6 +26,7 @@ Builds:
       - rustup target add aarch64-linux-android
       - export PATH="$HOME/.cargo/bin:$PATH"
       - export NDK_HOME=$$NDK$$
+      - export CARGO_HOME=/home/runner/.cargo
       - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > src-tauri/gen/android/gradlew
       - chmod +x src-tauri/gen/android/gradlew
       - npm ci --no-audit --no-fund
