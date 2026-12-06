@@ -1,4 +1,5 @@
-# On every v* tag: builds the release APK for arm64 phones, signs it with the Prosa key and attaches it to a GitHub release.
+# On every v* tag: builds the release APK for arm64 phones, signs it with the Prosa key, attests where it was built
+# (gh attestation verify) and attaches it to a GitHub release.
 name: APK
 
 on:
@@ -7,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   apk:
@@ -64,6 +67,11 @@ jobs:
           "$tools/apksigner" verify --print-certs "$apk"
           rm "$RUNNER_TEMP/prosa.jks"
           echo "APK=$apk" >> "$GITHUB_ENV"
+
+      # Proof that this APK was built here, by this workflow, from the tagged commit.
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: ${{ env.APK }}
 
       - name: Release
         env:
