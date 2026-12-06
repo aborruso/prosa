@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: tapping the grey book extracts again from the page already loaded, so an article whose text arrived after the page loaded (wsj.com) opens in reading; otherwise the reason, as before (#206).
 * **Update**: the selection menu's Web search moves to the first row and searches with DuckDuckGo in Prosa, in place of the page, instead of the phone's search app (#205).
 * **Update**: pages that require Trusted Types (lemonde.fr) give their article again: Readability is patched with patch-package (`patches/`) so it no longer assigns strings to innerHTML where it can avoid it (#200).
 * **Update**: with images on, the page's Open Graph image goes before the text when no image in the text has the same file name (#201).

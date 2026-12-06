@@ -298,8 +298,8 @@ class MainActivity : TauriActivity() {
         toggle = ImageButton(this).apply {
             setImageResource(R.drawable.ic_reader)
             setOnClickListener {
-                // Reading already failed on this page: trying again would fail again, so say why instead.
-                if (nav.view == PageView.ORIGINAL && nav.mode == Mode.READER) explainUnavailable()
+                // Reading already failed on this page: look again, since its text may have arrived since, and say why if not.
+                if (nav.view == PageView.ORIGINAL && nav.mode == Mode.READER) readAgainOrExplain()
                 else {
                     nav.switchMode(if (nav.view == PageView.ORIGINAL) Mode.READER else Mode.ORIGINAL)
                     update()
@@ -1320,6 +1320,20 @@ class MainActivity : TauriActivity() {
         failedRevision = -1
         failedBox?.dismiss()
         site.reload()
+    }
+
+    /**
+     * Reading failed when the page reported itself loaded, but some pages add their text later (issue #206): extract
+     * again from the page already loaded, without reloading it, and explain why only if there is still no article.
+     */
+    private fun readAgainOrExplain() {
+        site.evaluateJavascript(extractScript) { json ->
+            if (nav.view != PageView.ORIGINAL || nav.mode != Mode.READER) return@evaluateJavascript
+            if (json == null || !json.startsWith("{")) return@evaluateJavascript explainUnavailable()
+            nav.reloaded()
+            update()
+            maybeExtract()
+        }
     }
 
     /** Why this page has no reading view: a consent wall to answer, an article for subscribers only, or a page that is not an article. */
