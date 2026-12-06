@@ -1,7 +1,7 @@
 import './styles.css';
 import { renderArticle } from './reader';
 
-type Article = { title: string; content: string; url: string };
+type Article = { title: string; content: string; url: string; lang?: string; dir?: string };
 type Prefs = { size: number; font: string; theme: string };
 // Injected by MainActivity only into this local page (origin http://tauri.localhost).
 declare const letturaNative: { postMessage(message: string): void } | undefined;
@@ -35,6 +35,12 @@ function style(prefs: Prefs) {
     title.textContent = article.title;
     const body = document.createElement('article');
     renderArticle(article.content, article.url, body, text.otherSite);
+    // The article's own language and direction, for hyphenation, screen readers and right-to-left scripts; the meta
+    // line stays in the interface language.
+    for (const element of [title, body]) {
+      if (article.lang) element.lang = article.lang;
+      if (article.dir) element.dir = article.dir;
+    }
     // "domain · N min read", from the rendered text at 200 words a minute.
     const words = (body.textContent ?? '').split(/\s+/).filter(Boolean).length;
     const meta = document.createElement('p');
