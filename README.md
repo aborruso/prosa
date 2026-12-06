@@ -19,6 +19,9 @@ Prosa works best as your **default browser**, for people who open mostly one kin
 - **Reading first.** Pages open as text, laid out for comfortable reading. If you need the page as it really is, one tap on the book icon next to the address shows the original, and another tap brings the reading view back.
 - **Type that is easy on the eyes.** You choose the size, the light or dark theme, and the typeface: Literata, made for long reading on screens, or Atkinson Hyperlegible, designed to be easy to read for people with low vision.
 - **Your sites, your way.** Choose how a site opens: in reading mode or as the original page. Touch and hold the book icon to save the current view for that site. Touch and hold it again to clear the preference.
+- **Trackers and ads blocked.** Trackers are blocked on every page, always; ads too, unless you allow them for a site you want to support. The menu shows how many were blocked.
+- **Images, if you want them.** The reading view is text only by default; a button next to the book shows the article's images, checked against the same lists.
+- **Search what you select.** Select some text and tap *Web search*: Prosa searches it with DuckDuckGo, in place of the page.
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 
@@ -28,11 +31,11 @@ Every setting and how-to, step by step: [the guide](https://aborruso.github.io/p
 
 Prosa reads only what a site already shows to everyone. There is no code in Prosa that gets around a paywall, a login or a subscription: it takes the page exactly as the site sends it and lays out the text that is there.
 
-So some pages stay as they are. When an article is for subscribers only, the site does not send its text, and Prosa shows the original page; tap the grey book icon and it tells you why. The same happens with pages that are not articles, such as a newspaper's home page.
+So some pages stay as they are. When an article is for subscribers only, the site does not send its text, and Prosa shows the original page; tap the grey book icon and it tells you why. Some sites add the article's text a few seconds after the page has loaded: tapping the grey book then opens the reading view. The same happens with pages that are not articles, such as a newspaper's home page.
 
 ## Privacy
 
-Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches typed in the address bar go to DuckDuckGo. The details are in [PRIVACY.md](PRIVACY.md).
+Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches, typed in the address bar or from selected text, go to DuckDuckGo. The details are in [PRIVACY.md](PRIVACY.md).
 
 ## Getting it
 

@@ -46,6 +46,10 @@ When the phone behaves differently from a desktop browser, look at the page insi
 3. Run JavaScript in a page through its `webSocketDebuggerUrl` with the DevTools protocol (`Runtime.evaluate`), from a small Node script. The extraction script (`src-tauri/gen/android/app/src/main/assets/extract.js`) can be run there too, to see what Prosa gets.
 4. `adb forward --remove tcp:9333` when done.
 
+To see when a page's text arrives (#206), evaluate the same expression every few hundred milliseconds after the page starts loading: `document.readyState` and the words in `article`, or the extraction script's result.
+
+Automated requests to a site from the computer (headless Chrome, curl) share the phone's network: a site with a bot check can then show it in Prosa too (wsj.com, 2026-12-06). The person solves it on the phone; the agent never does.
+
 A release build's preferences and databases cannot be read with adb (`run-as` needs a debuggable app): look at them through the app's own screens.
 
 # Before touching the screen
