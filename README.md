@@ -6,13 +6,13 @@ Prosa is a small Android browser with one purpose: letting you read. By default,
 
 ## The idea
 
-The web today asks us to glance, not to read. Pages are built for a few seconds of attention: a headline, a scroll, a pop-up, then the next link. Prosa is a way out of that noise, a browser made for slowing down and reading what a page has to say.
+I do not want to change the world, or other people's browsers. I want to change my minutes, the ones I spend with the phone in my hand.
 
-Most of what we read on the phone reaches us as a link: from a newsletter, a news reader, a chat, a social feed. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. The article is there, but it is buried.
+Many of them go to articles, and rather than reading them I flick through them, I scroll them. It is mostly down to me: too often I spend that time badly. But the way pages reach the phone today does not help me change the habit: too many things move on top of the text, the text is buried under adverts and other stories, and sometimes it is simply hard to read, faint, tiny or set in a thread-thin typeface.
 
-Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.
+I do not want to change the wind, but I can set my sails. Prosa is my sail: it does not change my habits for me, but it clears a few obstacles out of the way. The whole thought is on the site: [Why](https://aborruso.github.io/prosa/why.html).
 
-That is why it works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
+Prosa works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
 
 ## What it offers
 

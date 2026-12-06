@@ -24,11 +24,11 @@ Select a sentence and turn it into an image, with the title and the site underne
 
 ## Why
 
-Most of what we read on the phone reaches us as a link. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.
-
-It works best as your **default browser**: then the links you tap in a chat, an email or another app open as text. It is for anyone who no longer wants the web to be only scrolling, and would like it to be, above all, slow and focused reading again.
+If you opened a link to read it, the browser should show you something to read. That is why Prosa works best as your **default browser**: the links you tap in a chat, an email or another app open as text.
 
 It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
+
+[Why I made Prosa →](why.html)
 
 ## How it is built
 
