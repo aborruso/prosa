@@ -1,7 +1,7 @@
 import './styles.css';
 import { renderArticle } from './reader';
 
-type Article = { title: string; content: string; url: string; lang?: string; dir?: string };
+type Article = { title: string; content: string; url: string; lang?: string; dir?: string; byline?: string; published?: string };
 type Prefs = { size: number; font: string; theme: string };
 // Injected by MainActivity only into this local page (origin http://tauri.localhost).
 declare const letturaNative: { postMessage(message: string): void } | undefined;
@@ -41,11 +41,22 @@ function style(prefs: Prefs) {
       if (article.lang) element.lang = article.lang;
       if (article.dir) element.dir = article.dir;
     }
-    // "domain · N min read", from the rendered text at 200 words a minute.
+    // "domain · author · date · N min read", from the rendered text at 200 words a minute; author and date only when
+    // the page gives them, the date written in the interface language.
     const words = (body.textContent ?? '').split(/\s+/).filter(Boolean).length;
+    const date = new Date(article.published ?? '');
+    const domain = new URL(article.url).hostname.replace(/^www\./, '');
+    // A byline that is only the site's name (balarm.it) repeats the domain.
+    const letters = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const byline = article.byline?.replace(/\s+/g, ' ').trim() ?? '';
     const meta = document.createElement('p');
     meta.className = 'meta';
-    meta.textContent = `${new URL(article.url).hostname.replace(/^www\./, '')} · ${Math.max(1, Math.ceil(words / 200))} ${text.minutes}`;
+    meta.textContent = [
+      domain,
+      letters(byline) === letters(domain) ? '' : byline,
+      isNaN(date.getTime()) ? '' : date.toLocaleDateString(italian ? 'it' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }),
+      `${Math.max(1, Math.ceil(words / 200))} ${text.minutes}`,
+    ].filter(Boolean).join(' · ');
     main.classList.remove('start');
     main.replaceChildren(title, meta, body);
     document.title = article.title;

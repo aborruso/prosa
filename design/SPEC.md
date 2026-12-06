@@ -282,7 +282,7 @@ main [dir="rtl"], main :lang(ar) { font-family: "Noto Naskh Arabic Variable", va
 
 ### 2.3 Metadata line under the title
 
-In `main.ts`, inside `show()`, add after the `h1` a `<p class="meta">` with `domain · N min read`. The domain is `new URL(article.url).hostname` without `www.`. The minutes are calculated from the article's `textContent`: words ÷ 200, rounded up, minimum 1. Use `textContent`, never `innerHTML`.
+In `main.ts`, inside `show()`, add after the `h1` a `<p class="meta">` with `domain · author · date · N min read`. Author and date appear only when the page gives them (Readability's `byline` and `publishedTime`); the date is written in the interface language, for example "5 dicembre 2026". The domain is `new URL(article.url).hostname` without `www.`. The minutes are calculated from the article's `textContent`: words ÷ 200, rounded up, minimum 1. Use `textContent`, never `innerHTML`.
 
 ### 2.4 Links to other sites
 

@@ -9,7 +9,7 @@ export function extract() {
   if (!mayBeArticle(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
-  return { title: plainTitle(article.title ?? document.title, document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '' };
+  return { title: plainTitle(article.title ?? document.title, document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
 }
 
 // Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.
