@@ -580,6 +580,84 @@ No CSS or JavaScript is injected into the DuckDuckGo page. The appearance is bro
 
 ---
 
+## Phase 8 — Images on/off in the bar, and the bar while typing (native + reading view)
+
+Reference: in the canvas, the row "Immagini sì/no e barra mentre si scrive" (boards "Immagini · tasto in barra", "Immagini · in Aspetto della lettura", "Barra mentre si scrive", "Immagini · icona e stati"). Related issues: #189 (option to show images), #190 (captions without their image).
+
+### 8.1 Behaviour
+
+- One **global** preference, `showImages`, saved in `SharedPreferences`, **off by default**. It is not per article and not per site: one tap changes it for every page, until it is changed again.
+- Changing it re-renders the article on screen at once (pass the new preference to `lettura.show`, as for size, typeface and theme), without reloading the page.
+- **Off:** as today, plus #190. No images and no captions of images in the reading view, in copied/shared text and in print. Captions of `figure` elements that wrap tables or code stay.
+- **On** (#189): the images between the title and the end of the text appear, with their captions.
+
+### 8.2 The button in the bar
+
+- **Position:** a new 48dp button **to the left of the reading button**. Reading button and ⋮ keep exactly the place they have today; only the address field gets narrower.
+- **Icon:** "image", stroke 1.8, rounded ends, 24dp: frame `M5,4h14a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V6a2,2 0,0 1,2 -2z`, sun = circle r 1.5 at (8.5, 9.5), mountain `M21,16l-5,-5 -8,9`.
+- **States, told apart by shape, not only by colour:**
+
+| State | Look | `stateDescription` (it / en) |
+|---|---|---|
+| hidden (default) | no background; icon in `on-surface` **with a diagonal line** `M3,3l18,18` | "nascoste" / "hidden" |
+| shown | **solid circle** `primary`; icon in `on-primary`, **without** the diagonal | "visibili" / "shown" |
+| original page, page not readable, loading | as "hidden" or "shown", but disabled at 40% opacity; still focusable, with the spoken state "non disponibile" / "not available" | — |
+
+  The reading button stays the only solid circle in the default state, so the two buttons are not confused. The icon and the diagonal have at least 3:1 contrast with the bar background in light and dark (WCAG 1.4.11). Set `isSelected` and `stateDescription` (WCAG 4.1.2); `contentDescription` is "Immagini" / "Images".
+- **On tap:** toggle `showImages`, re-render, and show a short snackbar: "Immagini visibili" / "Images shown" or "Immagini nascoste" / "Images hidden". Respect "remove animations".
+- The button is **not** hidden on the original page (disabled instead), so that the bar keeps the same layout when the reading button is tapped.
+
+### 8.3 Mirror in the appearance panel
+
+In level 2 of the menu, add a row **"Immagini nell'articolo" / "Images in the article"** with two chips **Nascoste / Visibili** (Hidden / Shown), between Theme and the per-site preferred view, with a one-line note: "Nascoste: in lettura restano solo testo, tabelle e codice." / "Hidden: the reading view keeps only text, tables and code." It reads and writes the same `showImages`.
+
+Since the panel no longer holds only text settings, rename it **"Aspetto della lettura" / "Reading appearance"** (`text_appearance`). Decision for Andy; if he prefers to keep the old name, leave it.
+
+### 8.4 Reading view with images on (#189)
+
+- Allow `img`, `picture` and `source` in DOMPurify, with `src`, `srcset`, `sizes`, `alt`, `width`, `height`. Resolve relative URLs against the page, accept only `https:`. Drop images smaller than 2×2 px (tracking pixels).
+- CSS: `main img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 6px; }`; `figcaption` as in 2.2.
+- `loading="lazy"` and `decoding="async"` on each image; `alt` kept, so TalkBack reads it.
+- **CSP:** today `default-src 'none'` blocks all images. Showing them needs `img-src 'self' https:` in `tauri.conf.json`. This lets the reading view load images from any https site: it is a deliberate change of the privacy model, to be **approved by Andy** before merging.
+- Note for the About text: the images come from the original page, which Prosa loads anyway to extract the article. Hiding them changes what is shown, not what is downloaded. Do not claim otherwise in the interface.
+
+### 8.5 The bar while typing
+
+When the address field gets focus:
+- the images button, the reading button and ⋮ disappear (`GONE`), and the field takes the whole row;
+- inside the field, on the right, a **×** button (48dp touch target, 20dp icon, `secondary`) clears the text; `contentDescription` "Cancella il testo" / "Clear text";
+- to the right of the field, a text button **"Annulla" / "Cancel"** (48dp tall, `primary`, weight 600).
+
+"Annulla", the back gesture and losing focus all: restore the previous address, close the keyboard and bring back the three buttons. Enter keeps doing "Go" as today. The width change is animated in 150ms, or instant when animations are off. The lens icon on the left stays as in phase 7.
+
+### 8.6 Strings
+
+| Key | Italian | English |
+|---|---|---|
+| `images` | Immagini | Images |
+| `images_shown` | visibili | shown |
+| `images_hidden` | nascoste | hidden |
+| `images_unavailable` | non disponibile | not available |
+| `images_toast_shown` | Immagini visibili | Images shown |
+| `images_toast_hidden` | Immagini nascoste | Images hidden |
+| `images_in_article` | Immagini nell'articolo | Images in the article |
+| `images_note` | Nascoste: in lettura restano solo testo, tabelle e codice. | Hidden: the reading view keeps only text, tables and code. |
+| `clear_text` | Cancella il testo | Clear text |
+| `cancel` | Annulla | Cancel |
+
+### 8.7 Phase 8 acceptance criteria
+
+- [ ] With the default settings no image and no image caption appears in reading, copied text or print (#190); table and code captions stay.
+- [ ] One tap on the images button shows the images with their captions on the current article and on the next ones; another tap hides them everywhere.
+- [ ] The two states are recognisable with colours removed (greyscale screenshot) and are spoken by TalkBack.
+- [ ] Reading button and ⋮ are in the same place as before the change.
+- [ ] On the original page the images button is visible but disabled; the bar does not change layout when switching between reading and original.
+- [ ] While typing an address only the field, × and "Annulla" are visible; "Annulla" and the back gesture restore the address and the buttons.
+- [ ] The panel row and the bar button always show the same state.
+- [ ] The CSP change for images has been approved by Andy.
+
+---
+
 ## Phase 4 — Quote card: a quote to share (native)
 
 Reference: "Quote card to share" row in the canvas. It contains the selection, the preview and three sample quote cards at actual size: dark square, light 4:5 post, accent 9:16 story.
