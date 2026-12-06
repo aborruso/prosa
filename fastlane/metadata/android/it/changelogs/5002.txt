@@ -1,0 +1,1 @@
+Cartolina ora è nella prima riga del menu di selezione dentro Prosa, accanto a Copia e Condividi: selezioni una frase e tocchi Cartolina. Prima era nascosta in fondo alla lista dei tre puntini.

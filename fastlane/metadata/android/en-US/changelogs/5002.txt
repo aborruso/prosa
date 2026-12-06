@@ -1,0 +1,1 @@
+Quote card is now in the first row of the text selection menu inside Prosa, next to Copy and Share: select a sentence and tap Quote card. Before, it was hidden at the bottom of the three-dots list.
