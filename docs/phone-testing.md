@@ -4,7 +4,7 @@ title: Testing on a phone
 description: adb, scrcpy to see the phone on the desktop, and the checks before touching the screen.
 resource: https://github.com/Genymobile/scrcpy
 tags: [android, adb, scrcpy, testing]
-timestamp: 2026-12-05
+timestamp: 2026-12-06
 ---
 
 # Connect
@@ -61,6 +61,13 @@ Taps at fixed coordinates land on whatever is on screen. Twice they opened an ad
    ```bash
    adb shell uiautomator dump /sdcard/u.xml && adb shell cat /sdcard/u.xml
    ```
+
+# Pages for screenshots
+
+Public pages used for the site and the guide, so that new screenshots show the same thing:
+
+- **A commercial article**, with trackers and ads to block: [Delivery robots are learning sidewalk manners](https://www.foxnews.com/tech/delivery-robots-learning-sidewalk-manners) (Fox News). It is the "before" in Chrome and the "after" in Prosa on the home page, and the menu with the count of blocked trackers and ads in the guide.
+- **Wikipedia**, for the reading view and the original page: [Faro](https://it.wikipedia.org/wiki/Faro) in Italian.
 
 # Privacy
 

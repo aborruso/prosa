@@ -91,6 +91,21 @@
     <string name="open_in_app_always">Sì, sempre</string>
     <string name="open_in_app_once">Solo questa volta</string>
     <string name="read_here">No, leggi qui</string>
+    <string name="blocked_count">Bloccati: %1$s, %2$s</string>
+    <string name="blocked_count_trackers">Bloccati: %1$s</string>
+    <plurals name="blocked_trackers">
+        <item quantity="one">%d tracker</item>
+        <item quantity="many">%d tracker</item>
+        <item quantity="other">%d tracker</item>
+    </plurals>
+    <plurals name="blocked_ads">
+        <item quantity="one">%d pubblicità</item>
+        <item quantity="many">%d pubblicità</item>
+        <item quantity="other">%d pubblicità</item>
+    </plurals>
+    <string name="block_ads_on">Blocca la pubblicità su %1$s</string>
+    <string name="ads_allowed_group">Pubblicità consentita</string>
+    <string name="ads_allowed_removed">%1$s: pubblicità di nuovo bloccata</string>
     <string name="app_choices">Scelte per sito</string>
     <string name="app_choices_app">Si aprono nell\'app</string>
     <string name="app_choices_read">Si aprono in Prosa</string>

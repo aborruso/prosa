@@ -302,14 +302,15 @@ class HistoryActivity : AppCompatActivity() {
     // Cookies, web storage and cache of every site: consent choices too, so walls show again. History stays.
     /**
      * What Prosa remembers per site: whose links open in their app or in Prosa, as answered when Prosa asked, and
-     * each site's preferred view. Each can be removed.
+     * each site's preferred view, and the sites where ads are allowed. Each can be removed.
      */
     private fun fillAppChoices(box: LinearLayout) {
         box.removeAllViews()
         val prefs = Prefs(this)
         val choices = prefs.appChoices()
         val views = prefs.preferredViews()
-        if (choices.isEmpty() && views.isEmpty()) return
+        val ads = prefs.adsAllowedSites()
+        if (choices.isEmpty() && views.isEmpty() && ads.isEmpty()) return
         box.addView(dayHeader(getString(R.string.app_choices)))
         val groups = listOf("app" to R.string.app_choices_app, "read" to R.string.app_choices_read).map { (choice, label) ->
             Triple(label, choices.filter { it.second == choice }.map { it.first }) { site: String ->
@@ -321,7 +322,10 @@ class HistoryActivity : AppCompatActivity() {
                 prefs.forgetPreferredView(site)
                 getString(R.string.preferred_view_removed, site)
             }
-        }
+        } + listOf(Triple(R.string.ads_allowed_group, ads) { site: String ->
+            prefs.forgetAdsAllowed(site)
+            getString(R.string.ads_allowed_removed, site)
+        })
         for ((label, sites, forget) in groups) {
             if (sites.isEmpty()) continue
             box.addView(TextView(this).apply {

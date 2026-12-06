@@ -93,6 +93,19 @@
     <string name="open_in_app_always">Yes, always</string>
     <string name="open_in_app_once">Just this once</string>
     <string name="read_here">No, read here</string>
+    <string name="blocked_count">Blocked: %1$s, %2$s</string>
+    <string name="blocked_count_trackers">Blocked: %1$s</string>
+    <plurals name="blocked_trackers">
+        <item quantity="one">%d tracker</item>
+        <item quantity="other">%d trackers</item>
+    </plurals>
+    <plurals name="blocked_ads">
+        <item quantity="one">%d ad</item>
+        <item quantity="other">%d ads</item>
+    </plurals>
+    <string name="block_ads_on">Block ads on %1$s</string>
+    <string name="ads_allowed_group">Ads allowed</string>
+    <string name="ads_allowed_removed">%1$s: ads blocked again</string>
     <string name="app_choices">Choices per site</string>
     <string name="app_choices_app">Open in the app</string>
     <string name="app_choices_read">Open in Prosa</string>

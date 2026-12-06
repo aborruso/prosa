@@ -16,6 +16,10 @@ object Adblock {
     @JvmStatic private external fun build(names: Array<String>, contents: Array<ByteArray>): Boolean
     @JvmStatic private external fun check(url: String, source: String, type: String, ads: Boolean): Int
 
+    const val NONE = 0
+    const val TRACKER = 1
+    const val AD = 2
+
     private val ready = CountDownLatch(1)
     private val loading = AtomicBoolean()
 
@@ -35,16 +39,16 @@ object Adblock {
     }
 
     /**
-     * Whether to block a request of the page `page`: never the page itself. Until the engines are built (a fraction of a
+     * [TRACKER] or [AD] to block a request of the page `page`, [NONE] to let it load: never the page itself. Until the engines are built (a fraction of a
      * second after start) requests wait for them, so that the first page loads no tracker either.
      */
-    fun blocks(request: WebResourceRequest, page: String?, ads: Boolean): Boolean {
-        if (request.isForMainFrame) return false
+    fun verdict(request: WebResourceRequest, page: String?, ads: Boolean): Int {
+        if (request.isForMainFrame) return NONE
         val url = request.url.toString()
-        if (!url.startsWith("http")) return false
-        val source = request.requestHeaders["Referer"] ?: page ?: return false
-        if (!ready.await(5, TimeUnit.SECONDS)) return false
-        return check(url, source, type(request), ads) != 0
+        if (!url.startsWith("http")) return NONE
+        val source = request.requestHeaders["Referer"] ?: page ?: return NONE
+        if (!ready.await(5, TimeUnit.SECONDS)) return NONE
+        return check(url, source, type(request), ads)
     }
 
     /**
