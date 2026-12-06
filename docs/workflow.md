@@ -27,8 +27,13 @@ timestamp: 2026-12-05
    - **How to update**: download the APK and open it; history and settings stay.
    - **Technical notes**, at the end and only if useful, then the link to the full changelog.
    - **Signing certificate**, last: its SHA-256 fingerprint, `12:11:D0:1C:43:85:C4:90:67:FE:BB:A7:36:EA:4D:FD:99:D1:5E:22:D4:2E:85:3C:CE:96:01:D4:6B:63:31:CA`, and a link to the README's *Checking the file*.
+5. Check the published APK:
+   - `gh attestation verify Prosa-<version>.apk -R aborruso/prosa`;
+   - `apksigner verify --print-certs`: the fingerprint above;
+   - install it over the previous version on a phone, and check that history and settings stay.
 
 # Rules
 
 - No code that gets around paywalls or logins.
 - The signing key and its password never enter the repository.
+- A change to `rust-toolchain.toml`, to the NDK, to `RUSTFLAGS` or to the signing in `apk.yml` waits for a reproducible trial build: see [F-Droid](/fdroid.md).
