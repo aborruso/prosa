@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
-import { imageUrls } from '../src/images.ts';
+import { imageUrls, openGraphImage } from '../src/images.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -86,6 +86,31 @@ test('the image addresses of an article: src and srcset, resolved against the pa
   const { window } = new JSDOM('<div><img src="/a.jpg" srcset="/a.jpg 1x, https://cdn.test/a-2x.jpg 2x"><picture><source srcset="https://cdn.test/b.webp"></picture></div>');
   assert.deepEqual(imageUrls(window.document.querySelector('div'), 'https://x.test/p'),
     ['https://x.test/a.jpg', 'https://cdn.test/a-2x.jpg', 'https://cdn.test/b.webp']);
+});
+
+test('the Open Graph image of a page, with its text alternative (issue #201)', () => {
+  const doc = new JSDOM(`<head><meta property="og:image" content="/img/torta_1200x800.jpg"><meta property="og:image:alt" content="Una crostata"></head>`).window.document;
+  assert.deepEqual(openGraphImage(doc, 'https://x.test/ricetta'), { src: 'https://x.test/img/torta_1200x800.jpg', alt: 'Una crostata' });
+  assert.equal(openGraphImage(new JSDOM('<p>no</p>').window.document, 'https://x.test/'), null);
+});
+
+test('with images on, the Open Graph image opens the article when the text has no picture of the same name (issue #201)', () => {
+  const render = (html, lead, allowed = [lead.src], images = true) => {
+    const { window } = new JSDOM('<article></article>');
+    const target = window.document.querySelector('article');
+    renderArticle(html, 'https://x.test/a', target, ' (altro sito)', images ? allowed : undefined, lead);
+    return target;
+  };
+  const lead = { src: 'https://x.test/up/torta%20al%20cacao.jpg', alt: 'Una crostata' };
+  const first = render('<p>testo</p><p><img src="https://x.test/logo.png">logo</p>', lead, [lead.src, 'https://x.test/logo.png']).firstElementChild;
+  assert.equal(first.tagName, 'IMG');
+  assert.equal(first.getAttribute('src'), lead.src);
+  assert.equal(first.getAttribute('alt'), 'Una crostata');
+  // The same picture in the text, at another size or encoded twice: no second copy.
+  assert.equal(render('<p><img src="https://cdn.test/343/192/torta%2520al%2520cacao.jpg">testo</p>', lead, [lead.src, 'https://cdn.test/343/192/torta%2520al%2520cacao.jpg'])
+    .querySelectorAll('img').length, 1);
+  assert.equal(render('<p>testo</p>', lead, []).querySelector('img'), null, 'not allowed');
+  assert.equal(render('<p>testo</p>', lead, [lead.src], false).querySelector('img'), null, 'images off');
 });
 
 test('a consent wall that asks to subscribe is recognised', () => {

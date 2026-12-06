@@ -1,7 +1,7 @@
 import { isProbablyReaderable, Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
-import { keepAllowedImages } from './images.ts';
+import { addLeadImage, keepAllowedImages, type Lead } from './images.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
   try {
@@ -304,7 +304,8 @@ function markOtherSite(link: Element, label: string) {
 }
 
 // `images`: the image addresses the native side allowed, when images are shown (issue #189); without it, no image.
-export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)', images?: string[]) {
+// `lead`: the page's Open Graph image, put first when images are shown (issue #201).
+export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)', images?: string[], lead?: Lead) {
   const pictures = images ? ['img', 'picture', 'source'] : [];
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
@@ -332,6 +333,7 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     if (text && page && !href.startsWith('#') && site(url) !== site(page)) markOtherSite(link, otherSite);
   }
   if (images) keepAllowedImages(fragment, pageUrl, images);
+  if (images && lead) addLeadImage(fragment, pageUrl, lead, images);
   // A caption without its image describes nothing on screen (issue #190); those of tables and code stay.
   for (const caption of fragment.querySelectorAll('figcaption')) {
     if (!caption.closest('figure')?.querySelector('img, table, pre, code')) caption.remove();

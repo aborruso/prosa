@@ -1,7 +1,8 @@
 import './styles.css';
+import type { Lead } from './images';
 import { renderArticle } from './reader';
 
-type Article = { title: string; content: string; url: string; allowedImages?: string[]; lang?: string; dir?: string; byline?: string; published?: string };
+type Article = { title: string; content: string; url: string; allowedImages?: string[]; lead?: Lead | null; lang?: string; dir?: string; byline?: string; published?: string };
 type Prefs = { size: number; font: string; theme: string; images: boolean };
 // Injected by MainActivity only into this local page (origin http://tauri.localhost).
 declare const letturaNative: { postMessage(message: string): void } | undefined;
@@ -48,7 +49,7 @@ const lettura = {
     const title = document.createElement('h1');
     title.textContent = article.title;
     const body = document.createElement('article');
-    renderArticle(article.content, article.url, body, text.otherSite, prefs.images ? article.allowedImages ?? [] : undefined);
+    renderArticle(article.content, article.url, body, text.otherSite, prefs.images ? article.allowedImages ?? [] : undefined, article.lead ?? undefined);
     // The article's own language and direction, for hyphenation, screen readers and right-to-left scripts; the meta
     // line stays in the interface language.
     for (const element of [title, body]) {

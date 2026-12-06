@@ -59,3 +59,48 @@ export function keepAllowedImages(root: ParentNode, base: string, allowed: strin
     if (!picture.querySelector('img')) picture.remove();
   }
 }
+
+/** The picture a page chose to stand for the article (issue #201), with its text alternative if it gives one. */
+export type Lead = { src: string; alt: string };
+
+/** The page's Open Graph image: often the article's main picture, kept outside the text that the extraction finds. */
+export function openGraphImage(page: Document, base: string): Lead | null {
+  const meta = (name: string) =>
+    page.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content')?.trim() ?? '';
+  const src = meta('og:image') && resolve(meta('og:image'), base);
+  return src ? { src, alt: meta('og:image:alt') } : null;
+}
+
+/** A file's name, decoded until it stops changing (some pages encode it twice), for telling the same picture apart. */
+function fileName(url: string) {
+  let name = url.split(/[?#]/)[0].split('/').pop() ?? '';
+  for (let i = 0; i < 3; i++) {
+    try {
+      const decoded = decodeURIComponent(name);
+      if (decoded === name) break;
+      name = decoded;
+    } catch {
+      break;
+    }
+  }
+  return name.toLowerCase();
+}
+
+/**
+ * Puts the Open Graph image before the text when it is allowed and no image left in the text has the same file name:
+ * the same picture at another size or address would otherwise show twice.
+ */
+export function addLeadImage(root: DocumentFragment, base: string, lead: Lead, allowed: string[]) {
+  if (!lead.src.startsWith('https:') || !allowed.includes(lead.src)) return;
+  const shown = [...root.querySelectorAll('img, source')].flatMap((element) => [
+    element.getAttribute('src') ?? '',
+    ...(candidates(element, base) ?? []).map(([url]) => url),
+  ]);
+  if (shown.filter(Boolean).map(fileName).includes(fileName(lead.src))) return;
+  const image = root.ownerDocument.createElement('img');
+  image.setAttribute('src', lead.src);
+  image.setAttribute('alt', lead.alt);
+  image.setAttribute('decoding', 'async');
+  image.setAttribute('referrerpolicy', 'no-referrer');
+  root.prepend(image);
+}
