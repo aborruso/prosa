@@ -18,9 +18,9 @@ Prosa never takes the page away from you. One tap on the book icon shows the sit
 
 ## Reading appearance
 
-Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark.
+Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark. If you want them, the article's images too: a button next to the book shows or hides them.
 
-[In the guide: text appearance →](guide.html#appearance)
+[In the guide: reading appearance →](guide.html#appearance)
 
 ## Quote cards
 
@@ -32,19 +32,19 @@ Select a sentence and turn it into an image, with the title and the site underne
 
 If you opened a link to read it, the browser should show you something to read. That is why Prosa works best as your **default browser**: the links you tap in a chat, an email or another app open as text.
 
-It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
+It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. Select some text and you can search it with DuckDuckGo without leaving Prosa. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
 
 [Why I made Prosa →](why.html)
 
 ## How it is built
 
-Prosa is an Android app made with Tauri. The page you open loads in a normal Android web view; Readability, the same library behind Firefox's Reader View, finds the article in it, and a second view shows the article alone, in Literata or Atkinson Hyperlegible. History, settings and quote cards are native Android code.
+Prosa is an Android app made with Tauri. The page you open loads in a normal Android web view; Readability, the same library behind Firefox's Reader View, finds the article in it, and a second view shows the article alone, in Literata or Atkinson Hyperlegible. History, settings and quote cards are native Android code. Trackers and ads are blocked with adblock-rust, by Brave, and the EasyList and uBlock Origin lists.
 
 Its [source code](https://github.com/aborruso/prosa) is free and open, under the MIT licence. The components are described in [How it is built](https://github.com/aborruso/prosa#how-it-is-built), in the README.
 
 ## Privacy
 
-No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/aborruso/prosa/blob/main/PRIVACY.md).
+No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/aborruso/prosa/blob/main/PRIVACY.md).
 
 ## Download
 
