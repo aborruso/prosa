@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: [Testing on a phone](/phone-testing.md): the public pages used for the site's and the guide's screenshots, with their URLs (#192).
 * **Update**: [Workflow](/workflow.md): a pull request that changes what the user guide describes updates the guide too, and says "Guide: updated" or "Guide: unchanged" (#123, #134).
 * **Update**: [Workflow](/workflow.md): every page of the site meets WCAG 2.2 AA, with the minimum checks before a merge (#123).
 * **Update**: [Workflow](/workflow.md): every release adds an F-Droid changelog, in English and Italian (#116).

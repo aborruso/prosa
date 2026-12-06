@@ -95,6 +95,16 @@ class Prefs(context: Context) {
     /** Whether the person allowed ads on a URL's site (issue #191); trackers are blocked anyway. */
     fun adsAllowed(url: String): Boolean = siteOf(url)?.let { store.getBoolean("ads:$it", false) } ?: false
 
+    fun setAdsAllowed(url: String, allowed: Boolean) {
+        val site = siteOf(url) ?: return
+        store.edit().apply { if (allowed) putBoolean("ads:$site", true) else remove("ads:$site") }.apply()
+    }
+
+    /** Every site where ads are allowed, sorted. */
+    fun adsAllowedSites(): List<String> = store.all.keys.filter { it.startsWith("ads:") }.map { it.removePrefix("ads:") }.sorted()
+
+    fun forgetAdsAllowed(site: String) = store.edit().remove("ads:$site").apply()
+
     /** What the reader view needs: lettura.show(article, prefs) and lettura.style(prefs). */
     /** Whether a site may know the location: true or false as answered, null if never asked (issue #159). */
     fun locationAllowed(site: String): Boolean? = store.takeIf { it.contains("location:$site") }?.getBoolean("location:$site", false)

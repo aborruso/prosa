@@ -213,6 +213,8 @@ class MainActivity : TauriActivity() {
     private var awaitingStart = false // a load was requested but its page has not started yet
     private var extractingRevision = -1
     @Volatile private var loadingPage: String? = null // the site page whose requests are being checked for blocking
+    private val blockedTrackers = java.util.concurrent.atomic.AtomicInteger() // Blocked requests of this page (issue #192)
+    private val blockedAds = java.util.concurrent.atomic.AtomicInteger()
     private var failedRevision = -1 // the page of this revision did not load: nothing to extract from it
     private var failedBox: androidx.appcompat.app.AlertDialog? = null
     private val readerScroll = HashMap<String, Int>() // reader position (CSS px) of the pages left while reading
@@ -627,6 +629,7 @@ class MainActivity : TauriActivity() {
                 orientation = LinearLayout.VERTICAL
                 addView(label(pageTitle(), 16f, R.color.text, 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
                 addView(label(domain, 14f, R.color.textMuted))
+                addView(label(blockedLine(url), 14f, R.color.textMuted))
             }
             box.addView(LinearLayout(this).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -634,6 +637,7 @@ class MainActivity : TauriActivity() {
                 addView(initial, px(40), px(40))
                 addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(12) })
             })
+            adsSwitch(dialog, box, url)
             divider(box)
         }
         val page = url ?: ""
@@ -673,6 +677,34 @@ class MainActivity : TauriActivity() {
             dialog.dismiss()
             startActivity(Intent(this, InfoActivity::class.java))
         }
+    }
+
+    /** "Blocked: 12 trackers, 3 ads" for the page on screen; trackers only where ads are allowed. */
+    private fun blockedLine(url: String): String {
+        val trackers = resources.getQuantityString(R.plurals.blocked_trackers, blockedTrackers.get(), blockedTrackers.get())
+        if (prefs.adsAllowed(url)) return getString(R.string.blocked_count_trackers, trackers)
+        return getString(R.string.blocked_count, trackers, resources.getQuantityString(R.plurals.blocked_ads, blockedAds.get(), blockedAds.get()))
+    }
+
+    /** "Block ads on <site>", on unless the person allowed ads there; a change is saved for the site and reloads the page. */
+    private fun adsSwitch(dialog: BottomSheetDialog, box: LinearLayout, url: String) {
+        val name = siteOf(url)
+        if (name == null || searchQuery(url) != null) return
+        box.addView(com.google.android.material.materialswitch.MaterialSwitch(this).apply {
+            text = getString(R.string.block_ads_on, name)
+            textSize = 16f
+            setTextColor(getColor(R.color.text))
+            isChecked = !prefs.adsAllowed(url)
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            trackTintList = ColorStateList(states, intArrayOf(getColor(R.color.accent), getColor(R.color.pill)))
+            thumbTintList = ColorStateList(states, intArrayOf(getColor(R.color.onAccent), getColor(R.color.textMuted)))
+            trackDecorationTintList = ColorStateList(states, intArrayOf(getColor(R.color.accent), getColor(R.color.textMuted)))
+            setOnCheckedChangeListener { _, checked ->
+                prefs.setAdsAllowed(url, !checked)
+                dialog.dismiss()
+                site.reload()
+            }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, px(56)).apply { bottomMargin = px(4) })
     }
 
     /** Title for the panel header: the article's when reading, else the page's. */
@@ -812,7 +844,12 @@ class MainActivity : TauriActivity() {
     private fun blocked(request: WebResourceRequest): WebResourceResponse? {
         val page = loadingPage
         val ads = page == null || !prefs.adsAllowed(page)
-        return if (Adblock.blocks(request, page, ads)) WebResourceResponse("text/plain", "utf-8", null) else null
+        when (Adblock.verdict(request, page, ads)) {
+            Adblock.TRACKER -> blockedTrackers.incrementAndGet()
+            Adblock.AD -> blockedAds.incrementAndGet()
+            else -> return null
+        }
+        return WebResourceResponse("text/plain", "utf-8", null)
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -1603,6 +1640,8 @@ class MainActivity : TauriActivity() {
         // Links, redirects and back/forward inside the site are internal navigation.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             loadingPage = url
+            blockedTrackers.set(0)
+            blockedAds.set(0)
             closeFind()
             pageLoaded = false
             awaitingStart = false
