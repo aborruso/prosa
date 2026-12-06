@@ -22,6 +22,8 @@ Prosa works best as your **default browser**, for people who open mostly one kin
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 
+Every setting and how-to, step by step: [the guide](https://aborruso.github.io/prosa/guide.html).
+
 ## What it does not do
 
 Prosa reads only what a site already shows to everyone. There is no code in Prosa that gets around a paywall, a login or a subscription: it takes the page exactly as the site sends it and lays out the text that is there.
