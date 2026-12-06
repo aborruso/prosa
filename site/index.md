@@ -20,7 +20,7 @@ Choose the size, the typeface and the theme. Literata is made for reading on scr
 
 ## Quote cards
 
-Select a sentence and turn it into an image, with the title and the site underneath: square, 4:5 for a post or tall for a story. Save it, send it to a chat or share it on social media.
+Select a sentence and turn it into an image, with the title and the site underneath: square, 4:5 for a post or tall for a story. Save it, send it to a chat or share it on social media. How: touch and hold the sentence to select it, then tap **Quote card** in the menu that appears, next to Copy and Share.
 
 ## Why
 
