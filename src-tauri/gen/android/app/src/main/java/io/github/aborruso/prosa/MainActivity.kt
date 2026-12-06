@@ -161,6 +161,12 @@ class MainActivity : TauriActivity() {
     private lateinit var urlBar: EditText
     private lateinit var toggle: ImageButton
     private lateinit var menu: ImageButton
+    private lateinit var findRow: LinearLayout
+    private lateinit var findField: EditText
+    private lateinit var findCount: TextView
+    private val findButtons = mutableListOf<ImageButton>()
+    /** The view being searched with Find in page, or null when the find bar is closed. */
+    private var finding: WebView? = null
     private lateinit var bar: LinearLayout
     private lateinit var toTop: ImageButton
     private lateinit var progress: View
@@ -267,9 +273,32 @@ class MainActivity : TauriActivity() {
             setOnClickListener { showMenu() }
         }
 
+        findField = EditText(this).apply {
+            hint = getString(R.string.find_in_page)
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            textSize = 16f
+            setPaddingRelative(dp(16).toInt(), 0, dp(16).toInt(), 0)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) = find(s.toString())
+            })
+            // A hardware Enter arrives twice, on press and on release: move only once.
+            setOnEditorActionListener { _, actionId, event ->
+                (actionId == EditorInfo.IME_ACTION_SEARCH).also { if (it && event?.action != KeyEvent.ACTION_UP) finding?.findNext(true) }
+            }
+        }
+        findCount = TextView(this).apply {
+            textSize = 14f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPaddingRelative(dp(8).toInt(), 0, 0, 0)
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (site.canGoBack()) {
+                if (finding != null) closeFind()
+                else if (site.canGoBack()) {
                     goingBack = true
                     site.goBack()
                 } else {
@@ -363,6 +392,16 @@ class MainActivity : TauriActivity() {
             addView(toggle, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
             addView(menu, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
         }
+        findRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            addView(findField, LinearLayout.LayoutParams(0, control, 1f))
+            addView(findCount, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            addView(findButton(R.drawable.ic_keyboard_arrow_up, R.string.previous_result) { finding?.findNext(false) }, LinearLayout.LayoutParams(control, control))
+            addView(findButton(R.drawable.ic_keyboard_arrow_down, R.string.next_result) { finding?.findNext(true) }, LinearLayout.LayoutParams(control, control))
+            addView(findButton(R.drawable.ic_close, R.string.close_find) { closeFind() }, LinearLayout.LayoutParams(control, control))
+        }
+        bar.addView(findRow, LinearLayout.LayoutParams(0, control, 1f))
         toTop = ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_up)
             elevation = dp(4)
@@ -417,6 +456,11 @@ class MainActivity : TauriActivity() {
         urlBar.background = addressBackground(urlBar.hasFocus())
         urlBar.compoundDrawableTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
         menu.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+        findField.setTextColor(getColor(R.color.text))
+        findField.setHintTextColor(getColor(R.color.textMuted))
+        findField.background = addressBackground(true)
+        findCount.setTextColor(getColor(R.color.textMuted))
+        findButtons.forEach { it.imageTintList = ColorStateList.valueOf(getColor(R.color.text)) }
         toTop.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
         toTop.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -426,6 +470,49 @@ class MainActivity : TauriActivity() {
         progress.setBackgroundColor(getColor(R.color.accent))
         styleToggle()
         if (!urlBar.hasFocus()) showAddress()
+    }
+
+    private fun findButton(icon: Int, label: Int, onClick: () -> Unit) = ImageButton(this).apply {
+        setImageResource(icon)
+        val ripple = TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        contentDescription = getString(label)
+        setOnClickListener { onClick() }
+    }.also { findButtons += it }
+
+    /** Find in page (issue #162): the bar turns into a search field, with the count and arrows to move between results. */
+    private fun openFind() {
+        val view = visibleView() ?: return
+        finding = view
+        view.setFindListener { active, total, _ ->
+            if (view == finding && findField.text.isNotEmpty())
+                findCount.text = getString(R.string.find_count, if (total == 0) 0 else active + 1, total)
+        }
+        listOf(urlBar, toggle, menu).forEach { it.visibility = View.GONE }
+        findRow.visibility = View.VISIBLE
+        findField.requestFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(findField, 0)
+    }
+
+    private fun find(text: String) {
+        val view = finding ?: return
+        if (text.isEmpty()) {
+            view.clearMatches()
+            findCount.text = ""
+        } else view.findAllAsync(text)
+    }
+
+    private fun closeFind() {
+        val view = finding ?: return
+        finding = null
+        view.clearMatches()
+        view.setFindListener(null)
+        findField.setText("")
+        findCount.text = ""
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(findField.windowToken, 0)
+        findRow.visibility = View.GONE
+        listOf(urlBar, toggle, menu).forEach { it.visibility = View.VISIBLE }
     }
 
     /** Pill behind the address; a 2dp accent ring while typing. */
@@ -509,6 +596,10 @@ class MainActivity : TauriActivity() {
         action(box, R.drawable.ic_history, R.string.history, true) {
             dialog.dismiss()
             historyScreen.launch(Intent(this, HistoryActivity::class.java))
+        }
+        action(box, R.drawable.ic_search, R.string.find_in_page, url != null && nav.view != PageView.LOADING) {
+            dialog.dismiss()
+            openFind()
         }
         action(box, R.drawable.ic_share, R.string.share, url != null) {
             dialog.dismiss()
@@ -1348,6 +1439,7 @@ class MainActivity : TauriActivity() {
 
         // Links, redirects and back/forward inside the site are internal navigation.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            closeFind()
             pageLoaded = false
             awaitingStart = false
             if (url != nav.url) {

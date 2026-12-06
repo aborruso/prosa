@@ -45,6 +45,11 @@
     <string name="write_to">Scrivi ad Andrea Borruso</string>
     <string name="copy">Copia</string>
     <string name="history">Cronologia</string>
+    <string name="find_in_page">Trova nella pagina</string>
+    <string name="find_count">%1$d di %2$d</string>
+    <string name="previous_result">Risultato precedente</string>
+    <string name="next_result">Risultato successivo</string>
+    <string name="close_find">Chiudi Trova nella pagina</string>
     <string name="text_appearance">Aspetto del testo</string>
     <string name="text_size">Dimensione</string>
     <string name="text_smaller">Testo più piccolo</string>

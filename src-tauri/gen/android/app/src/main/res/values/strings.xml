@@ -47,6 +47,11 @@
     <string name="write_to">Write to Andrea Borruso</string>
     <string name="copy">Copy</string>
     <string name="history">History</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="find_count">%1$d of %2$d</string>
+    <string name="previous_result">Previous result</string>
+    <string name="next_result">Next result</string>
+    <string name="close_find">Close find in page</string>
     <string name="text_appearance">Text appearance</string>
     <string name="text_size">Size</string>
     <string name="text_smaller">Smaller text</string>
