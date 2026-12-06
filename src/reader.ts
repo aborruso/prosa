@@ -12,6 +12,13 @@ export function webUrl(value: string, base?: string): URL | null {
   }
 }
 
+/** A link to an app (tel:, mailto:, geo:, intent:...): Prosa hands it to Android. Never page code, files or inline data. */
+export function appLink(value: string): string | null {
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.trim())?.[1].toLowerCase();
+  return scheme && !['http', 'https', ...UNSAFE_SCHEMES].includes(scheme) ? value.trim() : null;
+}
+const UNSAFE_SCHEMES = ['javascript', 'vbscript', 'file', 'content', 'data', 'about', 'blob'];
+
 // Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
 // Sourcepoint, Quantcast, Usercentrics, Cookiebot.
 const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp';
@@ -300,6 +307,8 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   const fragment = purifier.sanitize(html, {
     ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul'],
     ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan'],
+    // Any address but page code, files and inline data: links to apps (geo:, intent:...) stay.
+    ALLOWED_URI_REGEXP: new RegExp(`^(?!(?:${UNSAFE_SCHEMES.join('|')}):)`, 'i'),
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
@@ -310,7 +319,9 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     const href = link.getAttribute('href')!;
     const url = webUrl(href, pageUrl);
     if (!url) {
-      link.removeAttribute('href');
+      const app = appLink(href);
+      if (app) link.setAttribute('href', app);
+      else link.removeAttribute('href');
       continue;
     }
     link.setAttribute('href', url.href);

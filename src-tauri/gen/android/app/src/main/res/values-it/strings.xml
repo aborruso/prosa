@@ -21,6 +21,7 @@
     <string name="page_empty">Questa pagina non si riesce a visualizzare. Se vuoi, puoi aprirla in un altro browser.</string>
     <string name="page_failed">Questa pagina non si riesce ad aprire. Se vuoi, puoi provare in un altro browser.</string>
     <string name="no_other_browser">Non ci sono altri browser installati</string>
+    <string name="no_app_for_link">Nessuna app può aprire questo link</string>
     <string name="back_to_top">Torna all\'inizio</string>
     <string name="about">Informazioni su Prosa</string>
     <string name="about_label">Informazioni</string>

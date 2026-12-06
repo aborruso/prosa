@@ -20,6 +20,10 @@ _Avoid_: site mode, default mode, readability flag
 For a site that has its own app, verified by Android, the person's choice between opening that site's links in the app or in Prosa. It is not a **Preferred view**: that decides how Prosa shows a site, this decides whether Prosa opens it at all.
 _Avoid_: per-site choice, app link setting
 
+**Link to an app**:
+A link whose address is not a web page, such as a phone number, an email address, a place on a map or a link that names an app. Prosa hands it to Android, which opens it in another app. It is not an **App choice**: that is about a web link whose site has its own app.
+_Avoid_: external link, deep link, non-web link
+
 ## What stands in the way
 
 **Consent banner**:

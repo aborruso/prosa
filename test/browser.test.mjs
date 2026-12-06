@@ -214,8 +214,20 @@ test('rendering resolves relative URLs and strips active or remote elements', ()
     <img src="https://example.test/pixel"><form action="https://example.test"><input></form></p>`,
   'https://example.test/news/item', target);
   assert.equal(target.querySelector('a').href, 'https://example.test/next');
-  assert.equal(target.querySelectorAll('a[href]').length, 1);
+  assert.deepEqual([...target.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')), ['https://example.test/next', 'mailto:test@example.test']);
   assert.equal(target.querySelector('[onclick], script, iframe, img, form, input'), null);
+});
+
+test('links to apps keep their address in the reading view; page code, files and inline data lose it (issue #154)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<p><a href="tel:+390236020068">02 3602 0068</a> <a href="geo:45.46,9.19">mappa</a>
+    <a href="intent://scan/#Intent;scheme=zxing;package=com.example;end">app</a> <a href="whatsapp://send?text=ciao">chat</a>
+    <a href="file:///etc/hosts">file</a> <a href="data:text/html,x">data</a> <a href="vbscript:x">vb</a> <a href="about:blank">vuoto</a></p>`,
+  'https://example.test/news/item', target);
+  assert.deepEqual([...target.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
+    ['tel:+390236020068', 'geo:45.46,9.19', 'intent://scan/#Intent;scheme=zxing;package=com.example;end', 'whatsapp://send?text=ciao']);
+  assert.equal(target.querySelectorAll('a').length, 8);
 });
 
 // Links to another registrable domain get an arrow; the same site, its subdomains and in-page anchors do not.
