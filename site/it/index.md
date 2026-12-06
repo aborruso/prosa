@@ -42,7 +42,7 @@ Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server pro
 
 ## Scarica
 
-Prosa è nuovissima. Non è ancora nel Play Store: nelle prossime settimane lavoreremo per pubblicarla lì, e su F-Droid.
+Prosa è nuovissima. Non è nel Play Store: si installa da GitHub, e stiamo lavorando per pubblicarla su F-Droid, il catalogo di app libere per Android.
 
 Per ora la installi a mano da GitHub, il sito dove si trova il suo codice. Bastano pochi passaggi, su Android 10 o successivo.
 
