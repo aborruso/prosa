@@ -16,6 +16,10 @@ _Avoid_: site view, web view
 The view the person chose for a site: the **Reading view** or the **Original page**. Prosa opens that site's pages in it, and a tap on the book switches the view for one page only.
 _Avoid_: site mode, default mode, readability flag
 
+**App choice**:
+For a site that has its own app, verified by Android, the person's choice between opening that site's links in the app or in Prosa. It is not a **Preferred view**: that decides how Prosa shows a site, this decides whether Prosa opens it at all.
+_Avoid_: per-site choice, app link setting
+
 ## What stands in the way
 
 **Consent banner**:
