@@ -1,0 +1,1 @@
+New: trackers are always blocked and ads too, unless you allow them for a site; the menu shows how many were blocked. Images in the reading view, as an option: a button next to the book, with the article's main picture first. While typing an address, only the field, a clear button and Cancel. Fixes: lone captions are gone; pages like Le Monde open in the reading view again.
