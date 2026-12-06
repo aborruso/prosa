@@ -10,12 +10,11 @@ AutoName: Prosa
 
 RepoType: git
 Repo: https://github.com/aborruso/prosa.git
-Binaries: https://github.com/aborruso/prosa/releases/download/v%v/Prosa-%v.apk
 
 Builds:
-  - versionName: 0.5.1
-    versionCode: 5001
-    commit: v0.5.1
+  - versionName: 0.7.0
+    versionCode: 7000
+    commit: 86f95c8640eb37c327cc5c55b8261b6a9fdb80bc
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
@@ -37,8 +36,8 @@ Builds:
 
 AllowedAPKSigningKeys: 1211d01c4385c49067febba736ea4dfd99d15e22d42e853cce9601d46b6331ca
 
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v[0-9.]+$
+AutoUpdateMode: None
+UpdateCheckMode: None
 UpdateCheckData: src-tauri/tauri.conf.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
-CurrentVersion: 0.5.1
-CurrentVersionCode: 5001
+CurrentVersion: 0.7.0
+CurrentVersionCode: 7000
