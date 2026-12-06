@@ -50,7 +50,9 @@ const licenceFiles = (p) => {
 // A few crates publish no licence file: they get the standard text of their licence, from a crate that has it.
 const textOf = (name) => licenceFiles([...shipped].find((p) => p.name === name))[0];
 const standard = { 'Apache-2.0': join(dirname([...shipped].find((p) => p.name === 'tauri').manifest_path), 'LICENSE-APACHE-2.0'),
-  'MPL-2.0': textOf('cssparser'), 'BSD-3-Clause': textOf('alloc-no-stdlib') };
+  'MPL-2.0': textOf('cssparser'), 'BSD-3-Clause': textOf('alloc-no-stdlib'),
+  // Research build #183 only: seahash (via adblock) ships no licence file.
+  'MIT': join(dirname([...shipped].find((p) => p.name === 'jni').manifest_path), 'LICENSE-MIT') };
 for (const p of [...shipped].sort((a, b) => a.name.localeCompare(b.name))) {
   let files = licenceFiles(p);
   if (!files.length) {

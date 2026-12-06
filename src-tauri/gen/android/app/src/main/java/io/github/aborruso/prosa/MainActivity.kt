@@ -64,6 +64,7 @@ import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -209,6 +210,8 @@ class MainActivity : TauriActivity() {
     private var pageLoaded = false
     private var awaitingStart = false // a load was requested but its page has not started yet
     private var extractingRevision = -1
+    @Volatile private var blockPage: String? = null // research build, issue #183
+    private var blockStart = 0L
     private var failedRevision = -1 // the page of this revision did not load: nothing to extract from it
     private var failedBox: androidx.appcompat.app.AlertDialog? = null
     private val readerScroll = HashMap<String, Int>() // reader position (CSS px) of the pages left while reading
@@ -333,6 +336,8 @@ class MainActivity : TauriActivity() {
                 }
             }
         })
+
+        Adblock.load(assets)
 
         // The connection is back: the page that did not load, if still on screen, loads again by itself (issue #147).
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -799,6 +804,7 @@ class MainActivity : TauriActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        intent?.getStringExtra("adblock")?.let { Adblock.mode = it; android.util.Log.i("ProsaBlock", "mode $it") }
         val link = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.dataString
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { Regex("https?://\\S+").find(it)?.value }
@@ -1581,7 +1587,13 @@ class MainActivity : TauriActivity() {
         }
 
         // Links, redirects and back/forward inside the site are internal navigation.
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            if (Adblock.verdict(request, blockPage) != 0) WebResourceResponse("text/plain", "utf-8", null) else null
+
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            blockPage = url
+            blockStart = System.nanoTime()
+            Adblock.requests.set(0); Adblock.trackers.set(0); Adblock.ads.set(0)
             closeFind()
             pageLoaded = false
             awaitingStart = false
@@ -1605,6 +1617,7 @@ class MainActivity : TauriActivity() {
         }
 
         override fun onPageFinished(view: WebView, url: String) {
+            android.util.Log.i("ProsaBlock", "finished ${Adblock.mode} in ${(System.nanoTime() - blockStart) / 1_000_000} ms: ${Adblock.requests} requests, ${Adblock.trackers} trackers, ${Adblock.ads} ads blocked: $url")
             if (awaitingStart) return // the previous page finished after a new load was requested
             pageLoaded = true
             // The page the user asked for (or a search), not the frames or redirects around it; before the extraction,
