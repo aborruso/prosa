@@ -1,0 +1,41 @@
+Categories:
+  - Internet
+License: MIT
+AuthorName: Andrea Borruso
+SourceCode: https://github.com/aborruso/prosa
+IssueTracker: https://github.com/aborruso/prosa/issues
+
+AutoName: Prosa
+
+RepoType: git
+Repo: https://github.com/aborruso/prosa.git
+Binaries: https://github.com/aborruso/prosa/releases/download/v%v/Prosa-%v.apk
+
+Builds:
+  - versionName: 0.4.1
+    versionCode: 4001
+    commit: v0.4.1
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential nodejs npm rustup
+    output: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    build:
+      - rustup set profile minimal
+      - rustup default 1.100.1
+      - rustup target add aarch64-linux-android
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - export NDK_HOME=$$NDK$$
+      - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > src-tauri/gen/android/gradlew
+      - chmod +x src-tauri/gen/android/gradlew
+      - npm ci --no-audit --no-fund
+      - npm run tauri -- android build --apk --target aarch64 --config '{"build":{"beforeBuildCommand":"tsc
+        && vite build && vite build -c vite.extract.config.ts"}}'
+      - npm run tauri -- android build --apk --target aarch64
+    ndk: 30.0.16248370
+
+AllowedAPKSigningKeys: 1211d01c4385c49067febba736ea4dfd99d15e22d42e853cce9601d46b6331ca
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.4.1
+CurrentVersionCode: 4001

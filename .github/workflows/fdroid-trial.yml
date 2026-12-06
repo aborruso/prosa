@@ -1,0 +1,59 @@
+# Trial F-Droid build of Prosa's recipe (issue #48): runs `fdroid build` in F-Droid's buildserver image and compares
+# the result with the APK of the same release. Runs only on the fdroid-trial branch.
+name: F-Droid trial
+
+on:
+  push:
+    branches: [fdroid-trial]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: fdroiddata with Prosa's recipe
+        run: |
+          git clone --depth 1 https://gitlab.com/fdroid/fdroiddata.git "$RUNNER_TEMP/fdroiddata"
+          cp fdroid/metadata/io.github.aborruso.prosa.yml "$RUNNER_TEMP/fdroiddata/metadata/"
+          cp fdroid/trial-build.sh "$RUNNER_TEMP/fdroiddata/"
+
+      - name: fdroid build
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/fdroiddata:/fdroiddata" -w /fdroiddata \
+            registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie \
+            bash trial-build.sh io.github.aborruso.prosa:4001
+
+      - name: Compare with the release APK
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/fdroiddata"
+          sudo chown -R "$(id -u)" .
+          find tmp unsigned -name '*.apk' -ls || true
+          curl -sSLo release.apk https://github.com/aborruso/prosa/releases/download/v0.4.1/Prosa-0.4.1.apk
+          built=$(find tmp unsigned -name 'io.github.aborruso.prosa_4001*.apk' ! -path '*binaries*' | head -1)
+          test -n "$built" || { echo "no APK built"; exit 0; }
+          entries() { mkdir -p "$2"; unzip -qo "$1" -d "$2"; (cd "$2" && find . -type f ! -path './META-INF/*' -exec sha256sum {} + | sort -k2); }
+          entries release.apk rel > rel.txt
+          entries "$built" new > new.txt
+          diff rel.txt new.txt > entries.diff && echo "all entries identical outside META-INF" || { echo "entries that differ:"; cat entries.diff; }
+          cp rel.txt new.txt entries.diff tmp/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fdroid-trial
+          path: |
+            ${{ runner.temp }}/fdroiddata/tmp/
+            ${{ runner.temp }}/fdroiddata/logs/
+            ${{ runner.temp }}/fdroiddata/unsigned/
+          if-no-files-found: warn
