@@ -138,6 +138,10 @@ class InfoActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(20) })
         }
         content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
+        // The user guide, in Prosa itself (issue #135).
+        row(getString(R.string.about_guide), null) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.guide_url)), this, MainActivity::class.java))
+        }
         row(getString(R.string.about_fonts), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "fonts")) }
         row(getString(R.string.about_licenses), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "all")) }
         signature(version)
