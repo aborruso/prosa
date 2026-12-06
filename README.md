@@ -6,13 +6,13 @@ Prosa is a small Android browser with one purpose: letting you read. By default,
 
 ## The idea
 
-The web today asks us to glance, not to read. Pages are built for a few seconds of attention: a headline, a scroll, a pop-up, then the next link. Prosa is a way out of that noise, a browser made for slowing down and reading what a page has to say.
+I do not want to change the world, or other people's browsers. I want to change the minutes I spend on my phone.
 
-Most of what we read on the phone reaches us as a link: from a newsletter, a news reader, a chat, a social feed. We tap it, and before the first sentence we have to close a cookie notice, dodge an advert and scroll past a menu. The article is there, but it is buried.
+Many of them go to articles, and the way pages reach the phone today makes me flick through them rather than read: too little time for reading, too many visual distractions, content buried under everything else, and sometimes type that is hard to read. Prosa opens every page as text, in a typeface made for reading, at the size I choose; the page as it is stays one tap away.
 
-Prosa starts from a simple thought: if you opened a link to read it, the browser should show you something to read.
+I cannot change the wind, but I can set my sails. The whole thought is on the site: [Why](https://aborruso.github.io/prosa/why.html).
 
-That is why it works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
+Prosa works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
 
 ## What it offers
 

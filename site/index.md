@@ -30,6 +30,8 @@ It works best as your **default browser**: then the links you tap in a chat, an 
 
 It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
 
+[Read more: why I made Prosa](why.html)
+
 ## How it is built
 
 Prosa is an Android app made with Tauri. The page you open loads in a normal Android web view; Readability, the same library behind Firefox's Reader View, finds the article in it, and a second view shows the article alone, in Literata or Atkinson Hyperlegible. History, settings and quote cards are native Android code.

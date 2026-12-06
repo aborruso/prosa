@@ -89,6 +89,7 @@ body > header { display: flex; justify-content: space-between; gap: 1rem; paddin
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
 .actions a:not(.button) { font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; padding-block: 0.5em; }
 .note { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
+.signature { font-style: italic; text-align: end; }
 
 .toc ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
 .toc li + li { margin: 0; }
