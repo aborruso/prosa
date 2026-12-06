@@ -37,6 +37,23 @@ export function isConsentWall(page: Document) {
   });
 }
 
+/**
+ * Some sites cut the headline in their structured data, and Readability takes it from there (startupitalia.eu, issue
+ * #140). A heading that begins with that title and goes on is the whole title, if the tab title or og:title has it too.
+ * Apostrophes and quotes count as equal: the cut title may have ' where the heading has ’.
+ */
+export function fullTitle(title: string, page: Document) {
+  const key = (text: string) => text.replace(/[‘’`´]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim();
+  const start = key(title);
+  const titles = [page.querySelector('meta[property="og:title"]')?.getAttribute('content') ?? '', page.title].map(key);
+  for (const heading of page.querySelectorAll('h1')) {
+    const text = (heading.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const whole = key(text);
+    if (whole.length > start.length && whole.startsWith(start) && titles.some((tab) => tab.startsWith(whole))) return text;
+  }
+  return title;
+}
+
 /** Some sites escape the title in their structured data twice, and Readability takes it from there: "&quot;" would show. */
 export function plainTitle(title: string, page: Document) {
   if (!/&(#\d+|#x[\da-f]+|[a-z]+);/i.test(title)) return title;
