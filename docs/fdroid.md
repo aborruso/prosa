@@ -50,7 +50,7 @@ If the result is not reproducible:
 Not before **2027-03-04**: three months of public history (#39).
 
 Changes to this repository, still to do:
-- [ ] An explicit `bundle.android.versionCode` in `src-tauri/tauri.conf.json`, valued like Tauri's formula (0.5.1 → 5001) and bumped at every release; see [Workflow](/workflow.md). The recipe's `UpdateCheckData` reads it (#46).
+- [x] An explicit `bundle.android.versionCode` in `src-tauri/tauri.conf.json`, valued like Tauri's formula (0.5.1 → 5001) and bumped at every release; see [Workflow](/workflow.md). The recipe's `UpdateCheckData` reads it (#46, #115).
 - [ ] The store listing as Fastlane metadata, `en-US` and `it` (#38):
   - summaries "The web, for reading. Every page opens with just its text." and "Il web, da leggere. Ogni pagina si apre soltanto con il suo testo.";
   - four Wikipedia screenshots per language;
