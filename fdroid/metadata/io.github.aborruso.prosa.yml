@@ -1,5 +1,6 @@
 Categories:
-  - Internet
+  - Browser
+  - Reading
 License: MIT
 AuthorName: Andrea Borruso
 SourceCode: https://github.com/aborruso/prosa
@@ -9,11 +10,12 @@ AutoName: Prosa
 
 RepoType: git
 Repo: https://github.com/aborruso/prosa.git
+Binaries: https://github.com/aborruso/prosa/releases/download/v%v/Prosa-%v.apk
 
 Builds:
-  - versionName: 0.5.0
-    versionCode: 5000
-    commit: 88df515e432268639034d15df860c9ed7a29a2a6
+  - versionName: 0.5.1
+    versionCode: 5001
+    commit: v0.5.1
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
@@ -33,7 +35,10 @@ Builds:
       - npm run tauri -- android build --apk --target aarch64
     ndk: 30.0.16248370
 
+AllowedAPKSigningKeys: 1211d01c4385c49067febba736ea4dfd99d15e22d42e853cce9601d46b6331ca
+
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
-CurrentVersion: 0.5.0
-CurrentVersionCode: 5000
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: src-tauri/tauri.conf.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
+CurrentVersion: 0.5.1
+CurrentVersionCode: 5001

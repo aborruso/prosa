@@ -42,4 +42,7 @@ start=$(date +%s)
 status=0
 (unset CI; $fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$APP") || status=$?
 echo "fdroid build exit $status after $(( $(date +%s) - start )) s"
+# Does F-Droid notice versions from the tags (UpdateCheckMode, UpdateCheckData)?
+$fdroid checkupdates --verbose --allow-dirty "$appid" || echo "checkupdates failed"
+grep -E "^Current" metadata/"$appid".yml
 exit $status

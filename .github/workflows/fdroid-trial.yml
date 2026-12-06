@@ -1,6 +1,6 @@
-# Trial F-Droid build of Prosa's recipe (issues #48, #110): builds the same commit as the release workflow does (signed
-# with a throwaway key) and with `fdroid build` in F-Droid's buildserver image, then checks with apksigcopier whether the
-# signature copies onto F-Droid's build. Runs only on the fdroid-trial branch.
+# Trial F-Droid build of Prosa's recipe (issues #48, #110): builds a release tag with `fdroid build` in F-Droid's
+# buildserver image, runs `fdroid checkupdates`, then checks with apksigcopier whether the signature of the APK published
+# on GitHub copies onto F-Droid's build. Runs only on the fdroid-trial branch.
 name: F-Droid trial
 
 on:
@@ -11,59 +11,10 @@ permissions:
   contents: read
 
 env:
-  COMMIT: 88df515e432268639034d15df860c9ed7a29a2a6
-  APP: io.github.aborruso.prosa:5000
+  VERSION: 0.5.1
+  APP: io.github.aborruso.prosa:5001
 
 jobs:
-  # The steps of apk.yml at COMMIT, with a throwaway key instead of the Prosa key.
-  github:
-    runs-on: ubuntu-latest
-    env:
-      BUILD_TOOLS: 36.0.0
-      NDK_VERSION: 30.0.16248370
-      RUSTFLAGS: --remap-path-prefix=/home/runner/.cargo=/cargo
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.COMMIT }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Rust
-        run: rustup toolchain install && rustc -V
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-      - name: Android SDK packages
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;$BUILD_TOOLS"
-          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
-          test -d "$ndk" || { echo "NDK $NDK_VERSION is not on the runner"; exit 1; }
-          echo "NDK_HOME=$ndk" >> "$GITHUB_ENV"
-      - run: npm ci
-      - name: First pass
-        run: npm run tauri -- android build --apk --target aarch64 --config '{"build":{"beforeBuildCommand":"tsc && vite build && vite build -c vite.extract.config.ts"}}'
-      - name: Build
-        run: npm run tauri -- android build --apk --target aarch64
-      - name: Sign with a throwaway key
-        run: |
-          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
-          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -alias prosa -keyalg RSA -keysize 2048 -validity 1 \
-            -storepass throwaway -keypass throwaway -dname CN=throwaway
-          "$tools/apksigner" sign --alignment-preserved --ks "$RUNNER_TEMP/throwaway.jks" --ks-key-alias prosa --ks-pass pass:throwaway \
-            --in src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk --out github.apk
-          "$tools/apksigner" verify github.apk
-          "$tools/zipalign" -c -P 16 4 github.apk && echo "alignment ok"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: github-apk
-          path: github.apk
-
   fdroid:
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -86,7 +37,7 @@ jobs:
         if: always()
         run: |
           sudo chown -R "$(id -u)" "$RUNNER_TEMP/fdroiddata"
-          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name 'io.github.aborruso.prosa_5000.apk' | head -1)" fdroid.apk
+          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name 'io.github.aborruso.prosa_${APP#*:}.apk' | head -1)" fdroid.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -94,10 +45,12 @@ jobs:
           path: fdroid.apk
 
   compare:
-    needs: [github, fdroid]
+    needs: [fdroid]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
+      - name: The published APK
+        run: mkdir github-apk && curl -sSfL -o github-apk/github.apk "https://github.com/aborruso/prosa/releases/download/v$VERSION/Prosa-$VERSION.apk"
       - name: Copy the signature onto F-Droid's build
         run: |
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
