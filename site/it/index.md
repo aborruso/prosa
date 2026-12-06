@@ -20,7 +20,7 @@ Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sull
 
 ## Cartoline
 
-Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto: quadrata, 4:5 per un post o verticale per una storia. Salvala, mandala in una chat o condividila sui social.
+Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto: quadrata, 4:5 per un post o verticale per una storia. Salvala, mandala in una chat o condividila sui social. Come si fa: tieni il dito sulla frase per selezionarla e, nel menu che compare, tocca **Cartolina**, accanto a Copia e Condividi.
 
 ## Perché
 
