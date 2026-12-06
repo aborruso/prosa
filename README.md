@@ -2,7 +2,7 @@
 
 **The web, for reading.**
 
-Prosa is a small Android browser with one purpose: letting you read. Every page opens in reading mode, so what you see is the article itself, set in clear type, without menus, banners or cookie pop-ups in the way.
+Prosa is a small Android browser with one purpose: letting you read. By default, articles open in reading mode: you see the text in clear type, without menus, banners or cookie pop-ups in the way.
 
 ## The idea
 
@@ -18,7 +18,7 @@ That is why it works best as your **default browser**, for people who open mostl
 
 - **Reading first.** Pages open as text, laid out for comfortable reading. If you need the page as it really is, one tap on the book icon next to the address shows the original, and another tap brings the reading view back.
 - **Type that is easy on the eyes.** You choose the size, the light or dark theme, and the typeface: Literata, made for long reading on screens, or Atkinson Hyperlegible, designed to be easy to read for people with low vision.
-- **Your sites, your way.** You can tell Prosa to always open a site in reading mode.
+- **Your sites, your way.** Choose how a site opens: in reading mode or as the original page. Touch and hold the book icon to save the current view for that site. Touch and hold it again to clear the preference.
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 
