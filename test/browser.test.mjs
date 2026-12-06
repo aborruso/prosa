@@ -66,6 +66,16 @@ test('a page for subscribers that gives only a preview is recognised, a full one
   assert.equal(isSubscriberPreview(page(''), words(60)), false, 'a short page that does not declare itself for subscribers');
 });
 
+test('a short article whose page shows the part it declares for subscribers is whole, a preview is not (ilfattoquotidiano.it, repubblica.it, issue #99)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const declared = (data, body) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: 'False', ...data })}</script></head><body>${body}</body></html>`).window.document;
+  const gated = { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: 'False', cssSelector: '.post-content' } };
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(311) }, `<div class="post-content">${words(330)}</div>`), words(330)), false, 'the gated part is shown and covers the declared text');
+  assert.equal(isSubscriberPreview(declared({ articleBody: words(64) }, `<div>${words(64)}</div>`), words(64)), true, 'no gated part declared: the declared text may be the preview itself');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(64) }, `<div class="post-content" style="display: none">${words(64)}</div>`), words(64)), true, 'the gated part is hidden');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, `<div class="post-content">${words(300)}</div>`), words(300)), true, 'only the start of a longer declared text');
+});
+
 test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {
   const card = (n) => `<a href="/altro-${n}"><div><strong>Un altro articolo, numero ${n}, con un titolo lungo come quelli veri</strong> Il patrimonio del fondatore ammonta a circa 135 miliardi, ma la cosa più interessante, per tutti, sta in ciò che questo sorpasso significa per l’industria.</div></a>`;
   const prose = '<p>Il nuovo sito permette di trovare il proprio gemello musicale, e in pochi giorni centomila persone si sono iscritte per conoscerlo, raccontando la loro esperienza, i loro ascolti, le loro attese. <a href="https://example.test/fonte">La fonte</a> lo racconta.</p>'.repeat(4);
