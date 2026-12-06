@@ -21,6 +21,10 @@
     <string name="open_elsewhere">Apri in altro browser</string>
     <string name="file_not_page">Questo link porta a un file (%1$s), non a una pagina web. Prosa mostra solo pagine web: puoi scaricare il file e aprirlo dalla notifica.</string>
     <string name="download">Scarica</string>
+    <string name="download_done">%1$s scaricato</string>
+    <string name="open_file">Apri</string>
+    <string name="no_app_for_file">Nessuna app di questo telefono apre questo file. È nella cartella Download.</string>
+    <string name="downloads_folder">Download</string>
     <string name="page_empty">Questa pagina non si riesce a visualizzare. Se vuoi, puoi aprirla in un altro browser.</string>
     <string name="page_failed">Questa pagina non si riesce ad aprire. Puoi riprovare, o provare in un altro browser.</string>
     <string name="try_again">Riprova</string>

@@ -5,10 +5,12 @@ import android.animation.ValueAnimator
 import android.app.DownloadManager
 import android.app.assist.AssistContent
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.Manifest
 import android.content.pm.PackageManager
@@ -171,6 +173,13 @@ class MainActivity : TauriActivity() {
         photo = null
     }
     private val handler = Handler(Looper.getMainLooper())
+    private val downloads = mutableSetOf<Long>() // started from Prosa, not yet complete
+    private val downloadDone = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
+            if (downloads.remove(id)) downloadComplete(id)
+        }
+    }
     private lateinit var site: WebView
     private var autofillWaiting = false
     private lateinit var urlBar: EditText
@@ -957,6 +966,17 @@ class MainActivity : TauriActivity() {
 
     private fun dp(value: Int) = value * resources.displayMetrics.density
 
+    // While Prosa is on screen, a download it started says when it is complete (issue #137); otherwise the notification does.
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(downloadDone)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         if (::toggle.isInitialized) styleToggle() // a preferred view may have been removed in History
@@ -1071,7 +1091,7 @@ class MainActivity : TauriActivity() {
                     .setTitle(name)
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
-                (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
             }
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener {
@@ -1087,6 +1107,23 @@ class MainActivity : TauriActivity() {
                 }
             }
             .show()
+    }
+
+    /** The file is in Downloads: its name, and Open, with the app Android picks for its type. */
+    private fun downloadComplete(id: Long) {
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val file = manager.getUriForDownloadedFile(id) ?: return // failed: the notification says so
+        val name = manager.query(DownloadManager.Query().setFilterById(id)).use { row ->
+            if (row.moveToFirst()) row.getString(row.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)) else null
+        } ?: return
+        Snackbar.make(bar, getString(R.string.download_done, name), EXPLAIN_MS).setAnchorView(bar).setAction(R.string.open_file) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(file, manager.getMimeTypeForDownloadedFile(id)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            } catch (e: ActivityNotFoundException) {
+                Snackbar.make(bar, R.string.no_app_for_file, EXPLAIN_MS).setAnchorView(bar)
+                    .setAction(R.string.downloads_folder) { startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }.show()
+            }
+        }.show()
     }
 
     /** A while after loading, the original page on screen still shows nothing: say so, and offer another browser. */

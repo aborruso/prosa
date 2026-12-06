@@ -23,6 +23,10 @@
     <string name="open_elsewhere">Open in another browser</string>
     <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from the notification.</string>
     <string name="download">Download</string>
+    <string name="download_done">%1$s downloaded</string>
+    <string name="open_file">Open</string>
+    <string name="no_app_for_file">No app on this phone opens this file. It is in Downloads.</string>
+    <string name="downloads_folder">Downloads</string>
     <string name="page_empty">This page cannot be shown here. If you like, you can open it in another browser.</string>
     <string name="page_failed">This page could not be opened. You can try again, or try it in another browser.</string>
     <string name="try_again">Try again</string>
