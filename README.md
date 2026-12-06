@@ -36,6 +36,19 @@ Prosa has no account, no advertising and no tracking, and it has no server of it
 
 Prosa runs on Android 10 or later. It is not on the Play Store: the app file (APK) is attached to each version on the [Releases](https://github.com/aborruso/prosa/releases) page. To install it, open the file on your phone and allow installation from that source when Android asks. Then, in Android's settings, you can choose Prosa as your default browser.
 
+### Checking the file
+
+Every version of Prosa is signed with the same key, and Android installs an update only when its signature matches the installed app's. Before the first install you can check that the APK is really Prosa's. Its signing certificate has this SHA-256 fingerprint:
+
+```
+12:11:D0:1C:43:85:C4:90:67:FE:BB:A7:36:EA:4D:FD:99:D1:5E:22:D4:2E:85:3C:CE:96:01:D4:6B:63:31:CA
+```
+
+- **On the phone**: an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier) compares the installed app (`io.github.aborruso.prosa`) with this fingerprint.
+- **On a computer**: `apksigner verify --print-certs Prosa-<version>.apk` (Android SDK build tools) prints it as `Signer #1 certificate SHA-256 digest`.
+
+GitHub also shows the SHA-256 of each file next to it on the Releases page.
+
 ## Who made it
 
 An idea by Andrea Borruso. For questions, ideas or problems, [open an issue](https://github.com/aborruso/prosa/issues).

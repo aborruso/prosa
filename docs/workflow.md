@@ -26,6 +26,7 @@ timestamp: 2026-12-05
    - **Fixes**: what works better now, as the reader sees it.
    - **How to update**: download the APK and open it; history and settings stay.
    - **Technical notes**, at the end and only if useful, then the link to the full changelog.
+   - **Signing certificate**, last: its SHA-256 fingerprint, `12:11:D0:1C:43:85:C4:90:67:FE:BB:A7:36:EA:4D:FD:99:D1:5E:22:D4:2E:85:3C:CE:96:01:D4:6B:63:31:CA`, and a link to the README's *Checking the file*.
 
 # Rules
 
