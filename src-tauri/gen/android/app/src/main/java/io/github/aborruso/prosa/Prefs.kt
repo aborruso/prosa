@@ -92,6 +92,9 @@ class Prefs(context: Context) {
 
     fun forgetAppChoice(site: String) = store.edit().remove("app:$site").apply()
 
+    /** Whether the person allowed ads on a URL's site (issue #191); trackers are blocked anyway. */
+    fun adsAllowed(url: String): Boolean = siteOf(url)?.let { store.getBoolean("ads:$it", false) } ?: false
+
     /** What the reader view needs: lettura.show(article, prefs) and lettura.style(prefs). */
     /** Whether a site may know the location: true or false as answered, null if never asked (issue #159). */
     fun locationAllowed(site: String): Boolean? = store.takeIf { it.contains("location:$site") }?.getBoolean("location:$site", false)

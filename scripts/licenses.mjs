@@ -12,8 +12,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const entries = [];
 // Identical texts (the same Apache 2.0 for a hundred components) are written once, named by their hash.
-const add = (name, license, files) => {
-  const text = files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n----------\n\n');
+const add = (name, license, files) => addText(name, license, files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n----------\n\n'));
+const addText = (name, license, text) => {
   const file = `${createHash('sha256').update(text).digest('hex').slice(0, 16)}.txt`;
   writeFileSync(join(out, file), text);
   entries.push({ name, license, file });
@@ -53,6 +53,12 @@ const standard = { 'Apache-2.0': join(dirname([...shipped].find((p) => p.name ==
   'MPL-2.0': textOf('cssparser'), 'BSD-3-Clause': textOf('alloc-no-stdlib') };
 for (const p of [...shipped].sort((a, b) => a.name.localeCompare(b.name))) {
   let files = licenceFiles(p);
+  // seahash (via adblock) declares MIT but ships no licence file: the MIT text of jni, with seahash's authors.
+  if (!files.length && p.license === 'MIT') {
+    const mit = readFileSync(licenceFiles([...shipped].find((q) => q.name === 'jni')).find((f) => f.endsWith('LICENSE-MIT')), 'utf8');
+    addText(`${p.name} ${p.version}`, p.license, mit.replace(/^Copyright .*$/m, `Copyright (c) ${p.authors.map((a) => a.replace(/ <.*>/, '')).join(', ')}`).trim());
+    continue;
+  }
   if (!files.length) {
     const spdx = Object.keys(standard).find((l) => p.license.includes(l));
     if (!spdx) throw new Error(`${p.name}: no licence file and no standard text for ${p.license}`);
@@ -86,6 +92,11 @@ for (const coordinate of [...libraries].sort()) {
   if (!/Apache.*2\.0/.test(licence)) throw new Error(`${coordinate}: unexpected licence ${licence}`);
   add(`${group}:${artifact} ${version}`, 'Apache-2.0', [standard['Apache-2.0']]);
 }
+
+// Filter lists for blocking trackers and ads (issue #191), shipped unmodified as separate files.
+const lists = 'src-tauri/gen/android/app/src/main/assets/adblock';
+add('EasyList, EasyPrivacy, EasyList Italy (The EasyList authors, https://easylist.to/)', 'GPL-3.0-or-later OR CC-BY-SA-3.0', [`${lists}/LICENSE-easylist`]);
+add('uBlock Origin filters: uBlock filters, Privacy, Unbreak (https://github.com/uBlockOrigin/uAssets)', 'GPL-3.0', [`${lists}/ubo/LICENSE`]);
 
 // Fonts (SIL Open Font License 1.1), with the files that come with them.
 for (const [name, file] of [['Literata', 'OFL-Literata.txt'], ['Atkinson Hyperlegible Next', 'OFL-AtkinsonHyperlegibleNext.txt'], ['Atkinson Hyperlegible Mono', 'OFL-AtkinsonHyperlegibleMono.txt']]) {

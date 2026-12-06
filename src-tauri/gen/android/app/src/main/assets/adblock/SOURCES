@@ -1,0 +1,8 @@
+Filter lists for blocking trackers and ads (issue #191). Shipped unmodified; Prosa contacts no one to update them.
+Downloaded on 2026-12-06. Licences: LICENSE-easylist, ubo/LICENSE.
+
+easylist.txt        https://easylist.to/easylist/easylist.txt                          GPL-3.0-or-later OR CC-BY-SA-3.0   Version 202612061713
+easyprivacy.txt     https://easylist.to/easylist/easyprivacy.txt                       GPL-3.0-or-later OR CC-BY-SA-3.0   Version 202612061709
+easylistitaly.txt   https://easylist-downloads.adblockplus.org/easylistitaly.txt       GPL-3.0-or-later OR CC-BY-SA-3.0   Version 202612061711
+ubo/*.txt           https://github.com/uBlockOrigin/uAssets/tree/0469f13d6b299c125bac0fbf84cf405aaf2638df/filters   GPL-3.0   commit 0469f13d6b299c125bac0fbf84cf405aaf2638df
+                    filters.txt and the files it includes (ads), privacy.txt and resource-abuse.txt (trackers), unbreak.txt (exceptions)
