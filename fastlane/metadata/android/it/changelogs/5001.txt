@@ -1,0 +1,1 @@
+Nell'app non cambia nulla: questa versione cambia il modo in cui Prosa viene costruita, così F-Droid può verificare che la sua build coincida con l'APK pubblicato su GitHub e distribuire Prosa con la stessa firma.

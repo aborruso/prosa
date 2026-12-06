@@ -51,7 +51,7 @@ Not before **2027-03-04**: three months of public history (#39).
 
 Changes to this repository, still to do:
 - [x] An explicit `bundle.android.versionCode` in `src-tauri/tauri.conf.json`, valued like Tauri's formula (0.5.1 → 5001) and bumped at every release; see [Workflow](/workflow.md). The recipe's `UpdateCheckData` reads it (#46, #115).
-- [ ] The store listing as Fastlane metadata, `en-US` and `it` (#38):
+- [x] The store listing as Fastlane metadata in `fastlane/metadata/android/`, `en-US` and `it` (#38, #116). The feature graphic's source is `design/feature-graphic.html`:
   - summaries "The web, for reading. Every page opens with just its text." and "Il web, da leggere. Ogni pagina si apre soltanto con il suo testo.";
   - four Wikipedia screenshots per language;
   - a 1024×500 feature graphic per language, from a source in `design/`;

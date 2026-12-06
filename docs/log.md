@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: [Workflow](/workflow.md): every release adds an F-Droid changelog, in English and Italian (#116).
 * **Update**: [Workflow](/workflow.md): the release bumps `bundle.android.versionCode` too (#115).
 * **Creation**: [F-Droid](/fdroid.md): what makes the build reproducible, the trial build on the `fdroid-trial` branch, and the submission checklist with the draft recipe (#48, #110, #33).
 * **Update**: [Hard sites](/hard-sites.md): a short article that shows the part it declares for subscribers is whole (#99).
