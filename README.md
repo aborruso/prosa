@@ -6,7 +6,7 @@ Prosa is a small Android browser with one purpose: letting you read. By default,
 
 ## The idea
 
-I do not want to change the world, or other people's browsers. I want to change my minutes, the ones I spend on my phone.
+I do not want to change the world, or other people's browsers. I want to change my minutes, the ones I spend with the phone in my hand.
 
 Many of them go to articles, and rather than reading them I flick through them, I scroll them. It is mostly down to me: too often I spend that time badly. But the way pages reach the phone today does not help me change the habit: too many things move on top of the text, the text is buried under adverts and other stories, and sometimes it is simply hard to read, faint, tiny or set in a thread-thin typeface.
 
