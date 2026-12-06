@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -52,6 +52,21 @@ test('a title escaped twice by the site shows plain characters (balarm.it)', () 
   const doc = page('');
   assert.equal(plainTitle('Il palco per &quot;L&#x27;Anno che verr&#x00E0;&quot;', doc), "Il palco per \"L'Anno che verrà\"");
   assert.equal(plainTitle('Tom & Jerry <3', doc), 'Tom & Jerry <3');
+});
+
+test('a title cut short in the structured data is taken whole from the heading (startupitalia.eu, issue #140)', () => {
+  const whole = 'L’ex di OpenAI aiuta i ricercatori con l’Intelligenza artificiale. «Sam Altman non è l’Anticristo»';
+  const prose = '<p>Entrato nel colosso tech poco prima del licenziamento del Ceo, ha lavorato nell’azienda che ha dato il via alla rivoluzione dell’AI.</p>'.repeat(4);
+  const doc = new JSDOM(`<html><head><title>${whole} - StartupItalia</title>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"L&#039;ex di OpenAI aiuta i ricercatori con l&#039;Intelligenza"}]}</script>
+    <script type="application/ld+json">{"@context":"http://schema.org","@type":"Article","headline":"${whole}"}</script>
+    </head><body><article><h1>${whole}</h1>${prose}</article></body></html>`, { url: 'https://example.test/ex' }).window.document;
+  const cut = plainTitle(extractArticle(doc).title, doc);
+  assert.equal(cut, "L'ex di OpenAI aiuta i ricercatori con l'Intelligenza", 'Readability takes the first, cut headline');
+  assert.equal(fullTitle(cut, doc), whole);
+  const other = new JSDOM('<html><head><title>Faro - Wikipedia</title></head><body><h1>Faro di Punta Imperatore</h1></body></html>').window.document;
+  assert.equal(fullTitle('Faro', other), 'Faro', 'a heading that goes on is taken only if the tab title has it too');
+  assert.equal(fullTitle(whole, doc), whole);
 });
 
 test('a standfirst set apart from the body, under the title, comes first (artribune.com, issue #143)', () => {
