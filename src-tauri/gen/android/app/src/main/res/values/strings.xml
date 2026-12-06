@@ -17,6 +17,8 @@
     <string name="share">Share</string>
     <string name="share_text">Share text</string>
     <string name="copy_link">Copy link</string>
+    <string name="open_link">Open</string>
+    <string name="share_link">Share link</string>
     <string name="print">Print</string>
     <string name="open_elsewhere">Open in another browser</string>
     <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from the notification.</string>
@@ -25,6 +27,7 @@
     <string name="page_failed">This page could not be opened. If you like, you can try it in another browser.</string>
     <string name="no_other_browser">No other browser is installed</string>
     <string name="no_app_for_link">No app can open this link</string>
+    <string name="no_camera_microphone">Prosa does not give sites the camera or microphone</string>
     <string name="choose_autofill">To get your saved passwords, choose an autofill service</string>
     <string name="choose">Choose</string>
     <string name="site_says">%1$s says</string>
@@ -47,6 +50,11 @@
     <string name="write_to">Write to Andrea Borruso</string>
     <string name="copy">Copy</string>
     <string name="history">History</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="find_count">%1$d of %2$d</string>
+    <string name="previous_result">Previous result</string>
+    <string name="next_result">Next result</string>
+    <string name="close_find">Close find in page</string>
     <string name="text_appearance">Text appearance</string>
     <string name="text_size">Size</string>
     <string name="text_smaller">Smaller text</string>

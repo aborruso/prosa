@@ -55,6 +55,7 @@ import android.webkit.GeolocationPermissions
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.MimeTypeMap
+import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
@@ -171,6 +172,12 @@ class MainActivity : TauriActivity() {
     private lateinit var urlBar: EditText
     private lateinit var toggle: ImageButton
     private lateinit var menu: ImageButton
+    private lateinit var findRow: LinearLayout
+    private lateinit var findField: EditText
+    private lateinit var findCount: TextView
+    private val findButtons = mutableListOf<ImageButton>()
+    /** The view being searched with Find in page, or null when the find bar is closed. */
+    private var finding: WebView? = null
     private lateinit var bar: LinearLayout
     private lateinit var toTop: ImageButton
     private lateinit var progress: View
@@ -227,6 +234,7 @@ class MainActivity : TauriActivity() {
             webChromeClient = SiteChrome()
             setDownloadListener { url, agent, disposition, type, _ -> fileReached(url, agent, disposition, type) }
             setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
+            setOnLongClickListener { linkMenu(this) }
         }
         allowZoom(site)
         urlBar = EditText(this).apply {
@@ -277,9 +285,32 @@ class MainActivity : TauriActivity() {
             setOnClickListener { showMenu() }
         }
 
+        findField = EditText(this).apply {
+            hint = getString(R.string.find_in_page)
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            textSize = 16f
+            setPaddingRelative(dp(16).toInt(), 0, dp(16).toInt(), 0)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) = find(s.toString())
+            })
+            // A hardware Enter arrives twice, on press and on release: move only once.
+            setOnEditorActionListener { _, actionId, event ->
+                (actionId == EditorInfo.IME_ACTION_SEARCH).also { if (it && event?.action != KeyEvent.ACTION_UP) finding?.findNext(true) }
+            }
+        }
+        findCount = TextView(this).apply {
+            textSize = 14f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPaddingRelative(dp(8).toInt(), 0, 0, 0)
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (site.canGoBack()) {
+                if (finding != null) closeFind()
+                else if (site.canGoBack()) {
                     goingBack = true
                     site.goBack()
                 } else {
@@ -323,6 +354,7 @@ class MainActivity : TauriActivity() {
         reader = webView
         allowZoom(webView)
         webView.setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
+        webView.setOnLongClickListener { linkMenu(webView) }
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
         WebViewCompat.addWebMessageListener(webView, "letturaNative", setOf(READER_ORIGIN)) { _, message, _, isMainFrame, _ ->
             val data = message.data
@@ -373,6 +405,16 @@ class MainActivity : TauriActivity() {
             addView(toggle, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
             addView(menu, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
         }
+        findRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            addView(findField, LinearLayout.LayoutParams(0, control, 1f))
+            addView(findCount, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            addView(findButton(R.drawable.ic_keyboard_arrow_up, R.string.previous_result) { finding?.findNext(false) }, LinearLayout.LayoutParams(control, control))
+            addView(findButton(R.drawable.ic_keyboard_arrow_down, R.string.next_result) { finding?.findNext(true) }, LinearLayout.LayoutParams(control, control))
+            addView(findButton(R.drawable.ic_close, R.string.close_find) { closeFind() }, LinearLayout.LayoutParams(control, control))
+        }
+        bar.addView(findRow, LinearLayout.LayoutParams(0, control, 1f))
         toTop = ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_up)
             elevation = dp(4)
@@ -427,6 +469,11 @@ class MainActivity : TauriActivity() {
         urlBar.background = addressBackground(urlBar.hasFocus())
         urlBar.compoundDrawableTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
         menu.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+        findField.setTextColor(getColor(R.color.text))
+        findField.setHintTextColor(getColor(R.color.textMuted))
+        findField.background = addressBackground(true)
+        findCount.setTextColor(getColor(R.color.textMuted))
+        findButtons.forEach { it.imageTintList = ColorStateList.valueOf(getColor(R.color.text)) }
         toTop.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
         toTop.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -436,6 +483,49 @@ class MainActivity : TauriActivity() {
         progress.setBackgroundColor(getColor(R.color.accent))
         styleToggle()
         if (!urlBar.hasFocus()) showAddress()
+    }
+
+    private fun findButton(icon: Int, label: Int, onClick: () -> Unit) = ImageButton(this).apply {
+        setImageResource(icon)
+        val ripple = TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        contentDescription = getString(label)
+        setOnClickListener { onClick() }
+    }.also { findButtons += it }
+
+    /** Find in page (issue #162): the bar turns into a search field, with the count and arrows to move between results. */
+    private fun openFind() {
+        val view = visibleView() ?: return
+        finding = view
+        view.setFindListener { active, total, _ ->
+            if (view == finding && findField.text.isNotEmpty())
+                findCount.text = getString(R.string.find_count, if (total == 0) 0 else active + 1, total)
+        }
+        listOf(urlBar, toggle, menu).forEach { it.visibility = View.GONE }
+        findRow.visibility = View.VISIBLE
+        findField.requestFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(findField, 0)
+    }
+
+    private fun find(text: String) {
+        val view = finding ?: return
+        if (text.isEmpty()) {
+            view.clearMatches()
+            findCount.text = ""
+        } else view.findAllAsync(text)
+    }
+
+    private fun closeFind() {
+        val view = finding ?: return
+        finding = null
+        view.clearMatches()
+        view.setFindListener(null)
+        findField.setText("")
+        findCount.text = ""
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(findField.windowToken, 0)
+        findRow.visibility = View.GONE
+        listOf(urlBar, toggle, menu).forEach { it.visibility = View.VISIBLE }
     }
 
     /** Pill behind the address; a 2dp accent ring while typing. */
@@ -519,6 +609,10 @@ class MainActivity : TauriActivity() {
         action(box, R.drawable.ic_history, R.string.history, true) {
             dialog.dismiss()
             historyScreen.launch(Intent(this, HistoryActivity::class.java))
+        }
+        action(box, R.drawable.ic_search, R.string.find_in_page, url != null && nav.view != PageView.LOADING) {
+            dialog.dismiss()
+            openFind()
         }
         action(box, R.drawable.ic_share, R.string.share, url != null) {
             dialog.dismiss()
@@ -738,6 +832,35 @@ class MainActivity : TauriActivity() {
         locationWaiting?.let { (waitingOrigin, waiting) -> waiting.invoke(waitingOrigin, false, false) }
         locationWaiting = origin to callback
         locationPermission.launch(permissions)
+    }
+
+    /** A long press on a link opens a menu, as in Chrome (issue #161); on anything else the WebView does as before. */
+    private fun linkMenu(view: WebView): Boolean {
+        val hit = view.hitTestResult
+        when (hit.type) {
+            // A linked image: the hit gives the image's address, the link comes from the focused node.
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> view.requestFocusNodeHref(
+                Handler(Looper.getMainLooper()) { message -> message.data.getString("url")?.let { showLinkMenu(it) }; true }.obtainMessage()
+            )
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(hit.extra ?: return false)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun showLinkMenu(link: String) {
+        if (Uri.parse(link).scheme?.lowercase().let { it == null || it in UNSAFE_SCHEMES }) return
+        val web = webUrl(link)
+        val actions = listOfNotNull(
+            R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) },
+            R.string.copy_link to { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", link)) },
+            R.string.share_link to { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null)) },
+            web?.let { R.string.open_elsewhere to { openElsewhere(it) } },
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(link)
+            .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which -> actions[which].second() }
+            .show()
     }
 
     private fun load(url: String, origin: Origin) {
@@ -1344,6 +1467,21 @@ class MainActivity : TauriActivity() {
             return true
         }
 
+        // Prosa gives sites no camera and no microphone (issue #160): say so, once per page, and offer another browser.
+        private var mediaRefused = -1
+
+        override fun onPermissionRequest(request: PermissionRequest) {
+            request.deny()
+            val media = setOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE, PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+            if (request.resources.none { it in media } || mediaRefused == nav.revision) return
+            mediaRefused = nav.revision
+            val page = nav.url ?: return
+            Snackbar.make(bar, R.string.no_camera_microphone, EXPLAIN_MS).setAnchorView(bar)
+                .setAction(R.string.open_elsewhere) { openElsewhere(page) }
+                .apply { view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4 }
+                .show()
+        }
+
         override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean {
             if (site.visibility != View.VISIBLE) {
                 result.confirm()
@@ -1388,6 +1526,7 @@ class MainActivity : TauriActivity() {
 
         // Links, redirects and back/forward inside the site are internal navigation.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            closeFind()
             pageLoaded = false
             awaitingStart = false
             if (url != nav.url) {
