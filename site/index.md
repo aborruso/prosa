@@ -42,7 +42,7 @@ No account, no advertising, no usage statistics, no server of its own: whoever d
 
 ## Download
 
-Prosa is brand new. It is not in the Play Store yet: in the coming weeks we will work on publishing it there, and on F-Droid.
+Prosa is brand new. It is not in the Play Store: you install it from GitHub, and we are working on publishing it on F-Droid, the catalogue of free software apps for Android.
 
 For now you install it by hand from GitHub, the site where its code lives. It takes a few steps, and works on Android 10 or later.
 
