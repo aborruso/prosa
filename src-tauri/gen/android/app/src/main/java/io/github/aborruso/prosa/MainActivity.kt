@@ -45,10 +45,13 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
 import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
@@ -183,6 +186,7 @@ class MainActivity : TauriActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = SiteClient()
+            webChromeClient = SiteChrome()
             setDownloadListener { url, agent, disposition, type, _ -> fileReached(url, agent, disposition, type) }
             setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
         }
@@ -1144,6 +1148,82 @@ class MainActivity : TauriActivity() {
                 }
             }
         }, 1_000L)
+    }
+
+    /**
+     * A page's alert(), confirm(), prompt() and "Leave site?" as Android dialogs titled with the site, as in Chrome.
+     * Only while the original page is on screen: behind the reading view they close by themselves, as they did
+     * with no WebChromeClient. From a page's second dialog the person can stop the rest, until the page changes.
+     */
+    private inner class SiteChrome : WebChromeClient() {
+        private var page: String? = null
+        private var shown = 0
+        private var stopped = false
+
+        private fun show(url: String, closed: () -> Unit, build: MaterialAlertDialogBuilder.() -> Unit): Boolean {
+            val key = "${nav.revision} $url" // a new load of the same address is a new page too
+            if (key != page) {
+                page = key
+                shown = 0
+                stopped = false
+            }
+            if (site.visibility != View.VISIBLE || stopped) {
+                closed()
+                return true
+            }
+            shown++
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(getString(R.string.site_says, siteOf(url) ?: url))
+                .apply(build)
+                .apply { if (shown > 1) setNeutralButton(R.string.stop_page_dialogs) { _, _ -> stopped = true; closed() } }
+                .setOnCancelListener { closed() }
+                .show()
+            return true
+        }
+
+        override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult) =
+            show(url, { result.confirm() }) {
+                setMessage(message).setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+            }
+
+        override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult) =
+            show(url, { result.cancel() }) {
+                setMessage(message)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+            }
+
+        override fun onJsPrompt(view: WebView, url: String, message: String, defaultValue: String?, result: JsPromptResult): Boolean {
+            val field = EditText(this@MainActivity).apply {
+                setText(defaultValue)
+                isSingleLine = true
+            }
+            val box = FrameLayout(this@MainActivity).apply {
+                val side = dp(24).toInt()
+                setPadding(side, 0, side, 0)
+                addView(field)
+            }
+            return show(url, { result.cancel() }) {
+                setMessage(message).setView(box)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm(field.text.toString()) }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+            }
+        }
+
+        override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean {
+            if (site.visibility != View.VISIBLE) {
+                result.confirm()
+                return true
+            }
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(R.string.leave_site)
+                .setMessage(R.string.leave_site_changes)
+                .setPositiveButton(R.string.leave) { _, _ -> result.confirm() }
+                .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+                .setOnCancelListener { result.cancel() }
+                .show()
+            return true
+        }
     }
 
     private inner class SiteClient : WebViewClient() {
