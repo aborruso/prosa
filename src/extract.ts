@@ -1,4 +1,4 @@
-import { imageUrls } from './images';
+import { imageUrls, openGraphImage } from './images';
 import { toMarkdown } from './markdown';
 import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader';
 
@@ -10,7 +10,9 @@ export function extract() {
   if (!mayBeArticle(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
-  return { images: images(article.content), title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
+  const lead = openGraphImage(document, location.href);
+  const urls = images(article.content);
+  return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
 }
 
 // The image addresses, for the native side to check before the reading view may load them (issue #189). A document of

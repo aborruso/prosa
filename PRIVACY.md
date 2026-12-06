@@ -17,7 +17,7 @@ On every page it loads, in reading mode and on the original page, Prosa blocks t
 
 ## Images in reading mode
 
-By default the reading view downloads nothing from the network. If you turn on images (off by default), it downloads the article's images from the addresses the page gives. Before that, Prosa checks each address against the same filter lists and leaves out tiny images that only count visits. These requests are checked by address, not one by one as on the original page: an image that redirects elsewhere is not checked again. The images are sent without the article's address (no `Referer`).
+By default the reading view downloads nothing from the network. If you turn on images (off by default), it downloads the article's images from the addresses the page gives, and the image the page declares for sharing (Open Graph). Before that, Prosa checks each address against the same filter lists and leaves out tiny images that only count visits. These requests are checked by address, not one by one as on the original page: an image that redirects elsewhere is not checked again. The images are sent without the article's address (no `Referer`).
 
 ## What leaves your phone
 
