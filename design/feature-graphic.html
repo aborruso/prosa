@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Source of the F-Droid feature graphic (1024x500), one per language: feature-graphic.html?lang=it or ?lang=en.
+     The layout recomposes the social preview. Render, from the repository root:
+     chrome --headless --hide-scrollbars --allow-file-access-from-files --window-size=1024,500
+       --screenshot=fastlane/metadata/android/it/images/featureGraphic.png "file:///<repo>/design/feature-graphic.html?lang=it" -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Literata; src: url(../src/assets/fonts/Literata.woff2); font-weight: 200 900; }
+  @font-face { font-family: Literata; src: url(../src/assets/fonts/Literata-Italic.woff2); font-weight: 200 900; font-style: italic; }
+  @font-face { font-family: Atkinson; src: url(../src/assets/fonts/AtkinsonHyperlegibleNext.woff2); font-weight: 200 800; }
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body { display: flex; background: #F9F7F3; color: #22201C; }
+  main { flex: 1; padding: 0 0 0 78px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { margin: 0; font: 600 128px/1 Literata; font-variation-settings: 'opsz' 72; letter-spacing: -2px; position: relative; padding-left: 58px; }
+  h1::before { content: '\201C'; position: absolute; left: 0; top: -6px; font-size: 76px; color: #1E6A61; }
+  p.tagline { margin: 22px 0 0; font: italic 400 40px/1.1 Literata; }
+  hr { width: 52px; margin: 30px 0 26px; border: 0; border-top: 3px solid #1E6A61; }
+  p.line { margin: 0; max-width: 470px; font: 400 21px/1.55 Atkinson; color: #5A564F; }
+  aside { width: 320px; background: #1E6A61; display: flex; align-items: center; justify-content: center; }
+  aside span { font: 700 230px/1 Literata; color: #fff; transform: translateY(52px); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prosa</h1>
+  <p class="tagline" data-en="The web, for reading." data-it="Il web, da leggere."></p>
+  <hr>
+  <p class="line" data-en="An Android browser that opens every page in reading mode." data-it="Un browser per Android che apre ogni pagina in modalità lettura."></p>
+</main>
+<aside><span>&#x201C;</span></aside>
+<script>
+  const lang = new URLSearchParams(location.search).get('lang') === 'it' ? 'it' : 'en';
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset[lang];
+</script>
+</body>
+</html>

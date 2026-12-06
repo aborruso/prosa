@@ -1,0 +1,21 @@
+Prosa è un piccolo browser per Android con un solo scopo: farti leggere. Gli articoli si aprono in modalità lettura: vedi il testo in caratteri chiari, senza menu, banner o avvisi sui cookie di mezzo.
+
+Quasi tutto quello che leggiamo sul telefono ci arriva come un link: da una newsletter, da una chat, dai social. Prosa parte da un'idea semplice: se hai aperto un link per leggerlo, il browser dovrebbe mostrarti qualcosa da leggere. Per questo dà il meglio come browser predefinito, per chi apre soprattutto notizie, saggi, blog e letture lunghe.
+
+<b>Cosa offre</b>
+
+<ul>
+<li><b>Prima la lettura.</b> Le pagine si aprono come testo. Un tocco sull'icona del libro accanto all'indirizzo mostra la pagina originale, un altro riporta il testo. Dal menu puoi condividere il link o tutto il testo, oppure aprire la pagina in un altro browser.</li>
+<li><b>Caratteri che non affaticano.</b> Scegli la dimensione, il tema chiaro o scuro e il carattere: Literata, fatto per leggere a lungo sullo schermo, oppure Atkinson Hyperlegible, pensato per chi vede poco.</li>
+<li><b>I tuoi siti, a modo tuo.</b> Tieni premuta l'icona del libro per aprire un sito sempre come testo o sempre come pagina originale.</li>
+<li><b>Cartoline.</b> Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto, pronta per una chat o per i social.</li>
+<li><b>Una cronologia che resta tua.</b> Le pagine che leggi restano sul telefono, si possono cercare, e le voci più vecchie di 90 giorni si cancellano da sole.</li>
+</ul>
+
+<b>Cosa non fa</b>
+
+Prosa legge solo quello che un sito mostra già a tutti. Non aggira paywall, accessi o abbonamenti. Quando un articolo è riservato agli abbonati, o una pagina non è un articolo, Prosa mostra la pagina originale.
+
+<b>Privacy</b>
+
+Nessun account, nessuna pubblicità, nessun tracciamento e nessun server proprio: gli articoli vengono preparati sul telefono. Le ricerche scritte nella barra degli indirizzi vanno a DuckDuckGo.
