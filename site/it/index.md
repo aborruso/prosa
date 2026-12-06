@@ -18,9 +18,9 @@ Prosa non ti toglie mai la pagina. Un tocco sull'icona del libro mostra il sito 
 
 ## Aspetto della lettura
 
-Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sullo schermo; Atkinson Hyperlegible è pensato per chi vede poco. Il tema segue il telefono, oppure resta chiaro o scuro.
+Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sullo schermo; Atkinson Hyperlegible è pensato per chi vede poco. Il tema segue il telefono, oppure resta chiaro o scuro. E, se le vuoi, le immagini dell'articolo: un tasto accanto al libro le mostra o le nasconde.
 
-[Nella guida: aspetto del testo →](guida.html#aspetto)
+[Nella guida: aspetto della lettura →](guida.html#aspetto)
 
 ## Cartoline
 
@@ -32,19 +32,19 @@ Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto:
 
 Se hai aperto un link per leggerlo, il browser dovrebbe mostrarti qualcosa da leggere. Per questo Prosa dà il meglio come **browser predefinito**: i link che tocchi in una chat, in una mail o in un'altra app si aprono come testo.
 
-Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
+Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. Un testo che selezioni puoi cercarlo con DuckDuckGo senza uscire da Prosa. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
 
 [Perché ho fatto Prosa →](perche.html)
 
 ## Come è fatta
 
-Prosa è un'app Android costruita con Tauri. La pagina che apri si carica in una normale vista web di Android; Readability, la stessa libreria della vista lettura di Firefox, ci trova l'articolo, e una seconda vista mostra soltanto quello, in Literata o Atkinson Hyperlegible. Cronologia, impostazioni e cartoline sono codice Android nativo.
+Prosa è un'app Android costruita con Tauri. La pagina che apri si carica in una normale vista web di Android; Readability, la stessa libreria della vista lettura di Firefox, ci trova l'articolo, e una seconda vista mostra soltanto quello, in Literata o Atkinson Hyperlegible. Cronologia, impostazioni e cartoline sono codice Android nativo. Tracker e pubblicità sono bloccati con adblock-rust, di Brave, e gli elenchi di EasyList e uBlock Origin.
 
 Il suo [codice sorgente](https://github.com/aborruso/prosa) è libero e aperto, con licenza MIT. I componenti sono descritti nella sezione [How it is built](https://github.com/aborruso/prosa#how-it-is-built) del README (in inglese).
 
 ## Privacy
 
-Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle [note sulla privacy](https://github.com/aborruso/prosa/blob/main/PRIVACY.md) (in inglese).
+Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Su ogni pagina che apri i tracker sono bloccati, e la pubblicità anche, a meno che tu non la consenta per un sito che vuoi sostenere. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle [note sulla privacy](https://github.com/aborruso/prosa/blob/main/PRIVACY.md) (in inglese).
 
 ## Scarica
 
