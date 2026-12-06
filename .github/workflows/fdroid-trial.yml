@@ -37,7 +37,7 @@ jobs:
         if: always()
         run: |
           sudo chown -R "$(id -u)" "$RUNNER_TEMP/fdroiddata"
-          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name 'io.github.aborruso.prosa_${APP#*:}.apk' | head -1)" fdroid.apk
+          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name "io.github.aborruso.prosa_${APP#*:}.apk" | head -1)" fdroid.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
