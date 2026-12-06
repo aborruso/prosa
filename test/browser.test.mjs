@@ -54,6 +54,18 @@ test('a title escaped twice by the site shows plain characters (balarm.it)', () 
   assert.equal(plainTitle('Tom & Jerry <3', doc), 'Tom & Jerry <3');
 });
 
+test('a standfirst set apart from the body, under the title, comes first (artribune.com, issue #143)', () => {
+  const prose = '<p>Da oltre mezzo secolo, con l’arte generativa e la net art, artisti e teorici riconoscono nel codice un medium espressivo e una forma di scrittura.</p>'.repeat(4);
+  const doc = (after) => new JSDOM(`<html><head><title>L’estetica del software</title></head><body><article>
+    <header><nav><a href="/">Home</a></nav><h1>L’estetica del software</h1>${after}<ul><li><a href="/author/dg/">di Donatella Giordano</a></li><li><time>21/08/2026</time></li></ul></header>
+    <div class="body">${prose}</div></article></body></html>`, { url: 'https://example.test/antirez' }).window.document;
+  const article = extractArticle(doc('<p class="u-text:m">«La programmazione è una forma di letteratura». Il creatore di Redis riflette sul software come linguaggio espressivo</p>'));
+  assert.match(article.textContent.trim(), /^«La programmazione è una forma di letteratura»/);
+  assert.match(article.content, /<p>«La programmazione/);
+  assert.match(article.textContent, /Da oltre mezzo secolo/);
+  assert.doesNotMatch(extractArticle(doc('<p>di Donatella Giordano</p>')).textContent, /^\s*di Donatella/, 'a short line under the title is not a standfirst');
+});
+
 test('a consent box in a frame with choices that can be read is a banner, not a wall (databricks.com, OneTrust, issue #67)', () => {
   assert.equal(isConsentWall(page('<div id="onetrust-consent-sdk"><iframe src="https://consent.example.test/"></iframe><button>Reject all cookies</button><button>Accept all cookies</button></div>')), false);
 });
