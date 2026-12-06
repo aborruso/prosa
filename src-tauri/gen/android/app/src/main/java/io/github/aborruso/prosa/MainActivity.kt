@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.DownloadManager
 import android.app.assist.AssistContent
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -93,6 +94,9 @@ private fun webUrl(value: String?): String? {
     val web = uri.scheme == "http" || uri.scheme == "https"
     return if (web && !uri.host.isNullOrEmpty() && uri.userInfo == null) uri.toString() else null
 }
+
+/** Schemes that never leave Prosa: page code, local files, inline data and the browser's own pages. */
+private val UNSAFE_SCHEMES = setOf("javascript", "file", "content", "data", "about", "blob")
 
 /** Plain http goes over https, as current browsers do: the app allows no cleartext traffic. */
 private fun secure(url: String) = if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url
@@ -286,7 +290,7 @@ class MainActivity : TauriActivity() {
                 pushPrefs() // also for the start screen, which has no article
                 syncReader()
             } else {
-                webUrl(data)?.let { open(it, Origin.INTERNAL) }
+                webUrl(data)?.let { open(it, Origin.INTERNAL) } ?: openApp(data)
             }
         }
     }
@@ -651,6 +655,33 @@ class MainActivity : TauriActivity() {
     private fun open(link: String, origin: Origin) {
         val url = secure(link)
         if (!toApp(url) { load(url, origin) }) load(url, origin)
+    }
+
+    /**
+     * A link to an app (tel:, mailto:, geo:, intent:...) goes to Android as a browser would send it:
+     * browsable, with no component chosen by the page. Android asks which app when several can open it.
+     * An intent: link that no app opens falls back to its web address, read here.
+     */
+    private fun openApp(link: String) {
+        val uri = Uri.parse(link)
+        if (uri.scheme.isNullOrEmpty() || uri.scheme!!.lowercase() in UNSAFE_SCHEMES) return
+        var fallback: String? = null
+        val intent = if (uri.scheme.equals("intent", ignoreCase = true)) {
+            runCatching { Intent.parseUri(link, Intent.URI_INTENT_SCHEME) }.getOrNull()?.apply {
+                fallback = webUrl(getStringExtra("browser_fallback_url"))
+                component = null
+                selector = null
+                addCategory(Intent.CATEGORY_BROWSABLE)
+            }
+        } else {
+            Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+        }
+        try {
+            startActivity(intent ?: throw ActivityNotFoundException())
+        } catch (_: ActivityNotFoundException) {
+            fallback?.let { open(it, Origin.INTERNAL) }
+                ?: Snackbar.make(bar, R.string.no_app_for_link, Snackbar.LENGTH_SHORT).setAnchorView(bar).show()
+        }
     }
 
     private fun load(url: String, origin: Origin) {
@@ -1116,10 +1147,14 @@ class MainActivity : TauriActivity() {
     }
 
     private inner class SiteClient : WebViewClient() {
-        // Keep non-web schemes (intent:, javascript:, file:...) out of the site view.
+        // Keep non-web schemes out of the site view: a tapped link to an app goes to Android,
+        // the rest (javascript:, file:..., or a page that goes to an app by itself) stops here.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url.toString()
-            if (webUrl(url) == null) return true
+            if (webUrl(url) == null) {
+                if (request.hasGesture()) openApp(url)
+                return true
+            }
             if (request.isForMainFrame && toApp(url) { view.loadUrl(url) }) return true
             if (request.isForMainFrame && request.url.scheme == "http") {
                 view.loadUrl(secure(url))
