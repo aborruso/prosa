@@ -26,6 +26,16 @@ test('list items left empty by sanitising are dropped, with lists that end up em
   assert.deepEqual([...target.querySelectorAll('li')].map((li) => li.textContent), ['uno', 'due']);
 });
 
+test('captions of images go with the images; captions of tables and code stay (issue #190)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<figure><img src="https://example.test/faro.jpg" alt=""><figcaption>Il Faro di Punta Imperatore</figcaption></figure>
+    <figure><table><tr><td>1</td></tr></table><figcaption>Tabella dei fari</figcaption></figure>
+    <figure><pre><code>x = 1</code></pre><figcaption>Codice di esempio</figcaption></figure><p>testo</p>`, 'https://example.test/a', target);
+  assert.deepEqual([...target.querySelectorAll('figcaption')].map((c) => c.textContent), ['Tabella dei fari', 'Codice di esempio']);
+  assert.doesNotMatch(target.textContent, /Punta Imperatore/);
+});
+
 test('a consent wall that asks to subscribe is recognised', () => {
   const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<a href="/login">ACCEDI</a><button>RIFIUTA E ABBONATI</button></div>`);
   assert.equal(isConsentWall(doc), true);

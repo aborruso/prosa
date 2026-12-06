@@ -1,6 +1,7 @@
 import { isProbablyReaderable, Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
+import { isImageCaption } from './captions.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
   try {
@@ -327,6 +328,9 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     link.setAttribute('href', url.href);
     const text = link.textContent?.trim();
     if (text && page && !href.startsWith('#') && site(url) !== site(page)) markOtherSite(link, otherSite);
+  }
+  for (const caption of fragment.querySelectorAll('figcaption')) {
+    if (isImageCaption(caption)) caption.remove();
   }
   // Share buttons and icons lose their content to the sanitiser and would show as bare bullets.
   for (const item of fragment.querySelectorAll('li')) {
