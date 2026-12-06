@@ -93,5 +93,13 @@ class Prefs(context: Context) {
     fun forgetAppChoice(site: String) = store.edit().remove("app:$site").apply()
 
     /** What the reader view needs: lettura.show(article, prefs) and lettura.style(prefs). */
+    /** Whether a site may know the location: true or false as answered, null if never asked (issue #159). */
+    fun locationAllowed(site: String): Boolean? = store.takeIf { it.contains("location:$site") }?.getBoolean("location:$site", false)
+
+    fun setLocationAllowed(site: String, allowed: Boolean) = store.edit().putBoolean("location:$site", allowed).apply()
+
+    /** Every answer given to sites, so that they ask again. */
+    fun forgetSitePermissions() = store.edit().apply { store.all.keys.filter { it.startsWith("location:") }.forEach { remove(it) } }.apply()
+
     fun json(): String = JSONObject().put("size", size).put("font", font).put("theme", theme).toString()
 }

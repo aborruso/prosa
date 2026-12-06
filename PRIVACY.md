@@ -5,7 +5,7 @@ Prosa is an Android browser that shows web pages in reading mode. It has no acco
 ## What stays on your phone
 
 - **History**: title, address and time of the pages you open. Entries older than 90 days delete themselves; you can remove them one by one or all at once from the History menu.
-- **Preferences**: text size and typeface, theme, the view you choose for each site (reading view or original page), and the format and theme of the last quote card.
+- **Preferences**: text size and typeface, theme, the view you choose for each site (reading view or original page), your answer to each site that asked for your location, and the format and theme of the last quote card.
 - **Quote cards**: the ones you save go to Pictures › Prosa; the ones you share go through a temporary copy, deleted after 24 hours.
 - **Site data**: like any browser, Android's WebView keeps cookies, cache and data of the sites you visit.
 
@@ -21,7 +21,7 @@ Articles are extracted on the phone, with Mozilla's [Readability](https://github
 
 ## Permissions
 
-Prosa only asks for Internet access, to load pages.
+Prosa asks for Internet access, to load pages. It asks Android for the location only when a site asks for it and you allow that site: the location then goes to that site, as in any browser.
 
 ## Contact
 
