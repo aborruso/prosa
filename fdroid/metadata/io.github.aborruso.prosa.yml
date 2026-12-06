@@ -9,16 +9,14 @@ AutoName: Prosa
 
 RepoType: git
 Repo: https://github.com/aborruso/prosa.git
-Binaries: https://github.com/aborruso/prosa/releases/download/v%v/Prosa-%v.apk
 
 Builds:
-  - versionName: 0.4.1
-    versionCode: 4001
-    commit: v0.4.1
+  - versionName: 0.5.0
+    versionCode: 5000
+    commit: 88df515e432268639034d15df860c9ed7a29a2a6
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
-      - mkdir -p /home/runner && chown vagrant /home/runner
     output: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
     build:
       - rustup set profile minimal
@@ -26,7 +24,7 @@ Builds:
       - rustup target add aarch64-linux-android
       - export PATH="$HOME/.cargo/bin:$PATH"
       - export NDK_HOME=$$NDK$$
-      - export CARGO_HOME=/home/runner/.cargo
+      - export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo"
       - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > src-tauri/gen/android/gradlew
       - chmod +x src-tauri/gen/android/gradlew
       - npm ci --no-audit --no-fund
@@ -35,9 +33,7 @@ Builds:
       - npm run tauri -- android build --apk --target aarch64
     ndk: 30.0.16248370
 
-AllowedAPKSigningKeys: 1211d01c4385c49067febba736ea4dfd99d15e22d42e853cce9601d46b6331ca
-
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.4.1
-CurrentVersionCode: 4001
+CurrentVersion: 0.5.0
+CurrentVersionCode: 5000
