@@ -101,6 +101,8 @@ body > header { display: flex; justify-content: space-between; gap: 1rem; paddin
   gap: 1.25rem;
   margin-block: 1.5rem 0;
 }
+/* The guide: fewer, larger screenshots, side by side only when there is room. */
+.shots.wide { grid-template-columns: repeat(auto-fit, minmax(14rem, 20rem)); }
 .shots figure { margin: 0; }
 .shots img {
   inline-size: 100%;

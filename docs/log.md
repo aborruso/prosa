@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: [Workflow](/workflow.md): a pull request that changes what the user guide describes updates the guide too, and says "Guide: updated" or "Guide: unchanged" (#123, #134).
 * **Update**: [Workflow](/workflow.md): every page of the site meets WCAG 2.2 AA, with the minimum checks before a merge (#123).
 * **Update**: [Workflow](/workflow.md): every release adds an F-Droid changelog, in English and Italian (#116).
 * **Update**: [Workflow](/workflow.md): the release bumps `bundle.android.versionCode` too (#115).

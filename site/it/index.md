@@ -12,15 +12,21 @@ Lo stesso articolo di un giornale, aperto dallo stesso link. In un browser norma
 
 ## La pagina originale, a un tocco
 
-Prosa non ti toglie mai la pagina. Un tocco sull'icona del libro mostra il sito così com'è fatto; un altro riporta il testo. Dal menu puoi anche condividere il link o tutto il testo, oppure aprire la pagina in un altro browser.
+Prosa non ti toglie mai la pagina. Un tocco sull'icona del libro mostra il sito così com'è fatto; un altro riporta il testo. Dal menu puoi anche condividere il link o tutto il testo, oppure aprire la pagina in un altro browser. Un sito che leggi spesso può aprirsi sempre come testo, o sempre come pagina originale.
+
+[Nella guida: modalità lettura e pagina originale →](guida.html#lettura-e-originale)
 
 ## Aspetto del testo
 
-Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sullo schermo; Atkinson Hyperlegible è pensato per chi vede poco. Il tema segue il telefono, oppure resta chiaro o scuro. Un sito che leggi spesso può aprirsi sempre come testo.
+Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sullo schermo; Atkinson Hyperlegible è pensato per chi vede poco. Il tema segue il telefono, oppure resta chiaro o scuro.
+
+[Nella guida: aspetto del testo →](guida.html#aspetto)
 
 ## Cartoline
 
 Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto: quadrata, 4:5 per un post o verticale per una storia. Salvala, mandala in una chat o condividila sui social. Come si fa: tieni il dito sulla frase per selezionarla e, nel menu che compare, tocca **Cartolina**, accanto a Copia e Condividi.
+
+[Nella guida: come si fa una cartolina →](guida.html#cartoline)
 
 ## Perché
 
@@ -50,4 +56,4 @@ Per ora la installi a mano da GitHub, il sito dove si trova il suo codice. Basta
 
 ---
 
-[Codice sorgente](https://github.com/aborruso/prosa) su GitHub, con licenza MIT. [English](../)
+[Codice sorgente](https://github.com/aborruso/prosa) su GitHub, con licenza MIT. Come si usa ogni funzione, passo per passo: la [guida a Prosa](guida.html). [English](../)

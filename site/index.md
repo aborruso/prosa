@@ -12,15 +12,21 @@ The same news article, opened from the same link. In a normal browser the whole 
 
 ## The original page, one tap away
 
-Prosa never takes the page away from you. One tap on the book icon shows the site as it was made; another brings the text back. From the menu you can also share the link or the whole text, or open the page in another browser.
+Prosa never takes the page away from you. One tap on the book icon shows the site as it was made; another brings the text back. From the menu you can also share the link or the whole text, or open the page in another browser. A site you read often can always open as text, or always as the original page.
+
+[In the guide: reading mode and original page →](guide.html#reading-and-original)
 
 ## Text appearance
 
-Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark. A site you read often can always open as text.
+Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark.
+
+[In the guide: text appearance →](guide.html#appearance)
 
 ## Quote cards
 
 Select a sentence and turn it into an image, with the title and the site underneath: square, 4:5 for a post or tall for a story. Save it, send it to a chat or share it on social media. How: touch and hold the sentence to select it, then tap **Quote card** in the menu that appears, next to Copy and Share.
+
+[In the guide: how to make a quote card →](guide.html#quote-cards)
 
 ## Why
 
@@ -50,4 +56,4 @@ For now you install it by hand from GitHub, the site where its code lives. It ta
 
 ---
 
-[Source code](https://github.com/aborruso/prosa) on GitHub, under the MIT licence. [Italiano](it/)
+[Source code](https://github.com/aborruso/prosa) on GitHub, under the MIT licence. How to use every feature, step by step: the [Prosa guide](guide.html). [Italiano](it/)

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Prosa guide | Prosa</title>
+  <meta name="description" content="How to use Prosa, step by step: default browser, reading mode and original page, sites that have an app, text appearance, quote cards, history, privacy.">
+  <link rel="canonical" href="https://aborruso.github.io/prosa/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Prosa">
+  <meta property="og:url" content="https://aborruso.github.io/prosa/guide.html">
+  <meta property="og:title" content="Prosa guide | Prosa">
+  <meta property="og:description" content="How to use Prosa, step by step: default browser, reading mode and original page, sites that have an app, text appearance, quote cards, history, privacy.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:image" content="https://aborruso.github.io/prosa/social-preview-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Prosa: the web, for reading. An Android browser that opens every page in reading mode.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="it" href="it/guida.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="skip" href="#content">Skip to content</a>
+    <nav aria-label="Site"><a href="./">Prosa home</a></nav>
+    <nav aria-label="Language"><a href="it/guida.html" hreflang="it" lang="it">Italiano</a></nav>
+  </header>
+
+  <main id="content">
+    <h1>Prosa guide</h1>
+    <p>How to use Prosa, one task per section, with the exact names of buttons and settings. It was tested on a Pixel phone with Prosa 0.5.2: on other phones the names of Android's settings can change a little. If Prosa is not on your phone yet, start with <a href="install.html">how to install it</a>.</p>
+    <p class="note">Sorry: the pictures of Android's own settings are in Italian, because the phone this guide was made on belongs to an Italian user. The text says what each setting does and gives its Italian name too.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        <li><a href="#default-browser">Default browser</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#reading-and-original">Reading and original page</a></li>
+        <li><a href="#sites-with-an-app">Sites that have an app</a></li>
+        <li><a href="#choices-per-site">Choices per site</a></li>
+        <li><a href="#appearance">Text appearance</a></li>
+        <li><a href="#quote-cards">Quote cards</a></li>
+        <li><a href="#history">History</a></li>
+        <li><a href="#menu">The menu</a></li>
+        <li><a href="#search">Search</a></li>
+        <li><a href="#files">Files</a></li>
+        <li><a href="#privacy">Privacy and site data</a></li>
+        <li><a href="#problems">When a page does not open</a></li>
+      </ul>
+    </nav>
+
+    <section id="default-browser">
+      <h2>Make it your default browser</h2>
+      <p>Prosa works best when the links you tap in a chat, an email or another app open in it. Open your phone's <strong>Settings</strong>, then <strong>Apps</strong>, <strong>Default apps</strong> and <strong>Browser app</strong> (in Italian <span lang="it">App</span>, <span lang="it">App predefinite</span>, <span lang="it">App browser</span>), and pick Prosa.</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-defaultapps-360.webp" srcset="img/guide-defaultapps-360.webp 360w, img/guide-defaultapps-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="573" loading="lazy"
+               alt="Android's settings, in Italian, Default apps (App predefinite): Prosa is chosen as the browser app (App browser).">
+          <figcaption>Android's settings, in Italian, with Prosa as the browser app.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <h2>How Prosa works</h2>
+      <p>Every page opens in <strong>reading mode</strong>: what is left is the article's text, laid out for reading, without menus, banners and cookie windows. At the bottom is the bar with the address, the book icon and the <strong>⋮</strong> menu. The book tells you what you are looking at:</p>
+      <ul>
+        <li><strong>filled, on green</strong>: reading mode is on;</li>
+        <li><strong>empty, with a green border</strong>: the original page, the site as it is made;</li>
+        <li><strong>grey</strong>: reading is not available for this page, and you see the original page.</li>
+      </ul>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-book-en-360.webp" srcset="img/guide-book-en-360.webp 360w, img/guide-book-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="195" loading="lazy"
+               alt="Prosa's bottom bar at three moments. First: the filled book on a green circle, reading mode on. Second: the book with a green border, original page. Third, on openstreetmap.org: the grey book, reading not available.">
+          <figcaption>The book in its three states: reading, original page, reading not available.</figcaption>
+        </figure>
+      </div>
+      <p>When the book is grey, tap it to find out why. There are three reasons:</p>
+      <ul>
+        <li>the page <strong>does not look like an article</strong>, for example a map or a site's front page: Prosa shows it as it is;</li>
+        <li>it is a <strong>subscriber-only article</strong>: Prosa does not get around paywalls, so it shows the original page;</li>
+        <li>the page <strong>asks for an answer about cookies</strong> before it lets you read: answer there, and Prosa switches to reading by itself.</li>
+      </ul>
+    </section>
+
+    <section id="reading-and-original">
+      <h2>Reading mode and original page</h2>
+      <p>One tap on the book shows the original page; another tap brings reading back. It helps, for example, when you miss a picture, a table or a form that reading left out.</p>
+      <p>If you want a site always shown the same way, choose its <strong>preferred view</strong>. There are two ways:</p>
+      <ul>
+        <li><strong>touch and hold the book</strong>: the view on your screen, reading or original page, becomes the site's. To remove it, touch and hold the book again;</li>
+        <li>from the <strong>⋮</strong> menu, tap <strong>Text appearance</strong>: at the bottom is <strong>Preferred view for</strong> and the site's name, with three choices, <strong>No preference</strong>, <strong>Reading</strong> and <strong>Original</strong>.</li>
+      </ul>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-preferred-en-360.webp" srcset="img/guide-preferred-en-360.webp 360w, img/guide-preferred-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="83" loading="lazy"
+               alt="The Preferred view for en.wikipedia.org row, with three buttons: No preference, selected, Reading and Original.">
+          <figcaption>The preferred view, at the bottom of Text appearance.</figcaption>
+        </figure>
+      </div>
+      <p>With <strong>No preference</strong> the site opens in reading mode, like every other. The chosen views are also listed in the <a href="#choices-per-site">choices per site</a>.</p>
+    </section>
+
+    <section id="sites-with-an-app">
+      <h2>Sites that have an app</h2>
+      <p>Some sites have an app, and Android knows that their links can open there. When you tap, in Prosa, a link to one of these sites, and the app is installed, Prosa asks you where to open it:</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-appchoice-en-360.webp" srcset="img/guide-appchoice-en-360.webp 360w, img/guide-appchoice-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="238" loading="lazy"
+               alt="Prosa asks: This link can open in the Notion app. Three buttons: Yes, always; No, read here; Just this once.">
+          <figcaption>The question, for a link to notion.so.</figcaption>
+        </figure>
+      </div>
+      <ul>
+        <li><strong>Yes, always</strong>: the link opens in the app, and so do the next links to the same site;</li>
+        <li><strong>Just this once</strong>: it opens in the app, and next time Prosa asks again;</li>
+        <li><strong>No, read here</strong>: you read it in Prosa, and so the next links to the same site.</li>
+      </ul>
+      <p>If you close the question with the Back button, you read the link in Prosa and next time Prosa asks again. You can change the choice in the <a href="#choices-per-site">choices per site</a>.</p>
+      <p>Sometimes a site's links, tapped in another app, go straight to the site's app without passing through Prosa. That happens when Android lets that app handle its site's links, and you change it in Android's settings: <strong>Settings</strong>, <strong>Apps</strong> (<span lang="it">App</span>), the site's app (if you do not see it, tap the item that shows all apps), then the page about opening links by default, <span lang="it">Apri per impostazione predefinita</span> on this phone. There, choose to open the app's web links in the browser (<span lang="it">Nel browser</span>) instead of in the app (<span lang="it">Nell'app</span>).</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-openbydefault-360.webp" srcset="img/guide-openbydefault-360.webp 360w, img/guide-openbydefault-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="359" loading="lazy"
+               alt="Android's settings for the LinkedIn app, in Italian, page Apri per impostazione predefinita: web links can open in the app (Nell'app, selected) or in the browser (Nel browser).">
+          <figcaption>Android's settings for an app, here LinkedIn, in Italian.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="choices-per-site">
+      <h2>Choices per site</h2>
+      <p>The choices you made for a single site are at the bottom of the <a href="#history">history</a>, in the <strong>Choices per site</strong> section. They are of two kinds, in four groups:</p>
+      <ul>
+        <li>where the links of <a href="#sites-with-an-app">sites that have an app</a> open: <strong>Open in the app</strong> and <strong>Open in Prosa</strong>;</li>
+        <li>the <a href="#reading-and-original">preferred view</a>: <strong>Open in the reading view</strong> and <strong>Open as the original page</strong>.</li>
+      </ul>
+      <p>To remove a choice, tap the <strong>✕</strong> next to the site. If you remove the app choice, Prosa asks again at the next link; if you remove the preferred view, the site opens in reading mode again. The section shows only when there is at least one choice.</p>
+    </section>
+
+    <section id="appearance">
+      <h2>Text appearance</h2>
+      <p>From the <strong>⋮</strong> menu, tap <strong>Text appearance</strong>. These settings apply to every site:</p>
+      <ul>
+        <li><strong>Size</strong>: <strong>A−</strong> and <strong>A+</strong> make the text smaller and larger;</li>
+        <li><strong>Typeface</strong>: <strong>Literata</strong>, made for long reading on screens, or <strong>Atkinson</strong>, that is Atkinson Hyperlegible, designed for people with low vision;</li>
+        <li><strong>Theme</strong>: <strong>System</strong> follows the phone, or <strong>Light</strong> or <strong>Dark</strong>.</li>
+      </ul>
+      <p>Below is the preferred view of the site you are reading: see <a href="#reading-and-original">reading mode and original page</a>.</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/appearance-en-360.webp" srcset="img/appearance-en-360.webp 360w, img/appearance-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="The Text appearance panel over Wikipedia's Lighthouse article: Size with A−, 19 and A+; Typeface Literata, selected, or Atkinson; Theme System, Light, selected, or Dark; at the bottom Preferred view for en.wikipedia.org with No preference, Reading and Original.">
+          <figcaption>The Text appearance panel.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="quote-cards">
+      <h2>Quote cards</h2>
+      <p>A quote card is a picture with a sentence from the article, its title and its site.</p>
+      <ol>
+        <li>Touch and hold a word to select it, then widen the selection by dragging the two handles.</li>
+        <li>In the menu that appears above the selection, tap <strong>Quote card</strong>, next to Copy and Share.</li>
+        <li>Choose the format, <strong>Square</strong>, <strong>Post 4:5</strong> or <strong>Story</strong>, and one of the three themes: dark, light or accent.</li>
+        <li>Tap <strong>Save</strong>, and you find it in Pictures › Prosa, or <strong>Share</strong>: the link to the article is added to the message.</li>
+      </ol>
+      <p>A quote card works best with one or two sentences; past 1000 characters it cannot be made. Quote card is also in other apps when you select text: there it is usually under the menu's three dots.</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-select-en-360.webp" srcset="img/guide-select-en-360.webp 360w, img/guide-select-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="303" loading="lazy"
+               alt="A word selected in the Lighthouse article and, above it, the menu: Traduci (Android's translate, in Italian), Copy, Quote card, Share and the three dots.">
+          <figcaption>The selection menu.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/card1-en-360.webp" srcset="img/card1-en-360.webp 360w, img/card1-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="The Quote card screen: the first sentence of the Lighthouse article in large italics, with the title and en.wikipedia.org below; the formats Square, Post 4:5 and Story; three circles for the themes; the Save and Share buttons.">
+          <figcaption>The Quote card screen.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="history">
+      <h2>History</h2>
+      <p>From the <strong>⋮</strong> menu, tap <strong>History</strong>. It lists the pages you opened, newest first; tap one to open it again.</p>
+      <ul>
+        <li><strong>Search</strong>: type in the <strong>Search by title or site</strong> field.</li>
+        <li><strong>Remove a page</strong>: touch and hold its entry. For 5 seconds you can still tap <strong>Undo</strong>.</li>
+        <li><strong>Clear everything</strong>: tap the bin at the top, <strong>Clear history</strong>, and confirm. It cannot be undone.</li>
+      </ul>
+      <p>History stays on your phone only, and entries older than 90 days are deleted automatically. At the bottom there are also <a href="#privacy">Clear cookies and site data</a> and the <a href="#choices-per-site">choices per site</a>.</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/guide-history-en-360.webp" srcset="img/guide-history-en-360.webp 360w, img/guide-history-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="Prosa's history filtered with the word wikipedia: Wikipedia entries in English and Italian, grouped under Today and Yesterday, each with title, site and time.">
+          <figcaption>History, with a search.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="menu">
+      <h2>The menu</h2>
+      <p>The <strong>⋮</strong> menu, right of the book, opens with the page's title and site, then:</p>
+      <ul>
+        <li><strong>History</strong>: see <a href="#history">history</a>;</li>
+        <li><strong>Share</strong>: sends the page's link;</li>
+        <li><strong>Share text</strong>: sends the article's whole text. It is active only in reading mode;</li>
+        <li><strong>Copy link</strong>: copies the page's address;</li>
+        <li><strong>Open in another browser</strong>: opens the page in another installed browser;</li>
+        <li><strong>Text appearance</strong>: see <a href="#appearance">text appearance</a>;</li>
+        <li><strong>About Prosa</strong>: what Prosa is, its version, typefaces and licences.</li>
+      </ul>
+      <div class="shots wide">
+        <figure>
+          <img src="img/menu-en-360.webp" srcset="img/menu-en-360.webp 360w, img/menu-en-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="Prosa's menu on an original page: History, Share, Share text (grey, not available), Copy link, Open in another browser, Text appearance, About Prosa.">
+          <figcaption>The menu, on an original page: Share text is grey.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="search">
+      <h2>Searching from the address bar</h2>
+      <p>Tap the address bar, where it says <strong>Search or type an address</strong>. If you type an address, Prosa opens the page; if you type other words, it searches them with DuckDuckGo.</p>
+    </section>
+
+    <section id="files">
+      <h2>Files and downloads</h2>
+      <p>Prosa shows only web pages. If a link leads to a file, for example a PDF, Prosa tells you and offers <strong>Download</strong>. When the download is finished, open the file from the notification.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy and site data</h2>
+      <p>Prosa has no account, no ads and no usage statistics. The article is extracted on the phone; history, settings and choices per site stay there. Only when you search from the bar does the search go through DuckDuckGo.</p>
+      <p>Sites, as in any browser, save cookies and other data: logins, answers to cookie windows. To clear them all, open <a href="#history">history</a> and, at the bottom, tap <strong>Clear cookies and site data</strong>. Prosa asks you to confirm: logins and cookie choices are forgotten, history stays.</p>
+    </section>
+
+    <section id="problems">
+      <h2>When a page does not open</h2>
+      <p>If a page stays empty or does not load, Prosa says so ("This page cannot be shown here" or "could not be opened") and offers <strong>Open in another browser</strong>. You can also do it at any time from the <strong>⋮</strong> menu.</p>
+      <p>If you see the original page instead of reading, tap the grey book: Prosa tells you why, as in <a href="#how-it-works">how Prosa works</a>. Prosa reads only what a site already shows to everyone: it does not get around paywalls or logins.</p>
+      <p>If something does not work as described here, you can report it on <a href="https://github.com/aborruso/prosa/issues">GitHub</a>.</p>
+    </section>
+
+    <p><a href="./">Prosa home</a></p>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/aborruso/prosa">Source code</a> on GitHub, under the MIT licence.</p>
+  </footer>
+  <dialog id="viewer" aria-label="Screenshot viewer" data-enlarge="Enlarge">
+    <div class="strip" tabindex="0" role="group" aria-label="Screenshots"></div>
+    <button type="button" class="step prev" aria-label="Previous screenshot">‹</button>
+    <button type="button" class="step next" aria-label="Next screenshot">›</button>
+    <button type="button" class="close" autofocus>Close</button>
+  </dialog>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

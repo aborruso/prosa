@@ -12,7 +12,7 @@ timestamp: 2026-12-06
 1. **Issue**, in English: what happens, why, and the proposed fix. Link the page that shows the problem, if it is public.
 2. **Branch** from `main`, named after the change (`fix/...`, `feature/...`).
 3. **Check on a phone** with a release build: see [Build and install](/build-and-install.md) and [Testing on a phone](/phone-testing.md). If a page fooled the reading view, add it to the [hard sites](/hard-sites.md).
-4. **Pull request** that closes the issue (`Fixes #n`), saying what was checked and how.
+4. **Pull request** that closes the issue (`Fixes #n`), saying what was checked and how. If the change alters a label, a setting or a screen that the [user guide](../site/guide.html) describes, the same pull request updates the guide, in Italian and in English: the text always, the screenshots only when the screen they show has changed. The description says "Guide: updated" or "Guide: unchanged".
 5. **Merge** only when the maintainer asks.
 6. **Release**, when asked: see below.
 
