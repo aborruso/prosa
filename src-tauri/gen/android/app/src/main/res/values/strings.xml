@@ -27,6 +27,7 @@
     <string name="page_failed">This page could not be opened. If you like, you can try it in another browser.</string>
     <string name="no_other_browser">No other browser is installed</string>
     <string name="no_app_for_link">No app can open this link</string>
+    <string name="no_camera_microphone">Prosa does not give sites the camera or microphone</string>
     <string name="choose_autofill">To get your saved passwords, choose an autofill service</string>
     <string name="choose">Choose</string>
     <string name="site_says">%1$s says</string>
