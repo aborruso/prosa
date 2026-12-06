@@ -1,6 +1,6 @@
-# Trial F-Droid build of Prosa's recipe (issues #48, #110): builds a release tag with `fdroid build` in F-Droid's
-# buildserver image, runs `fdroid checkupdates`, then checks with apksigcopier whether the signature of the APK published
-# on GitHub copies onto F-Droid's build. Runs only on the fdroid-trial branch.
+# Trial F-Droid build of Prosa's recipe (issues #48, #110): runs `fdroid checkupdates`, then builds a release tag with
+# `fdroid build` in F-Droid's buildserver image. With Binaries in the recipe, fdroid build itself compares its build with
+# the APK published on GitHub: "compared built binary to supplied reference binary successfully". Runs only on the fdroid-trial branch.
 name: F-Droid trial
 
 on:
@@ -33,27 +33,3 @@ jobs:
         run: |
           docker run --rm -v "$RUNNER_TEMP/fdroiddata:/fdroiddata" -w /fdroiddata \
             registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie bash trial-build.sh "$APP"
-      - name: Collect
-        if: always()
-        run: |
-          sudo chown -R "$(id -u)" "$RUNNER_TEMP/fdroiddata"
-          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name "io.github.aborruso.prosa_${APP#*:}.apk" | head -1)" fdroid.apk
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: fdroid-apk
-          path: fdroid.apk
-
-  compare:
-    needs: [fdroid]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v7
-      - name: The published APK
-        run: mkdir github-apk && curl -sSfL -o github-apk/github.apk "https://github.com/aborruso/prosa/releases/download/v$VERSION/Prosa-$VERSION.apk"
-      - name: Copy the signature onto F-Droid's build
-        run: |
-          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
-          pipx install apksigcopier
-          ls -l github-apk/github.apk fdroid-apk/fdroid.apk
-          apksigcopier compare github-apk/github.apk --unsigned fdroid-apk/fdroid.apk && echo "REPRODUCIBLE: the signature copies onto F-Droid's build"
