@@ -14,7 +14,7 @@ Repo: https://github.com/aborruso/prosa.git
 Builds:
   - versionName: 0.7.0
     versionCode: 7000
-    commit: 86f95c8640eb37c327cc5c55b8261b6a9fdb80bc
+    commit: 4a10c20a71face0a90f28cae5ced2e44eb485614
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup

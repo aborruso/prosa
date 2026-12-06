@@ -1,4 +1,4 @@
-# Trial F-Droid build of Prosa's recipe (issues #48, #110; now #184, adblock-rust): builds the same commit as the release workflow does (signed
+# Trial F-Droid build of Prosa's recipe (issues #48, #110, #184; now #191, adblock-rust with the lists): builds the same commit as the release workflow does (signed
 # with a throwaway key) and with `fdroid build` in F-Droid's buildserver image, then checks with apksigcopier whether the
 # signature copies onto F-Droid's build. Runs only on the fdroid-trial branch.
 name: F-Droid trial
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  COMMIT: 86f95c8640eb37c327cc5c55b8261b6a9fdb80bc
+  COMMIT: 4a10c20a71face0a90f28cae5ced2e44eb485614
   APP: io.github.aborruso.prosa:7000
 
 jobs:
