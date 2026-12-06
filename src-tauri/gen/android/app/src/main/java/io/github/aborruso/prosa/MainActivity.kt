@@ -10,6 +10,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.Manifest
 import android.content.pm.PackageManager
 import android.content.pm.verify.domain.DomainVerificationManager
 import android.content.pm.verify.domain.DomainVerificationUserState
@@ -50,6 +51,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.MimeTypeMap
@@ -145,6 +147,14 @@ class MainActivity : TauriActivity() {
     // A form's "Choose file": the files picked, or the photo or video just taken, go back to the page.
     private var fileChosen: ValueCallback<Array<Uri>>? = null
     private var photo: java.io.File? = null
+    /** A site allowed in Prosa waits here while Android asks for Prosa's own location permission. */
+    private var locationWaiting: Pair<String, GeolocationPermissions.Callback>? = null
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        val (origin, callback) = locationWaiting ?: return@registerForActivityResult
+        locationWaiting = null
+        callback.invoke(origin, granted.values.any { it }, false)
+    }
+
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
         val taken = photo?.takeIf { it.length() > 0 }?.let { FileProvider.getUriForFile(this, "$packageName.fileprovider", it) }
@@ -815,6 +825,15 @@ class MainActivity : TauriActivity() {
         }
     }
 
+    /** The site is allowed: give the location if Android lets Prosa have it, asking Android the first time. */
+    private fun giveLocation(origin: String, callback: GeolocationPermissions.Callback) {
+        val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (permissions.any { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) return callback.invoke(origin, true, false)
+        locationWaiting?.let { (waitingOrigin, waiting) -> waiting.invoke(waitingOrigin, false, false) }
+        locationWaiting = origin to callback
+        locationPermission.launch(permissions)
+    }
+
     /** A long press on a link opens a menu, as in Chrome (issue #161); on anything else the WebView does as before. */
     private fun linkMenu(view: WebView): Boolean {
         val hit = view.hitTestResult
@@ -1417,6 +1436,27 @@ class MainActivity : TauriActivity() {
                 setMessage(message).setView(box)
                     .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm(field.text.toString()) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+            }
+        }
+
+        // Location (issue #159): Prosa asks once per site and remembers the answer; the WebView remembers nothing.
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            val site = siteOf(origin) ?: return callback.invoke(origin, false, false)
+            when (prefs.locationAllowed(site)) {
+                true -> giveLocation(origin, callback)
+                false -> callback.invoke(origin, false, false)
+                null -> MaterialAlertDialogBuilder(this@MainActivity)
+                    .setMessage(getString(R.string.location_ask, site))
+                    .setNegativeButton(R.string.block) { _, _ ->
+                        prefs.setLocationAllowed(site, false)
+                        callback.invoke(origin, false, false)
+                    }
+                    .setPositiveButton(R.string.allow) { _, _ ->
+                        prefs.setLocationAllowed(site, true)
+                        giveLocation(origin, callback)
+                    }
+                    .setOnCancelListener { callback.invoke(origin, false, false) } // Back: no answer, nothing remembered
+                    .show()
             }
         }
 

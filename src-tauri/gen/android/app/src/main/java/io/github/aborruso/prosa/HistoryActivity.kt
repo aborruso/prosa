@@ -109,8 +109,21 @@ class HistoryActivity : AppCompatActivity() {
             setText(R.string.site_data_clear)
             textSize = 16f
             setTextColor(getColor(R.color.accent))
-            setPadding(dp(20), dp(12), dp(20), dp(24))
+            setPadding(dp(20), dp(12), dp(20), dp(12))
             setOnClickListener { confirmClearSites() }
+        }
+        val forgetPermissions = TextView(this).apply {
+            setText(R.string.site_permissions_forget)
+            textSize = 16f
+            setTextColor(getColor(R.color.accent))
+            setPadding(dp(20), dp(12), dp(20), dp(24))
+            setOnClickListener {
+                Prefs(this@HistoryActivity).forgetSitePermissions()
+                Snackbar.make(list, R.string.site_permissions_forgotten, Snackbar.LENGTH_SHORT)
+                    .setBackgroundTint(getColor(R.color.text))
+                    .setTextColor(getColor(R.color.bar))
+                    .show()
+            }
         }
         val appChoices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fillAppChoices(appChoices)
@@ -119,6 +132,7 @@ class HistoryActivity : AppCompatActivity() {
             adapter = this@HistoryActivity.adapter
             addFooterView(footer, null, false)
             addFooterView(clearSites, null, false)
+            addFooterView(forgetPermissions, null, false)
             addFooterView(appChoices, null, false)
             setOnItemClickListener { _, _, position, _ ->
                 (items.getOrNull(position) as? Visit)?.let {

@@ -75,6 +75,11 @@
     <string name="site_data_clear">Cancella cookie e dati dei siti</string>
     <string name="site_data_clear_confirm">Cancellare cookie e dati di tutti i siti? Accessi e scelte sui cookie verranno dimenticati; la cronologia resta.</string>
     <string name="site_data_cleared">Cookie e dati dei siti cancellati</string>
+    <string name="location_ask">%1$s vuole conoscere la tua posizione</string>
+    <string name="allow">Consenti</string>
+    <string name="block">Blocca</string>
+    <string name="site_permissions_forget">Dimentica i permessi dei siti</string>
+    <string name="site_permissions_forgotten">Permessi dei siti dimenticati: i siti chiederanno di nuovo</string>
     <string name="open_in_app">Questo link si può aprire nell\'app %1$s.</string>
     <string name="open_in_app_always">Sì, sempre</string>
     <string name="open_in_app_once">Solo questa volta</string>
