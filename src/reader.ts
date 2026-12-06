@@ -234,9 +234,29 @@ export function extractArticle(page: Document) {
   }
   dropLinkBlocks(copy);
   dropTitleTaglines(copy);
+  const standfirst = titleStandfirst(copy);
   dropTitleHeadings(copy);
-  return new Readability(copy, { maxElemsToParse: 30_000 }).parse();
+  const article = new Readability(copy, { maxElemsToParse: 30_000 }).parse();
+  if (article?.content && standfirst && !article.textContent?.replace(/\s+/g, ' ').includes(standfirst)) {
+    const lead = copy.createElement('p');
+    lead.textContent = standfirst;
+    article.content = lead.outerHTML + article.content;
+    article.textContent = `${standfirst}\n${article.textContent}`;
+  }
+  return article;
 }
+
+/**
+ * A standfirst is the paragraph right under the title. Some sites set it in the article's header, apart from the
+ * body, and Readability leaves the header out with it (artribune.com, issue #143). A short line is not one: a byline.
+ */
+function titleStandfirst(copy: Document) {
+  const next = copy.querySelector('h1')?.nextElementSibling;
+  const text = next?.tagName === 'P' ? next.textContent?.replace(/\s+/g, ' ').trim() ?? '' : '';
+  return text.length >= STANDFIRST_CHARS ? text : '';
+}
+
+const STANDFIRST_CHARS = 60;
 
 // The registrable domain (Public Suffix List, private entries too: foo.github.io is not bar.github.io);
 // IP addresses and localhost have none, so their exact host name stands in.
