@@ -64,6 +64,9 @@ import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.ServiceWorkerClient
+import android.webkit.ServiceWorkerController
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -209,6 +212,7 @@ class MainActivity : TauriActivity() {
     private var pageLoaded = false
     private var awaitingStart = false // a load was requested but its page has not started yet
     private var extractingRevision = -1
+    @Volatile private var loadingPage: String? = null // the site page whose requests are being checked for blocking
     private var failedRevision = -1 // the page of this revision did not load: nothing to extract from it
     private var failedBox: androidx.appcompat.app.AlertDialog? = null
     private val readerScroll = HashMap<String, Int>() // reader position (CSS px) of the pages left while reading
@@ -332,6 +336,12 @@ class MainActivity : TauriActivity() {
                     moveTaskToBack(true)
                 }
             }
+        })
+
+        Adblock.load(assets)
+        // Service workers fetch outside the WebViewClient: their requests are checked the same way.
+        ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
+            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = blocked(request)
         })
 
         // The connection is back: the page that did not load, if still on screen, loads again by itself (issue #147).
@@ -796,6 +806,13 @@ class MainActivity : TauriActivity() {
     /** Applies size, typeface and theme to the reader view without re-rendering it. */
     private fun pushPrefs() {
         if (readerReady) reader?.evaluateJavascript("lettura.style(${prefs.json()})", null)
+    }
+
+    /** An empty answer, which the page sees as a missing file, for a tracker, or an ad unless allowed on the site. */
+    private fun blocked(request: WebResourceRequest): WebResourceResponse? {
+        val page = loadingPage
+        val ads = page == null || !prefs.adsAllowed(page)
+        return if (Adblock.blocks(request, page, ads)) WebResourceResponse("text/plain", "utf-8", null) else null
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -1580,8 +1597,12 @@ class MainActivity : TauriActivity() {
             offerElsewhere(R.string.page_failed, request.url.toString(), retry = true)
         }
 
+        // Trackers always, ads unless allowed for the site (issue #191).
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = blocked(request)
+
         // Links, redirects and back/forward inside the site are internal navigation.
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            loadingPage = url
             closeFind()
             pageLoaded = false
             awaitingStart = false

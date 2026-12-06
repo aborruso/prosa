@@ -65,14 +65,14 @@ Prosa is free software, released under the [MIT licence](LICENSE). The libraries
 
 Prosa is an Android app made with [Tauri](https://tauri.app/) 2. It holds two web views:
 
-- **The site view**, a native Android WebView, loads the page you opened, as any browser does. It is what you see on the original page.
+- **The site view**, a native Android WebView, loads the page you opened, as any browser does. It is what you see on the original page. Each request it makes is checked against filter lists, with [adblock-rust](https://github.com/brave/adblock-rust) in Rust (`src-tauri/src/lib.rs`, called from `Adblock`): trackers are always blocked, ads unless allowed for the site. The lists ship inside the app, in `assets/adblock/` with their sources and licences.
 - **The reading view**, Tauri's own web view, shows only a local page that ships with the app (`src/`, TypeScript built with Vite). A small rule in Rust (`src-tauri/src/lib.rs`) keeps it from loading anything else.
 
 When a page has loaded in the site view, the app injects into it an extraction script (`src/extract.ts`, built into `extract.js`). On a copy of the page, Readability finds the article; the script also recognises consent walls and the paywalls a page declares in its structured data. The article goes back to the app, which hands it to the reading view: there DOMPurify cleans it, tldts tells which links lead to another site, and the text is set in Literata or Atkinson Hyperlegible Next.
 
 Everything else is native Android code in Kotlin (`src-tauri/gen/android/app/src/main/java/io/github/aborruso/prosa/`): navigation and the book button (`MainActivity`, `Navigation`), the history in an SQLite database on the phone (`HistoryDb`), text settings and per-site choices (`Prefs`), and quote cards, drawn as images (`CartolinaActivity`, `Card`). Material Components provides menus and dialogs; *Share text* turns the article into Markdown with Turndown.
 
-Tests run with `npm test` (Node and jsdom) and, on live sites, `npm run sites` (headless Chrome). Building and installing are described in [docs/build-and-install.md](docs/build-and-install.md).
+Tests run with `npm test` (Node and jsdom), `cargo test` in `src-tauri` (the filter lists against known requests) and, on live sites, `npm run sites` (headless Chrome). Building and installing are described in [docs/build-and-install.md](docs/build-and-install.md).
 
 ## Thanks
 
