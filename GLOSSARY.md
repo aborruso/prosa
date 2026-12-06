@@ -33,3 +33,9 @@ _Avoid_: cookie wall, consent banner
 **Subscriber-only page**:
 A page whose site does not send the article's text to people who are not subscribers. Prosa shows the **Original page**. A page that declares itself for subscribers but sends the whole text to everyone is not one.
 _Avoid_: paywalled page, premium article
+
+## Being a default browser
+
+**Everyday browser behaviour**:
+What a person expects from any browser they make their default, beyond reading: downloading a file, calling a number they tap, attaching a file to a form, playing a video full screen. Prosa is measured against Chrome on the same phone. It is not a reading feature, and it does not include what Prosa leaves out on purpose, such as tabs or bookmarks.
+_Avoid_: basic features, standard features
