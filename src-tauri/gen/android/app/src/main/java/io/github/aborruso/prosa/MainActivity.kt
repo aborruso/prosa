@@ -53,6 +53,7 @@ import android.webkit.CookieManager
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.MimeTypeMap
+import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
@@ -1302,6 +1303,21 @@ class MainActivity : TauriActivity() {
             fileChosen = callback
             chooseFiles(params)
             return true
+        }
+
+        // Prosa gives sites no camera and no microphone (issue #160): say so, once per page, and offer another browser.
+        private var mediaRefused = -1
+
+        override fun onPermissionRequest(request: PermissionRequest) {
+            request.deny()
+            val media = setOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE, PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+            if (request.resources.none { it in media } || mediaRefused == nav.revision) return
+            mediaRefused = nav.revision
+            val page = nav.url ?: return
+            Snackbar.make(bar, R.string.no_camera_microphone, EXPLAIN_MS).setAnchorView(bar)
+                .setAction(R.string.open_elsewhere) { openElsewhere(page) }
+                .apply { view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4 }
+                .show()
         }
 
         override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean {
