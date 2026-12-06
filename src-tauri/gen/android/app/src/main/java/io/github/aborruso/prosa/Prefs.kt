@@ -41,6 +41,11 @@ class Prefs(context: Context) {
         get() = store.getString("cardFormat", "square")!!
         set(value) = store.edit().putString("cardFormat", value).apply()
 
+    /** The message about choosing an autofill service has been shown (issue #156). */
+    var autofillSuggested: Boolean
+        get() = store.getBoolean("autofillHint", false)
+        set(value) = store.edit().putBoolean("autofillHint", value).apply()
+
     /** Last quote card theme: "dark", "light" or "accent"; null until one is chosen. */
     var cardTheme: String?
         get() = store.getString("cardTheme", null)

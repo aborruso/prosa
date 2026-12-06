@@ -23,6 +23,7 @@ import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.print.PrintManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -44,7 +45,9 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.autofill.AutofillManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.JsPromptResult
@@ -154,6 +157,7 @@ class MainActivity : TauriActivity() {
     }
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var site: WebView
+    private var autofillWaiting = false
     private lateinit var urlBar: EditText
     private lateinit var toggle: ImageButton
     private lateinit var menu: ImageButton
@@ -200,7 +204,13 @@ class MainActivity : TauriActivity() {
         night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         io.execute { history.prune(System.currentTimeMillis()) }
 
-        site = WebView(this).apply {
+        site = object : WebView(this) {
+            override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? =
+                super.onCreateInputConnection(outAttrs).also {
+                    val variation = outAttrs.inputType and android.text.InputType.TYPE_MASK_VARIATION
+                    if (variation == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) post { suggestAutofill() }
+                }
+        }.apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = SiteClient()
@@ -384,6 +394,7 @@ class MainActivity : TauriActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, 0)
             bar.setPadding(dp(12).toInt(), dp(10).toInt(), dp(12).toInt(), dp(10).toInt() + bars.bottom)
+            if (autofillWaiting && insets.isVisible(WindowInsetsCompat.Type.ime())) bar.post { suggestAutofill() }
             WindowInsetsCompat.CONSUMED
         }
         super.setContentView(root)
@@ -953,6 +964,22 @@ class MainActivity : TauriActivity() {
                 explain(if (result == "true") R.string.reader_paywalled else R.string.reader_not_article)
             }
         }
+    }
+
+    /** Once: with no autofill service, the WebView has nowhere to get saved passwords from (issue #156). */
+    private fun suggestAutofill() {
+        if (prefs.autofillSuggested || getSystemService(AutofillManager::class.java)?.isEnabled != false) return
+        // Above the keyboard: shown before it opens, the message would stay behind it.
+        autofillWaiting = ViewCompat.getRootWindowInsets(bar)?.isVisible(WindowInsetsCompat.Type.ime()) != true
+        if (autofillWaiting) return
+        prefs.autofillSuggested = true
+        Snackbar.make(bar, R.string.choose_autofill, EXPLAIN_MS).setAnchorView(bar).setAction(R.string.choose) {
+            val setting = if (Build.VERSION.SDK_INT >= 34)
+                Intent(Settings.ACTION_CREDENTIAL_PROVIDER, Uri.parse("package:$packageName")) else Intent(Settings.ACTION_SETTINGS)
+            try { startActivity(setting) } catch (_: ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }.apply {
+            view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
+        }.show()
     }
 
     private fun explain(message: Int) {
