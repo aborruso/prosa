@@ -9,6 +9,17 @@ const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i pilo
 const CONSENT_TEXT = '<p>Noi e terze parti selezionate utilizziamo cookie o tecnologie simili per finalità tecniche e, con il tuo consenso, anche per altre finalità di misurazione, pubblicità e personalizzazione dei contenuti.</p>'.repeat(6);
 const page = (banner) => new JSDOM(`<html><head><title>La cena dei piloti</title></head><body>${banner}${ARTICLE}</body></html>`, { url: 'https://example.test/sport/cena' }).window.document;
 
+test('a page that requires Trusted Types still gives its article (issue #200)', () => {
+  // As on lemonde.fr: a string assigned to innerHTML throws. A short article makes Readability try again, and a
+  // placeholder with its real image in <noscript> makes it unwrap that image.
+  const doc = page('<p><img class="lazy"><noscript><img src="https://example.test/cena.jpg" alt="La cena"></noscript></p>');
+  const { Element } = doc.defaultView;
+  const { get } = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(Element.prototype, 'innerHTML', { get, set() { throw new TypeError("This document requires 'TrustedHTML' assignment."); } });
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /banchetto di fine stagione/);
+});
+
 test('consent banners are left out of the article', () => {
   const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<button>Continua senza accettare</button><button>Accetta</button></div>`);
   const article = extractArticle(doc);

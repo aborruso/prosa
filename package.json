@@ -5,6 +5,7 @@
   "version": "0.7.0",
   "type": "module",
   "scripts": {
+    "postinstall": "patch-package",
     "dev": "vite",
     "build": "tsc && vite build && vite build -c vite.extract.config.ts && node scripts/licenses.mjs",
     "filter-lists": "node scripts/filter-lists.mjs",
@@ -25,6 +26,7 @@
     "@tauri-apps/cli": "^2",
     "@types/turndown": "^5.0.6",
     "jsdom": "^29.1.1",
+    "patch-package": "^8.0.1",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
   }
