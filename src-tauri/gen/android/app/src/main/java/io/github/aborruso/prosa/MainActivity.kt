@@ -223,6 +223,7 @@ class MainActivity : TauriActivity() {
             webChromeClient = SiteChrome()
             setDownloadListener { url, agent, disposition, type, _ -> fileReached(url, agent, disposition, type) }
             setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
+            setOnLongClickListener { linkMenu(this) }
         }
         allowZoom(site)
         urlBar = EditText(this).apply {
@@ -342,6 +343,7 @@ class MainActivity : TauriActivity() {
         reader = webView
         allowZoom(webView)
         webView.setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
+        webView.setOnLongClickListener { linkMenu(webView) }
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
         WebViewCompat.addWebMessageListener(webView, "letturaNative", setOf(READER_ORIGIN)) { _, message, _, isMainFrame, _ ->
             val data = message.data
@@ -810,6 +812,35 @@ class MainActivity : TauriActivity() {
             fallback?.let { open(it, Origin.INTERNAL) }
                 ?: Snackbar.make(bar, R.string.no_app_for_link, Snackbar.LENGTH_SHORT).setAnchorView(bar).show()
         }
+    }
+
+    /** A long press on a link opens a menu, as in Chrome (issue #161); on anything else the WebView does as before. */
+    private fun linkMenu(view: WebView): Boolean {
+        val hit = view.hitTestResult
+        when (hit.type) {
+            // A linked image: the hit gives the image's address, the link comes from the focused node.
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> view.requestFocusNodeHref(
+                Handler(Looper.getMainLooper()) { message -> message.data.getString("url")?.let { showLinkMenu(it) }; true }.obtainMessage()
+            )
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(hit.extra ?: return false)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun showLinkMenu(link: String) {
+        if (Uri.parse(link).scheme?.lowercase().let { it == null || it in UNSAFE_SCHEMES }) return
+        val web = webUrl(link)
+        val actions = listOfNotNull(
+            R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) },
+            R.string.copy_link to { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", link)) },
+            R.string.share_link to { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null)) },
+            web?.let { R.string.open_elsewhere to { openElsewhere(it) } },
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(link)
+            .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which -> actions[which].second() }
+            .show()
     }
 
     private fun load(url: String, origin: Origin) {
