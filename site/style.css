@@ -104,6 +104,8 @@ body > header { display: flex; justify-content: space-between; gap: 1rem; paddin
 /* The guide: fewer, larger screenshots, side by side only when there is room. */
 .shots.wide { grid-template-columns: repeat(auto-fit, minmax(14rem, 20rem)); }
 .shots figure { margin: 0; }
+/* A wide, low crop of a screen: as wide as the text, readable without zooming. */
+.crop img { inline-size: 100%; block-size: auto; border: 1px solid var(--border); border-radius: 1rem; }
 .shots img {
   inline-size: 100%;
   block-size: auto;
