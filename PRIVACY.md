@@ -21,7 +21,7 @@ Articles are extracted on the phone, with Mozilla's [Readability](https://github
 
 ## Permissions
 
-Prosa asks for Internet access, to load pages. It asks Android for the location only when a site asks for it and you allow that site: the location then goes to that site, as in any browser.
+Prosa asks for Internet access, to load pages, and to know whether the phone is connected, to load again a page that did not load when the connection comes back. It asks Android for the location only when a site asks for it and you allow that site: the location then goes to that site, as in any browser.
 
 ## Contact
 
