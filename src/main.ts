@@ -44,7 +44,12 @@ function style(prefs: Prefs) {
     // "domain · author · date · N min read", from the rendered text at 200 words a minute; author and date only when
     // the page gives them, the date written in the interface language.
     const words = (body.textContent ?? '').split(/\s+/).filter(Boolean).length;
-    const date = new Date(article.published ?? '');
+    // A date without a time (2026-12-05) is a calendar day: written as it is, not moved to the local time zone.
+    const published = article.published ?? '';
+    const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(published);
+    const date = new Date(published);
+    // No line break inside the date or the reading time; the author may wrap.
+    const together = (value: string) => value.replace(/ /g, ' ');
     const domain = new URL(article.url).hostname.replace(/^www\./, '');
     // A byline that is only the site's name (balarm.it) repeats the domain.
     const letters = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -54,8 +59,9 @@ function style(prefs: Prefs) {
     meta.textContent = [
       domain,
       letters(byline) === letters(domain) ? '' : byline,
-      isNaN(date.getTime()) ? '' : date.toLocaleDateString(italian ? 'it' : 'en', { day: 'numeric', month: 'long', year: 'numeric' }),
-      `${Math.max(1, Math.ceil(words / 200))} ${text.minutes}`,
+      isNaN(date.getTime()) ? '' : together(date.toLocaleDateString(italian ? 'it' : 'en',
+        { day: 'numeric', month: 'long', year: 'numeric', timeZone: dayOnly ? 'UTC' : undefined })),
+      together(`${Math.max(1, Math.ceil(words / 200))} ${text.minutes}`),
     ].filter(Boolean).join(' · ');
     main.classList.remove('start');
     main.replaceChildren(title, meta, body);
