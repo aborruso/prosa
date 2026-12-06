@@ -56,8 +56,52 @@ export function isStillLoading(page: Document) {
  */
 const PREVIEW_WORDS = 400;
 
+/**
+ * Some sites declare every page not free, short free articles too (ilfattoquotidiano.it). A short article is whole
+ * when the page says which part is for subscribers (hasPart with a cssSelector), shows that part, and the extracted
+ * text covers the article's declared text (articleBody). The declared text is only a yardstick, never shown. A
+ * preview without that declaration stays a preview, even when its articleBody is the preview itself (repubblica.it).
+ */
+const WHOLE_SHARE = 0.9;
+
 export function isSubscriberPreview(page: Document, text: string) {
-  return isPaywalled(page) && text.split(/\s+/).filter(Boolean).length < PREVIEW_WORDS;
+  const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
+  if (!isPaywalled(page) || words(text) >= PREVIEW_WORDS) return false;
+  return !declaredArticles(page).some((article) => {
+    const body = typeof article.articleBody === 'string' ? words(article.articleBody) : 0;
+    return body > 0 && words(text) >= WHOLE_SHARE * body && showsGatedPart(page, article.hasPart);
+  });
+}
+
+/** The objects of the page's structured data that declare an articleBody. */
+function declaredArticles(page: Document): Record<string, unknown>[] {
+  const found: Record<string, unknown>[] = [];
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === 'object') {
+      if ('articleBody' in value) found.push(value as Record<string, unknown>);
+      Object.values(value).forEach(visit);
+    }
+  };
+  for (const script of page.querySelectorAll('script[type="application/ld+json"]')) {
+    try { visit(JSON.parse(script.textContent ?? '')); } catch { /* not valid JSON: nothing declared */ }
+  }
+  return found;
+}
+
+/** Whether the part the page declares for subscribers is on the page, with text, and not hidden. */
+function showsGatedPart(page: Document, parts: unknown) {
+  const view = page.defaultView;
+  return [parts].flat().some((part) => {
+    const selector = (part as { cssSelector?: unknown } | null)?.cssSelector;
+    if (typeof selector !== 'string') return false;
+    let elements: Element[];
+    try { elements = [...page.querySelectorAll(selector)]; } catch { return false; }
+    return elements.some((element) => {
+      const style = view?.getComputedStyle(element);
+      return !!element.textContent?.trim() && style?.display !== 'none' && style?.visibility !== 'hidden';
+    });
+  });
 }
 
 export function isPaywalled(page: Document) {
