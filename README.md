@@ -84,6 +84,12 @@ Prosa stands on the work of the people who write and maintain these libraries. T
 - [tldts](https://github.com/remusao/tldts): tells which site a link belongs to, from the Public Suffix List.
 - [Turndown](https://github.com/mixmark-io/turndown): turns the article into Markdown, to share its text.
 - [Material Components for Android](https://github.com/material-components/material-components-android), by Google: menus, dialogs and messages.
+- [adblock-rust](https://github.com/brave/adblock-rust), by Brave: checks each request a page makes against the filter lists.
+
+And to the people who write and update the filter lists that block trackers and ads:
+
+- [The EasyList authors](https://easylist.to/): EasyList, EasyPrivacy and EasyList Italy.
+- [uBlock Origin](https://github.com/uBlockOrigin/uAssets), by Raymond Hill and its contributors: uBlock filters, Privacy and Unbreak.
 
 And to the designers of the open typefaces (SIL Open Font License) Prosa is set in:
 
