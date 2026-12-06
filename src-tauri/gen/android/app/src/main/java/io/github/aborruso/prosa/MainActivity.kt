@@ -21,6 +21,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
+import android.print.PrintManager
 import android.provider.MediaStore
 import android.os.Build
 import android.os.Bundle
@@ -514,6 +515,10 @@ class MainActivity : TauriActivity() {
             dialog.dismiss()
             openElsewhere(page)
         }
+        action(box, R.drawable.ic_print, R.string.print, url != null && nav.view != PageView.LOADING) {
+            dialog.dismiss()
+            print()
+        }
         divider(box)
         action(box, R.drawable.ic_text_size, R.string.text_appearance, true, R.drawable.ic_chevron_right) {
             fillAppearance(dialog, box, back)
@@ -717,6 +722,13 @@ class MainActivity : TauriActivity() {
         awaitingStart = true
         site.loadUrl(url)
         update()
+    }
+
+    /** Android printing, Save as PDF included: the article as Prosa shows it in the reading view, else the page. */
+    private fun print() {
+        val view = visibleView() ?: return
+        val name = site.title?.takeIf { it.isNotBlank() } ?: getString(R.string.app_name)
+        (getSystemService(PRINT_SERVICE) as PrintManager).print(name, view.createPrintDocumentAdapter(name), null)
     }
 
     /** The article being read as plain text, for an AI app or any other: title, link, and the text in Markdown. */
