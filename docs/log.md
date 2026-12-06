@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: release APKs carry a build provenance attestation, checked with `gh attestation verify` (#102).
 * **Update**: [Workflow](/workflow.md): release notes end with the signing certificate's SHA-256 fingerprint (#101).
 
 ## 2026-12-05

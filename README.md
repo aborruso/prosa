@@ -47,7 +47,11 @@ Every version of Prosa is signed with the same key, and Android installs an upda
 - **On the phone**: an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier) compares the installed app (`io.github.aborruso.prosa`) with this fingerprint.
 - **On a computer**: `apksigner verify --print-certs Prosa-<version>.apk` (Android SDK build tools) prints it as `Signer #1 certificate SHA-256 digest`.
 
-GitHub also shows the SHA-256 of each file next to it on the Releases page.
+GitHub also shows the SHA-256 of each file next to it on the Releases page. For versions after 0.4.0, you can also check that the APK was built by this repository's public workflow, from the tagged code, with the [GitHub CLI](https://cli.github.com/):
+
+```
+gh attestation verify Prosa-<version>.apk -R aborruso/prosa
+```
 
 ## Who made it
 
