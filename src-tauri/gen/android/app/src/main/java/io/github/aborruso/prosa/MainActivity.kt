@@ -3,6 +3,7 @@ package io.github.aborruso.prosa
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.DownloadManager
+import android.app.SearchManager
 import android.app.assist.AssistContent
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -413,17 +414,37 @@ class MainActivity : TauriActivity() {
 
     // Quote card is a system text action, so Android files it under the three dots, often last. In Prosa's own
     // selection menu it moves to the first row: same intent, so the WebView still fills in the selected text.
+    // The WebView's Web search moves there too: same id, so the WebView still handles it, and startActivity below
+    // keeps the search in Prosa (issue #205).
     override fun onActionModeStarted(mode: ActionMode) {
         super.onActionModeStarted(mode)
         val menu = mode.menu
-        val card = (0 until menu.size()).map { menu.getItem(it) }
-            .firstOrNull { it.intent?.component?.className == CartolinaActivity::class.java.name } ?: return
-        card.isVisible = false
-        menu.add(card.groupId, card.itemId, menu.getItem(1).order, card.title).apply {
-            intent = card.intent
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        val items = (0 until menu.size()).map { menu.getItem(it) }
+        val card = items.firstOrNull { it.intent?.component?.className == CartolinaActivity::class.java.name }
+        val search = items.firstOrNull { entryName(it.itemId) == "select_action_menu_web_search" }
+        if (card == null && search == null) return
+        val order = menu.getItem(1).order
+        for (item in listOfNotNull(card, search)) {
+            item.isVisible = false
+            menu.add(item.groupId, item.itemId, order, item.title).apply {
+                intent = item.intent
+                setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            }
         }
         mode.invalidateContentRect()
+    }
+
+    /** The name of a resource id, or null: the WebView's menu ids are its own, known only by name. */
+    private fun entryName(id: Int) = runCatching { resources.getResourceEntryName(id) }.getOrNull()
+
+    // The WebView's Web search would open the phone's search app: Prosa searches the selected text itself, as from
+    // the address bar, in place of the page (issue #205).
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        if (intent.action == Intent.ACTION_WEB_SEARCH) {
+            val url = intent.getStringExtra(SearchManager.QUERY)?.let { searchUrl(it) }?.let { webUrl(it) }
+            if (url != null) return open(url, Origin.INTERNAL)
+        }
+        super.startActivity(intent, options)
     }
 
     // Tauri creates its WebView (the reader view) before loading the local page.
