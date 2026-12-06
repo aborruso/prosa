@@ -32,9 +32,11 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
+import android.view.ActionMode
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
+import android.view.MenuItem
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -253,6 +255,21 @@ class MainActivity : TauriActivity() {
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
         nav.url?.let { outContent.webUri = Uri.parse(it) }
+    }
+
+    // Quote card is a system text action, so Android files it under the three dots, often last. In Prosa's own
+    // selection menu it moves to the first row: same intent, so the WebView still fills in the selected text.
+    override fun onActionModeStarted(mode: ActionMode) {
+        super.onActionModeStarted(mode)
+        val menu = mode.menu
+        val card = (0 until menu.size()).map { menu.getItem(it) }
+            .firstOrNull { it.intent?.component?.className == CartolinaActivity::class.java.name } ?: return
+        card.isVisible = false
+        menu.add(card.groupId, card.itemId, menu.getItem(1).order, card.title).apply {
+            intent = card.intent
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        }
+        mode.invalidateContentRect()
     }
 
     // Tauri creates its WebView (the reader view) before loading the local page.
