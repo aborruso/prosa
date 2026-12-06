@@ -206,6 +206,7 @@ rounded:
 The main building blocks of the interface. Sizes and states are detailed in [design/SPEC.md](design/SPEC.md).
 
 - **Bottom bar:** address field (pill, lock icon, the domain in ink and the path in stone), reading button, menu button. A 2dp progress line in the accent runs along its top edge while reading.
+- **Images button:** a 48dp button to the left of the reading button, with an image icon. Hidden images (the default): no background, icon with a diagonal line. Shown: solid teal circle, no line. One global preference, not per article.
 - **Reading button:** a 48dp circle with an open-book icon. Solid teal when reading mode is on; outlined in teal on the original page; outlined in the border colour, with a stone icon, when the page cannot be read.
 - **Menu sheet:** a bottom sheet with the current page at the top, then one action per row with a 24dp stone icon. Its second level, Text appearance, replaces the content of the same sheet instead of stacking a new one.
 - **Chips:** segmented choices (size, typeface, theme, card format); the selected one is solid teal.
