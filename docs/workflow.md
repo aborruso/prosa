@@ -22,7 +22,7 @@ timestamp: 2026-12-06
 1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`. In `tauri.conf.json` also bump `bundle.android.versionCode`, as `major*1000000 + minor*1000 + patch` (0.5.2 → 5002): F-Droid reads it to notice new versions.
    Write the F-Droid changelog for the new versionCode, in English and Italian, at most 500 characters each: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `fastlane/metadata/android/it/changelogs/<versionCode>.txt`. Same plain words as the release notes.
 2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
-3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes.
+3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes. If it fails while Gradle downloads plugins with "429 Too Many Requests" from Maven Central, run it again (`gh run rerun <id>`): it happened with 0.8.0, and the rerun passed.
 4. Replace the generated notes (`gh release edit v<version> --notes-file ...`) with a text for the people who use Prosa, not for developers: plain words, what changes for them.
    - **What's new**: the new features, each in a short paragraph.
    - **Fixes**: what works better now, as the reader sees it.

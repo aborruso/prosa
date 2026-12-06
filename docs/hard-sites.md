@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-05
+timestamp: 2026-12-07
 ---
 
 # What it is
@@ -38,6 +38,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | A paragraph of 140+ characters with a class an ad script gave it (`-ad-`) | Kept: Readability would drop it as an ad | #81 |
 | An `h1` equal to the page's title, or to its start before a separator | Left out: the reading view shows the title above the text | #85 |
 | A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
+| The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
+| The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
 
 # Schema
 
@@ -58,5 +60,5 @@ Each line says `ok` or `FAIL`, the expected and the actual result, and the page.
 
 # Limits
 
-- Live sites change, and some block robots: run it by hand, not in CI.
+- Live sites change, and some block robots: run it by hand, not in CI. wsj.com answers headless Chrome and curl with a bot check (DataDome), so it is not in `test/sites.json`.
 - Headless Chrome starts with a fresh profile and no consent given, so it meets consent banners that a phone may no longer show. A `FAIL` here is a lead to check on a phone, not a verdict.

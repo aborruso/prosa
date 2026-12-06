@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-07
+* **Update**: README, PRIVACY.md: blocking, images and searching selected text; [Hard sites](/hard-sites.md): Trusted Types (#200) and text that arrives after loading (#206); [Testing on a phone](/phone-testing.md): timing a page's text, bot checks; [Workflow](/workflow.md): rerun the APK workflow after a Maven Central 429.
+
 ## 2026-12-06
 * **Update**: tapping the grey book extracts again from the page already loaded, so an article whose text arrived after the page loaded (wsj.com) opens in reading; otherwise the reason, as before (#206).
 * **Update**: the selection menu's Web search moves to the first row and searches with DuckDuckGo in Prosa, in place of the page, instead of the phone's search app (#205).
