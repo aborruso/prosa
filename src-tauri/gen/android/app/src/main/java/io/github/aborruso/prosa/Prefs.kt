@@ -36,6 +36,11 @@ class Prefs(context: Context) {
         get() = store.getString("theme", "system")!!
         set(value) { store.edit().putString("theme", value).apply(); applyTheme() }
 
+    /** The reading view shows the article's images: one choice for every site, off by default (issue #189). */
+    var showImages: Boolean
+        get() = store.getBoolean("images", false)
+        set(value) = store.edit().putBoolean("images", value).apply()
+
     /** Last quote card format: "square", "post" or "story". */
     var cardFormat: String
         get() = store.getString("cardFormat", "square")!!
@@ -114,5 +119,5 @@ class Prefs(context: Context) {
     /** Every answer given to sites, so that they ask again. */
     fun forgetSitePermissions() = store.edit().apply { store.all.keys.filter { it.startsWith("location:") }.forEach { remove(it) } }.apply()
 
-    fun json(): String = JSONObject().put("size", size).put("font", font).put("theme", theme).toString()
+    fun json(): String = JSONObject().put("size", size).put("font", font).put("theme", theme).put("images", showImages).toString()
 }

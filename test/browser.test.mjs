@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { imageUrls } from '../src/images.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -34,6 +35,57 @@ test('captions of images go with the images; captions of tables and code stay (i
     <figure><pre><code>x = 1</code></pre><figcaption>Codice di esempio</figcaption></figure><p>testo</p>`, 'https://example.test/a', target);
   assert.deepEqual([...target.querySelectorAll('figcaption')].map((c) => c.textContent), ['Tabella dei fari', 'Codice di esempio']);
   assert.doesNotMatch(target.textContent, /Punta Imperatore/);
+});
+
+test('with images on, an allowed https image stays with its text alternative and caption (issue #189)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<figure><img src="/faro.jpg" alt="Il faro" width="800" height="600"><figcaption>Il Faro</figcaption></figure><p>testo</p>`,
+    'https://example.test/a', target, ' (altro sito)', ['https://example.test/faro.jpg']);
+  const image = target.querySelector('img');
+  assert.equal(image.getAttribute('src'), 'https://example.test/faro.jpg');
+  assert.equal(image.getAttribute('alt'), 'Il faro');
+  assert.equal(image.getAttribute('loading'), 'lazy');
+  assert.equal(target.querySelector('figcaption').textContent, 'Il Faro');
+});
+
+test('with images on, images not allowed, not https or tracking pixels go with their captions (issue #189)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  const allowed = ['https://x.test/ok.jpg', 'https://x.test/pixel.gif', 'http://x.test/plain.jpg', 'https://x.test/big.jpg'];
+  renderArticle(`<figure><img src="https://x.test/tracker.gif"><figcaption>Uno</figcaption></figure>
+    <figure><img src="http://x.test/plain.jpg"><figcaption>Due</figcaption></figure>
+    <figure><img src="https://x.test/pixel.gif" width="1" height="1"><figcaption>Tre</figcaption></figure>
+    <figure><img src="data:image/png;base64,AAAA"><figcaption>Quattro</figcaption></figure>
+    <picture><source srcset="https://x.test/big.jpg 2x, https://ads.test/a.jpg 1x"><img src="https://x.test/ok.jpg" srcset="https://x.test/ok.jpg 1x, https://ads.test/b.jpg 2x"></picture>
+    <p>testo</p>`, 'https://x.test/a', target, ' (altro sito)', allowed);
+  assert.equal(target.querySelectorAll('figcaption').length, 0);
+  assert.deepEqual([...target.querySelectorAll('img')].map((i) => i.getAttribute('src')), ['https://x.test/ok.jpg']);
+  assert.equal(target.querySelector('img').hasAttribute('srcset'), false);
+  assert.equal(target.querySelector('source'), null);
+});
+
+test('a srcset written without spaces after its commas cannot slip an address past the check (issue #189)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle('<p><img src="https://x.test/ok.jpg" srcset="https://x.test/ok.jpg 1x,https://ads.test/b.jpg 2x">testo</p>',
+    'https://x.test/a', target, ' (altro sito)', ['https://x.test/ok.jpg']);
+  assert.equal(target.querySelector('img').hasAttribute('srcset'), false);
+  const { window: page } = new JSDOM('<div><img srcset="https://x.test/1.jpg 1x,https://x.test/2.jpg 2x"></div>');
+  assert.deepEqual(imageUrls(page.document.querySelector('div'), 'https://x.test/p'), ['https://x.test/1.jpg', 'https://x.test/2.jpg']);
+});
+
+test('with images off, no image is shown even when allowed (issue #189)', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle('<p><img src="https://x.test/ok.jpg" alt="foto">testo</p>', 'https://x.test/a', target);
+  assert.equal(target.querySelector('img'), null);
+});
+
+test('the image addresses of an article: src and srcset, resolved against the page (issue #189)', () => {
+  const { window } = new JSDOM('<div><img src="/a.jpg" srcset="/a.jpg 1x, https://cdn.test/a-2x.jpg 2x"><picture><source srcset="https://cdn.test/b.webp"></picture></div>');
+  assert.deepEqual(imageUrls(window.document.querySelector('div'), 'https://x.test/p'),
+    ['https://x.test/a.jpg', 'https://cdn.test/a-2x.jpg', 'https://cdn.test/b.webp']);
 });
 
 test('a consent wall that asks to subscribe is recognised', () => {

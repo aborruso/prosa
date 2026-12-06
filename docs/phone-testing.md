@@ -67,7 +67,8 @@ Taps at fixed coordinates land on whatever is on screen. Twice they opened an ad
 Public pages used for the site and the guide, so that new screenshots show the same thing:
 
 - **A commercial article**, with trackers and ads to block: [Delivery robots are learning sidewalk manners](https://www.foxnews.com/tech/delivery-robots-learning-sidewalk-manners) (Fox News). It is the "before" in Chrome and the "after" in Prosa on the home page, and the menu with the count of blocked trackers and ads in the guide.
-- **Wikipedia**, for the reading view and the original page: [Faro](https://it.wikipedia.org/wiki/Faro) in Italian.
+- **Wikipedia**, for the reading view, the original page and the appearance panel: [Faro](https://it.wikipedia.org/wiki/Faro) in Italian, [Lighthouse](https://en.wikipedia.org/wiki/Lighthouse) in English. A preferred view already set on the site shows as a check on the book: remove it for the screenshots, then put it back.
+- **A page that cannot be read**, for the grey book: [OpenStreetMap](https://www.openstreetmap.org/).
 
 # Privacy
 

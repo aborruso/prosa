@@ -16,7 +16,7 @@ Prosa non ti toglie mai la pagina. Un tocco sull'icona del libro mostra il sito 
 
 [Nella guida: modalità lettura e pagina originale →](guida.html#lettura-e-originale)
 
-## Aspetto del testo
+## Aspetto della lettura
 
 Scegli la dimensione, il carattere e il tema. Literata è fatto per leggere sullo schermo; Atkinson Hyperlegible è pensato per chi vede poco. Il tema segue il telefono, oppure resta chiaro o scuro.
 

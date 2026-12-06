@@ -1,3 +1,4 @@
+import { imageUrls } from './images';
 import { toMarkdown } from './markdown';
 import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader';
 
@@ -9,7 +10,17 @@ export function extract() {
   if (!mayBeArticle(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
-  return { title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
+  return { images: images(article.content), title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
+}
+
+// The image addresses, for the native side to check before the reading view may load them (issue #189). A document of
+// its own parses the HTML without loading anything; a page that allows only Trusted Types refuses it: then no images.
+function images(html: string) {
+  try {
+    return imageUrls(new DOMParser().parseFromString(html, 'text/html').body, location.href);
+  } catch {
+    return [];
+  }
 }
 
 // Some consent managers (Sourcepoint) add their wall after the page has loaded: the native side asks again.

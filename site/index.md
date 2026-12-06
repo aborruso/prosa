@@ -16,7 +16,7 @@ Prosa never takes the page away from you. One tap on the book icon shows the sit
 
 [In the guide: reading mode and original page →](guide.html#reading-and-original)
 
-## Text appearance
+## Reading appearance
 
 Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark.
 
