@@ -87,3 +87,9 @@ main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display
 .tagline { font-family: "Literata", Georgia, serif; font-style: italic; font-size: 20px; color: var(--quote); margin: 0 0 0.75rem; }
 .help { font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; }
 .help + .help { margin-top: 0.75rem; }
+
+/* On paper and in a PDF the article is always dark on light, whatever the theme on screen (issue #163). */
+@media print {
+  :root, :root.dark, :root:not(.light) { --bg: #FFFFFF; --text: #22201C; --muted: #6B665D; --quote: #3D3A34;
+    --code-bg: #F1EEE7; --border: #E2DDD3; --accent: #1E6A61; color-scheme: light; }
+}
