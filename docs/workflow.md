@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/aborruso/prosa
 tags: [github, release]
-timestamp: 2026-12-05
+timestamp: 2026-12-06
 ---
 
 # Steps
@@ -37,4 +37,13 @@ timestamp: 2026-12-05
 
 - No code that gets around paywalls or logins.
 - The signing key and its password never enter the repository.
+- Every page of the site meets WCAG 2.2 level AA. Before merging a change to `site/`, check at least:
+  - `lang` on the page, and on any passage in another language;
+  - one `h1`, and headings in order without skipping levels;
+  - a text alternative for every image that says what it shows; an empty `alt` only for decoration;
+  - text contrast of at least 4.5:1, and 3:1 for large text and for icons and borders that carry meaning;
+  - links that make sense on their own;
+  - everything usable with the keyboard, with a visible focus;
+  - readable at 200% zoom and at 320 px width, without scrolling sideways;
+  - no information given only by colour.
 - A change to `rust-toolchain.toml`, to the NDK, to `RUSTFLAGS` or to the signing in `apk.yml` waits for a reproducible trial build: see [F-Droid](/fdroid.md).
