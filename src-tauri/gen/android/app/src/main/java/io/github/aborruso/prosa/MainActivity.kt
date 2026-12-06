@@ -90,6 +90,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
+private val GUIDE_PAGES = setOf("https://aborruso.github.io/prosa/guide.html", "https://aborruso.github.io/prosa/it/guida.html")
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val LOADING_RETRY_MS = 500L // the document was still loading when the page reported itself finished
 private const val WALL_CHECKS = 10 // one a second after the article is shown
@@ -138,7 +139,8 @@ class MainActivity : TauriActivity() {
     }
 
     private val prefs by lazy { Prefs(this) }
-    private val nav = Navigation { prefs.preferredView(it) }
+    // The guide's reading view loses its contents list: it opens as the original page, unless the person chose (issue #135).
+    private val nav = Navigation { prefs.preferredView(it) ?: (if (it.substringBefore('#') in GUIDE_PAGES) Mode.ORIGINAL else null) }
     private val history by lazy { HistoryDb(this) }
     private val io = Executors.newSingleThreadExecutor() // history reads and writes, never on the main thread
     // An entry tapped in the history opens like a link from another app; a search is redone in the current theme.
