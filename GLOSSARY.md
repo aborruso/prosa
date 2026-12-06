@@ -43,3 +43,17 @@ _Avoid_: paywalled page, premium article
 **Everyday browser behaviour**:
 What a person expects from any browser they make their default, beyond reading: downloading a file, calling a number they tap, attaching a file to a form, playing a video full screen. Prosa is measured against Chrome on the same phone. It is not a reading feature, and it does not include what Prosa leaves out on purpose, such as tabs or bookmarks.
 _Avoid_: basic features, standard features
+
+## Ads and trackers
+
+**Tracker**:
+An address a page loads only to follow the person across sites or count their visits: analytics, pixels, fingerprinting scripts. Prosa never loads one, on any page and in both views, with no exception per site.
+_Avoid_: tracking script, spyware
+
+**Ad**:
+An address a page loads only to show advertising. Prosa does not load it unless the person turned ad blocking off for that site.
+_Avoid_: banner, sponsored content
+
+**Blocked request**:
+A request a page makes to a **Tracker** or an **Ad**, which Prosa does not let leave the phone.
+_Avoid_: adblock, filtered request
