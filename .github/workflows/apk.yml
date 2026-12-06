@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILD_TOOLS: 36.0.0
+      NDK_VERSION: 30.0.16248370
+      # The cargo home is written into the native library: a fixed name makes it the same here and on F-Droid.
+      RUSTFLAGS: --remap-path-prefix=/home/runner/.cargo=/cargo
     steps:
       - uses: actions/checkout@v7
 
@@ -29,9 +32,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
+      # The toolchain pinned in rust-toolchain.toml, with its Android target.
+      - name: Rust
+        run: rustup toolchain install && rustc -V
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -40,9 +43,10 @@ jobs:
       - name: Android SDK packages
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;$BUILD_TOOLS"
-          # The NDK already on the runner: installing another one asks to accept Google's licence.
-          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
-          grep Pkg.Revision "$ANDROID_NDK_LATEST_HOME/source.properties"
+          # The pinned NDK, already on the runner: installing another one asks to accept Google's licence.
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          test -d "$ndk" || { echo "NDK $NDK_VERSION is not on the runner"; exit 1; }
+          echo "NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
       - run: npm ci
 
@@ -62,8 +66,10 @@ jobs:
           tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/prosa.jks"
           apk="Prosa-${GITHUB_REF_NAME#v}.apk"
-          "$tools/zipalign" -f -p 4 src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk "$apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/prosa.jks" --ks-key-alias prosa --ks-pass env:KEYSTORE_PASSWORD "$apk"
+          # Signed as Gradle aligned it, without zipalign: F-Droid copies this signature onto its own build of the
+          # same source, which must match byte for byte (ADR 0001).
+          "$tools/apksigner" sign --alignment-preserved --ks "$RUNNER_TEMP/prosa.jks" --ks-key-alias prosa --ks-pass env:KEYSTORE_PASSWORD \
+            --in src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk --out "$apk"
           "$tools/apksigner" verify --print-certs "$apk"
           rm "$RUNNER_TEMP/prosa.jks"
           echo "APK=$apk" >> "$GITHUB_ENV"
