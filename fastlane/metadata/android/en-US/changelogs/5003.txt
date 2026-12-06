@@ -1,0 +1,1 @@
+Articles whose site cuts the title in the data it gives search engines now show the whole title (startupitalia.eu). The standfirst under the title, when the site sets it apart from the text, is no longer left out (artribune.com).

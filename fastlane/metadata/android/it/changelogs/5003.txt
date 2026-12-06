@@ -1,0 +1,1 @@
+Negli articoli dei siti che tagliano il titolo nei dati per i motori di ricerca, ora il titolo compare intero (startupitalia.eu). Il sommario sotto il titolo, quando il sito lo tiene separato dal testo, non viene più perso (artribune.com).
