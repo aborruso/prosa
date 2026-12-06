@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-06
+* **Update**: [Workflow](/workflow.md): release notes end with the signing certificate's SHA-256 fingerprint (#101).
+
 ## 2026-12-05
 * **Creation**: [Before and after](/before-after.md): compare the extraction of `main` and of a branch on the same pages with `scripts/compare.mjs`.
 * **Update**: [Testing on a phone](/phone-testing.md): looking inside Prosa's WebView with a debugging build that is never committed; release builds' preferences cannot be read with adb.
