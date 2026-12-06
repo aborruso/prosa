@@ -60,7 +60,7 @@
     <string name="previous_result">Risultato precedente</string>
     <string name="next_result">Risultato successivo</string>
     <string name="close_find">Chiudi Trova nella pagina</string>
-    <string name="text_appearance">Aspetto del testo</string>
+    <string name="text_appearance">Aspetto della lettura</string>
     <string name="text_size">Dimensione</string>
     <string name="text_smaller">Testo più piccolo</string>
     <string name="text_larger">Testo più grande</string>
@@ -136,4 +136,14 @@
     <string name="card_saved">Salvata in Immagini › Prosa</string>
     <string name="card_too_long">Una cartolina funziona meglio con una o due frasi</string>
     <string name="card_link_note">Il link all\'articolo viene aggiunto al messaggio</string>
+    <!-- Images in the reading view, and the bar while typing (issue #189, design Phase 8) -->
+    <string name="images">Immagini</string>
+    <string name="images_shown">visibili</string>
+    <string name="images_hidden">nascoste</string>
+    <string name="images_unavailable">non disponibile</string>
+    <string name="images_toast_shown">Immagini visibili</string>
+    <string name="images_toast_hidden">Immagini nascoste</string>
+    <string name="images_in_article">Immagini nell\'articolo</string>
+    <string name="images_note">Nascoste: in lettura restano solo testo, tabelle e codice.</string>
+    <string name="clear_text">Cancella il testo</string>
 </resources>

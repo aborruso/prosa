@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-06
+* **Update**: images in the reading view, as an option (#189): the image addresses are checked with the filter lists by the native side before the reading view may load them; the reading view's CSP allows `img-src 'self' https:`.
 * **Update**: [Workflow](/workflow.md): refreshing the filter lists with `npm run filter-lists`, at most a month before a release, and a line in the release notes when they changed (#193).
 * **Update**: [Testing on a phone](/phone-testing.md): the public pages used for the site's and the guide's screenshots, with their URLs (#192).
 * **Update**: [Workflow](/workflow.md): a pull request that changes what the user guide describes updates the guide too, and says "Guide: updated" or "Guide: unchanged" (#123, #134).

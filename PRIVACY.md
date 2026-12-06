@@ -5,7 +5,7 @@ Prosa is an Android browser that shows web pages in reading mode. It has no acco
 ## What stays on your phone
 
 - **History**: title, address and time of the pages you open. Entries older than 90 days delete themselves; you can remove them one by one or all at once from the History menu.
-- **Preferences**: text size and typeface, theme, the view you choose for each site (reading view or original page), the sites where you allowed ads, your answer to each site that asked for your location, and the format and theme of the last quote card.
+- **Preferences**: text size and typeface, theme, whether images are shown in reading mode, the view you choose for each site (reading view or original page), the sites where you allowed ads, your answer to each site that asked for your location, and the format and theme of the last quote card.
 - **Quote cards**: the ones you save go to Pictures › Prosa; the ones you share go through a temporary copy, deleted after 24 hours.
 - **Site data**: like any browser, Android's WebView keeps cookies, cache and data of the sites you visit.
 
@@ -14,6 +14,10 @@ Articles are extracted on the phone, with Mozilla's [Readability](https://github
 ## Trackers and ads
 
 On every page it loads, in reading mode and on the original page, Prosa blocks the requests a page makes to trackers, always, and to ads, unless you allowed them for that site. Each request is checked on the phone against filter lists that ship inside the app (EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists); they change only with new versions of the app, and Prosa contacts no one to get them or to check a request.
+
+## Images in reading mode
+
+By default the reading view downloads nothing from the network. If you turn on images (off by default), it downloads the article's images from the addresses the page gives. Before that, Prosa checks each address against the same filter lists and leaves out tiny images that only count visits. These requests are checked by address, not one by one as on the original page: an image that redirects elsewhere is not checked again. The images are sent without the article's address (no `Referer`).
 
 ## What leaves your phone
 

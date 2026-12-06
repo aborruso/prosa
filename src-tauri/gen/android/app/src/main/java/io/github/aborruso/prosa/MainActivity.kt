@@ -187,6 +187,9 @@ class MainActivity : TauriActivity() {
     private var autofillWaiting = false
     private lateinit var urlBar: EditText
     private lateinit var toggle: ImageButton
+    private lateinit var imagesButton: ImageButton // images on or off in the reading view (issue #189)
+    private lateinit var clearButton: ImageButton // × inside the address while typing
+    private lateinit var cancelButton: TextView // "Cancel" beside the address while typing
     private lateinit var menu: ImageButton
     private lateinit var findRow: LinearLayout
     private lateinit var findField: EditText
@@ -257,7 +260,14 @@ class MainActivity : TauriActivity() {
             setOnLongClickListener { linkMenu(this) }
         }
         allowZoom(site)
-        urlBar = EditText(this).apply {
+        urlBar = object : EditText(this) {
+            // Back while typing gives up the typing, as Cancel does; the keyboard would otherwise take it.
+            override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+                if (keyCode != KeyEvent.KEYCODE_BACK || !hasFocus()) return super.onKeyPreIme(keyCode, event)
+                if (event.action == KeyEvent.ACTION_UP) cancelTyping()
+                return true
+            }
+        }.apply {
             hint = getString(R.string.address_hint)
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -273,6 +283,7 @@ class MainActivity : TauriActivity() {
             // Full URL, all selected, while editing; the short form otherwise.
             setOnFocusChangeListener { _, hasFocus ->
                 background = addressBackground(hasFocus)
+                typing(hasFocus)
                 if (hasFocus) {
                     // On search results the searched text comes back, ready to be corrected.
                     setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(R.drawable.ic_search), null, null, null)
@@ -294,6 +305,38 @@ class MainActivity : TauriActivity() {
                 }
             }
             setOnLongClickListener { togglePreferredView() }
+        }
+
+        imagesButton = ImageButton(this).apply {
+            setOnClickListener {
+                prefs.showImages = !prefs.showImages
+                styleImages()
+                pushPrefs()
+                Snackbar.make(bar, if (prefs.showImages) R.string.images_toast_shown else R.string.images_toast_hidden, Snackbar.LENGTH_SHORT).setAnchorView(bar).show()
+            }
+        }
+        clearButton = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_close)
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            setPadding(dp(14).toInt(), dp(14).toInt(), dp(14).toInt(), dp(14).toInt()) // a 20dp icon in a 48dp target
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = getString(R.string.clear_text)
+            visibility = View.GONE
+            setOnClickListener { urlBar.setText("") }
+        }
+        cancelButton = TextView(this).apply {
+            text = getString(R.string.cancel)
+            textSize = 16f
+            typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+            gravity = Gravity.CENTER
+            setPadding(dp(8).toInt(), 0, dp(8).toInt(), 0)
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            visibility = View.GONE
+            setOnClickListener { cancelTyping() }
         }
 
         menu = ImageButton(this).apply {
@@ -329,7 +372,8 @@ class MainActivity : TauriActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (finding != null) closeFind()
+                if (urlBar.hasFocus()) cancelTyping()
+                else if (finding != null) closeFind()
                 else if (site.canGoBack()) {
                     goingBack = true
                     site.goBack()
@@ -435,6 +479,9 @@ class MainActivity : TauriActivity() {
         bar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(urlBar, LinearLayout.LayoutParams(0, control, 1f))
+            addView(clearButton, LinearLayout.LayoutParams(control, control).apply { marginStart = -control })
+            addView(cancelButton, LinearLayout.LayoutParams(WRAP_CONTENT, control).apply { marginStart = gap })
+            addView(imagesButton, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
             addView(toggle, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
             addView(menu, LinearLayout.LayoutParams(control, control).apply { marginStart = gap })
         }
@@ -507,6 +554,8 @@ class MainActivity : TauriActivity() {
         findField.background = addressBackground(true)
         findCount.setTextColor(getColor(R.color.textMuted))
         findButtons.forEach { it.imageTintList = ColorStateList.valueOf(getColor(R.color.text)) }
+        clearButton.imageTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
+        cancelButton.setTextColor(getColor(R.color.accent))
         toTop.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
         toTop.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -535,7 +584,7 @@ class MainActivity : TauriActivity() {
             if (view == finding && findField.text.isNotEmpty())
                 findCount.text = getString(R.string.find_count, if (total == 0) 0 else active + 1, total)
         }
-        listOf(urlBar, toggle, menu).forEach { it.visibility = View.GONE }
+        listOf(urlBar, imagesButton, toggle, menu).forEach { it.visibility = View.GONE }
         findRow.visibility = View.VISIBLE
         findField.requestFocus()
         (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(findField, 0)
@@ -558,7 +607,22 @@ class MainActivity : TauriActivity() {
         findCount.text = ""
         (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(findField.windowToken, 0)
         findRow.visibility = View.GONE
-        listOf(urlBar, toggle, menu).forEach { it.visibility = View.VISIBLE }
+        listOf(urlBar, imagesButton, toggle, menu).forEach { it.visibility = View.VISIBLE }
+    }
+
+    /** While typing an address only the field, its × and Cancel stay in the bar (design 8.5). */
+    private fun typing(on: Boolean) {
+        if (!::bar.isInitialized || finding != null) return
+        android.transition.TransitionManager.beginDelayedTransition(bar, android.transition.AutoTransition().setDuration(150))
+        listOf(imagesButton, toggle, menu).forEach { it.visibility = if (on) View.GONE else View.VISIBLE }
+        listOf(clearButton, cancelButton).forEach { it.visibility = if (on) View.VISIBLE else View.GONE }
+        urlBar.setPaddingRelative(px(16), 0, px(if (on) 48 else 16), 0) // room for the ×
+    }
+
+    /** Cancel, Back or leaving the field: the previous address and the buttons come back, the keyboard goes. */
+    private fun cancelTyping() {
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(urlBar.windowToken, 0)
+        urlBar.clearFocus()
     }
 
     /** Pill behind the address; a 2dp accent ring while typing. */
@@ -761,6 +825,15 @@ class MainActivity : TauriActivity() {
         section(box, R.string.theme)
         val themes = listOf("system" to getString(R.string.theme_system), "light" to getString(R.string.theme_light), "dark" to getString(R.string.theme_dark))
         choices(box, themes, prefs.theme) { prefs.theme = it; pushPrefs() }
+
+        section(box, R.string.images_in_article)
+        val pictures = listOf(R.string.images_hidden, R.string.images_shown).map { getString(it).replaceFirstChar(Char::uppercase) }
+        choices(box, listOf("false" to pictures[0], "true" to pictures[1]), "${prefs.showImages}") {
+            prefs.showImages = it == "true"
+            styleImages()
+            pushPrefs()
+        }
+        box.addView(label(getString(R.string.images_note), 14f, R.color.textMuted).apply { setPadding(0, px(8), 0, 0) })
 
         // Per site, so not for search results, nor without a page.
         val url = nav.url
@@ -1082,7 +1155,27 @@ class MainActivity : TauriActivity() {
     }
 
     /** Reader/original button: filled while reading, outlined on the original page, grey when reading is unavailable. */
+    /** Hidden: no background and a diagonal line; shown: a solid circle. Disabled where there is no article (design 8.2). */
+    private fun styleImages() {
+        val on = prefs.showImages
+        val available = nav.view == PageView.READER
+        imagesButton.setImageResource(if (on) R.drawable.ic_images else R.drawable.ic_images_off)
+        imagesButton.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.accent)) } else null
+        imagesButton.imageTintList = ColorStateList.valueOf(getColor(if (on) R.color.onAccent else R.color.text))
+        imagesButton.isEnabled = available // still focusable, so the state is spoken
+        imagesButton.isFocusable = true
+        imagesButton.alpha = if (available) 1f else 0.4f
+        imagesButton.isSelected = on
+        imagesButton.contentDescription = getString(R.string.images)
+        ViewCompat.setStateDescription(imagesButton, getString(when {
+            !available -> R.string.images_unavailable
+            on -> R.string.images_shown
+            else -> R.string.images_hidden
+        }))
+    }
+
     private fun styleToggle() {
+        styleImages()
         val accent = getColor(R.color.accent)
         val reading = nav.view != PageView.ORIGINAL
         val unavailable = nav.view == PageView.ORIGINAL && nav.mode == Mode.READER
@@ -1403,7 +1496,7 @@ class MainActivity : TauriActivity() {
             val found = json != null && json.startsWith("{")
             if (nav.finishExtraction(revision, found)) {
                 if (found) {
-                    article = json
+                    article = withAllowedImages(json)
                     val url = nav.url
                     val extracted = JSONObject(json)
                     val title = extracted.optString("title")
@@ -1419,6 +1512,16 @@ class MainActivity : TauriActivity() {
                 else site.evaluateJavascript(wallScript) { if (it == "true") watchForAnswer(revision, ANSWER_CHECKS) }
             }
         }
+    }
+
+    /** The extracted article with the image addresses the reading view may load, checked by blocking (issue #189). */
+    private fun withAllowedImages(json: String): String {
+        val extracted = JSONObject(json)
+        val page = extracted.optString("url")
+        val found = extracted.optJSONArray("images") ?: JSONArray()
+        val urls = (0 until found.length()).map { found.getString(it) }
+        extracted.remove("images")
+        return extracted.put("allowedImages", JSONArray(Adblock.allowedImages(urls, page, !prefs.adsAllowed(page)))).toString()
     }
 
     /** Checks once a second, for a while, whether a consent wall appeared behind the article being read. */

@@ -1,8 +1,8 @@
 import './styles.css';
 import { renderArticle } from './reader';
 
-type Article = { title: string; content: string; url: string; lang?: string; dir?: string; byline?: string; published?: string };
-type Prefs = { size: number; font: string; theme: string };
+type Article = { title: string; content: string; url: string; allowedImages?: string[]; lang?: string; dir?: string; byline?: string; published?: string };
+type Prefs = { size: number; font: string; theme: string; images: boolean };
 // Injected by MainActivity only into this local page (origin http://tauri.localhost).
 declare const letturaNative: { postMessage(message: string): void } | undefined;
 
@@ -18,8 +18,20 @@ main.querySelector('.help')!.textContent = text.help;
 main.querySelector('.limits')!.textContent = text.limits;
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
+let shown: { article: Article; prefs: Prefs } | null = null; // the article on screen
+
 /** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */
 function style(prefs: Prefs) {
+  // Images turned on or off: the article is drawn again, at the same paragraph (issue #189).
+  if (shown && shown.prefs.images !== prefs.images) {
+    const blocks = [...main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')];
+    const at = blocks.findIndex((block) => block.getBoundingClientRect().bottom > 0);
+    lettura.show(shown.article, prefs);
+    const again = main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')[at];
+    if (at > 0 && again) scrollTo(0, scrollY + again.getBoundingClientRect().top);
+    return;
+  }
+  if (shown) shown.prefs = prefs;
   const root = document.documentElement;
   root.style.setProperty('--size', `${prefs.size}px`);
   root.style.setProperty('--font-text', prefs.font === 'atkinson' ? 'var(--font-ui)' : '"Literata", Georgia, serif');
@@ -27,14 +39,16 @@ function style(prefs: Prefs) {
   root.classList.toggle('dark', prefs.theme === 'dark');
 }
 
-(window as unknown as { lettura: object }).lettura = {
+const lettura = {
   style,
   show(article: Article, prefs: Prefs, scrollY = 0) {
+    shown = null;
     style(prefs);
+    shown = { article, prefs };
     const title = document.createElement('h1');
     title.textContent = article.title;
     const body = document.createElement('article');
-    renderArticle(article.content, article.url, body, text.otherSite);
+    renderArticle(article.content, article.url, body, text.otherSite, prefs.images ? article.allowedImages ?? [] : undefined);
     // The article's own language and direction, for hyphenation, screen readers and right-to-left scripts; the meta
     // line stays in the interface language.
     for (const element of [title, body]) {
@@ -69,12 +83,14 @@ function style(prefs: Prefs) {
     scrollTo(0, scrollY); // where the reader left it, when coming back
   },
   loading() {
+    shown = null;
     const note = document.createElement('p');
     note.textContent = text.loading;
     main.classList.remove('start');
     main.replaceChildren(note);
   },
 };
+(window as unknown as { lettura: object }).lettura = lettura;
 
 // Article links never navigate this view: the native side opens them in the site view.
 document.addEventListener('click', (event) => {

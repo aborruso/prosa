@@ -52,6 +52,15 @@ object Adblock {
     }
 
     /**
+     * The image addresses of an article that the reading view may load (issue #189): those blocking lets through, as an
+     * image of `page`. The reading view's requests are not checked one by one: it is Tauri's WebView.
+     */
+    fun allowedImages(urls: List<String>, page: String, blockAds: Boolean): List<String> {
+        if (!ready.await(5, TimeUnit.SECONDS)) return emptyList()
+        return urls.filter { it.startsWith("https:") && check(it, page, "image", blockAds) == NONE }
+    }
+
+    /**
      * The request type for the filters' options ($script, $image...): from the Accept header, then the extension. The
      * WebView does not pass Sec-Fetch-Dest to shouldInterceptRequest (checked on a Pixel, 2026-12-06).
      */
