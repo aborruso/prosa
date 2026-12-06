@@ -21,6 +21,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
+import android.provider.MediaStore
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -49,6 +50,7 @@ import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
+import android.webkit.ValueCallback
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebChromeClient
@@ -66,6 +68,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.animation.doOnEnd
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.WindowInsetsCompat
@@ -133,6 +136,20 @@ class MainActivity : TauriActivity() {
     private val historyScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val url = result.data?.getStringExtra(EXTRA_URL) ?: return@registerForActivityResult
         webUrl(searchQuery(url)?.let { searchUrl(it) } ?: url)?.let { open(it, Origin.EXTERNAL) }
+    }
+    // A form's "Choose file": the files picked, or the photo or video just taken, go back to the page.
+    private var fileChosen: ValueCallback<Array<Uri>>? = null
+    private var photo: java.io.File? = null
+    private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        val taken = photo?.takeIf { it.length() > 0 }?.let { FileProvider.getUriForFile(this, "$packageName.fileprovider", it) }
+        val picked = if (result.resultCode != RESULT_OK) null
+            else data?.clipData?.let { clip -> Array(clip.itemCount) { clip.getItemAt(it).uri } }
+                ?: data?.data?.let { arrayOf(it) }
+                ?: taken?.let { arrayOf(it) }
+        fileChosen?.onReceiveValue(picked)
+        fileChosen = null
+        photo = null
     }
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var site: WebView
@@ -1155,6 +1172,37 @@ class MainActivity : TauriActivity() {
      * Only while the original page is on screen: behind the reading view they close by themselves, as they did
      * with no WebChromeClient. From a page's second dialog the person can stop the rest, until the page changes.
      */
+    /**
+     * Camera, Video and Files, as in Chrome: the files the page accepts, several when it allows it.
+     * Photos and videos go through the phone's camera app, so Prosa needs no camera permission.
+     */
+    private fun chooseFiles(params: WebChromeClient.FileChooserParams) {
+        val types = params.acceptTypes.flatMap { it.split(',') }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+            .map { if (it.startsWith('.')) MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.substring(1)) ?: "*/*" else it }
+            .distinct()
+        val any = types.isEmpty() || "*/*" in types
+        val files = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+        if (!any) files.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+        val cameras = mutableListOf<Intent>()
+        if (any || types.any { it.startsWith("image/") }) {
+            val file = java.io.File(java.io.File(cacheDir, "camera").apply { mkdirs() }, "photo-${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            photo = file
+            cameras += Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri).apply {
+                clipData = ClipData.newRawUri(null, uri) // carries the write grant through the chooser
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        if (any || types.any { it.startsWith("video/") }) cameras += Intent(MediaStore.ACTION_VIDEO_CAPTURE)
+        try {
+            filePicker.launch(Intent.createChooser(files, null).putExtra(Intent.EXTRA_INITIAL_INTENTS, cameras.toTypedArray()))
+        } catch (_: ActivityNotFoundException) {
+            fileChosen?.onReceiveValue(null)
+            fileChosen = null
+        }
+    }
+
     private inner class SiteChrome : WebChromeClient() {
         private var page: String? = null
         private var shown = 0
@@ -1208,6 +1256,13 @@ class MainActivity : TauriActivity() {
                     .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm(field.text.toString()) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
             }
+        }
+
+        override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            fileChosen?.onReceiveValue(null)
+            fileChosen = callback
+            chooseFiles(params)
+            return true
         }
 
         override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean {
