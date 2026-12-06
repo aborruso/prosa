@@ -142,6 +142,16 @@ test('a section collapsed under its heading by the page style is kept (Wikipedia
   assert.match(article.textContent, /construction of lighthouses/);
 });
 
+test('a heading the page hides right after the title stays out, also when it follows a heading (ilsole24ore.com, issue #146)', () => {
+  const prose = '<p>Nuovo attacco hacker perpetrato da un agente autonomo, che ha provato a entrare nei sistemi di un’altra azienda di intelligenza artificiale.</p>'.repeat(4);
+  const summary = 'Un agente IA autonomo ha sferrato 48mila attacchi in 13 minuti';
+  const page = new JSDOM(`<html><head><title>Un agente IA attacca</title><style>.d-none { display: none } .d-lg-none { display: block }</style></head><body><article>
+    <div class="ahead"><h1>Un agente IA attacca</h1><h2 class="asummary d-none">${summary}</h2></div>
+    <div class="ahead d-lg-none"><h2 class="asummary">${summary}</h2></div>${prose}</article></body></html>`, { url: 'https://example.test/agente' }).window.document;
+  const article = extractArticle(page);
+  assert.equal(article.textContent.split(summary).length - 1, 1);
+});
+
 test('a short menu marked as navigation and the skip link are left out of the article (ansa.it, issue #80)', () => {
   // Paragraphs this short leave Readability without a best block, so it keeps the whole page, as on ansa.it.
   const lines = ['The priest said no.', 'The village agreed.', 'The church burnt.', 'They will rebuild.'];
