@@ -24,13 +24,11 @@ Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto:
 
 ## Perché
 
-Quasi tutto quello che leggiamo sul telefono ci arriva come un link. Lo tocchiamo e, prima della prima frase, dobbiamo chiudere un avviso sui cookie, schivare una pubblicità e scorrere oltre un menu. Prosa parte da un'idea semplice: se hai aperto un link per leggerlo, il browser dovrebbe mostrarti qualcosa da leggere.
-
-Dà il meglio come **browser predefinito**: così i link che tocchi in una chat, in una mail o in un'altra app si aprono come testo. È per chi non vuole più vivere il web soltanto come scorrimento, e vorrebbe che tornasse a essere soprattutto lettura lenta e concentrata.
+Se hai aperto un link per leggerlo, il browser dovrebbe mostrarti qualcosa da leggere. Per questo Prosa dà il meglio come **browser predefinito**: i link che tocchi in una chat, in una mail o in un'altra app si aprono come testo.
 
 Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
 
-[Approfondisci: perché ho fatto Prosa](perche.html)
+[Perché ho fatto Prosa →](perche.html)
 
 ## Come è fatta
 
