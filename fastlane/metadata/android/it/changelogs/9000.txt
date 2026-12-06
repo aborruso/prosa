@@ -1,0 +1,1 @@
+Novità: seleziona un testo e tocca Ricerca web per cercarlo con DuckDuckGo dentro Prosa, al posto della pagina; Indietro ti riporta dove eri. Correzioni: sui siti che aggiungono il testo dell'articolo qualche secondo dopo il caricamento, toccando il libro grigio Prosa controlla di nuovo e apre la lettura.

@@ -1,0 +1,1 @@
+New: select some text and tap Web search to search it with DuckDuckGo inside Prosa, in place of the page; Back takes you back. Fixes: on sites that add the article's text a few seconds after the page loads, tapping the grey book now looks again and opens the reading view.
