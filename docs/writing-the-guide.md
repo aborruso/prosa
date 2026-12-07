@@ -19,6 +19,7 @@ The guide and the site speak to people who read on their phone, not to developer
 
 - **One task per section** in the guide, with its own `id` and an entry in the table of contents.
 - **Exact names** of buttons and settings, in bold, as they appear on screen.
+- Every page has the same header: **Prosa** (the home page), the main pages (Guide, Readability, Install, Why) and the other language. The current page has `aria-current="page"`. A new main page goes in the header of every page, in both languages, and must still fit on one row at 320 px.
 - The guide says how to do things. [Readability](../site/readability.html) says what Prosa does for reading and why, one numbered section per feature: a new feature for reading gets a new section, and the count in the intro changes with it. The two link to each other.
 
 # Facts
