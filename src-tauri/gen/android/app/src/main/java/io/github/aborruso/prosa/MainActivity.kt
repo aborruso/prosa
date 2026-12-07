@@ -747,6 +747,14 @@ class MainActivity : TauriActivity() {
             divider(box)
         }
         val page = url ?: ""
+        action(box, R.drawable.ic_refresh, R.string.reload, url != null) {
+            dialog.dismiss()
+            nav.reload()
+            pageLoaded = false
+            awaitingStart = true
+            site.reload()
+            update()
+        }
         action(box, R.drawable.ic_history, R.string.history, true) {
             dialog.dismiss()
             historyScreen.launch(Intent(this, HistoryActivity::class.java))
