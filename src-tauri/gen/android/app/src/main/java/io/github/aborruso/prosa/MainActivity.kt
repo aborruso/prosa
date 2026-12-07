@@ -89,7 +89,9 @@ import androidx.core.animation.doOnEnd
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -159,6 +161,8 @@ class MainActivity : TauriActivity() {
     }
     // A form's "Choose file": the files picked, or the photo or video just taken, go back to the page.
     private var fileChosen: ValueCallback<Array<Uri>>? = null
+    private var fullView: View? = null // what a page shows full screen, a photo or a video (issue #232)
+    private var fullClosed: WebChromeClient.CustomViewCallback? = null
     private var photo: java.io.File? = null
     /** A site allowed in Prosa waits here while Android asks for Prosa's own location permission. */
     private var locationWaiting: Pair<String, GeolocationPermissions.Callback>? = null
@@ -380,7 +384,8 @@ class MainActivity : TauriActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (urlBar.hasFocus()) cancelTyping()
+                if (fullView != null) leaveFullScreen()
+                else if (urlBar.hasFocus()) cancelTyping()
                 else if (finding != null) closeFind()
                 else if (site.canGoBack()) {
                     goingBack = true
@@ -1709,6 +1714,16 @@ class MainActivity : TauriActivity() {
         }
     }
 
+    /** Back from what a page showed full screen: Prosa's bar and the system bars return. */
+    private fun leaveFullScreen() {
+        val view = fullView ?: return
+        fullView = null
+        (window.decorView as FrameLayout).removeView(view)
+        WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+        fullClosed?.onCustomViewHidden()
+        fullClosed = null
+    }
+
     private inner class SiteChrome : WebChromeClient() {
         private var page: String? = null
         private var shown = 0
@@ -1784,6 +1799,20 @@ class MainActivity : TauriActivity() {
                     .show()
             }
         }
+
+        // A page asks for full screen (requestFullscreen): over everything, Prosa's bar and the system bars included.
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            if (fullView != null) return callback.onCustomViewHidden()
+            fullView = view
+            fullClosed = callback
+            (window.decorView as FrameLayout).addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+
+        override fun onHideCustomView() = leaveFullScreen()
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileChosen?.onReceiveValue(null)
