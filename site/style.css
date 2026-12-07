@@ -58,12 +58,11 @@ section { padding-block: 2rem; border-top: 1px solid var(--border); }
 h1, h2 { line-height: 1.15; text-wrap: balance; letter-spacing: -0.01em; }
 h1 { font-size: clamp(2.5rem, 1.75rem + 3vw, 4rem); font-weight: 600; margin-block: 0; }
 main > h1:first-child { margin-block-start: 1.5rem; }
-h1.brand::before { content: "\201C" / ""; color: var(--accent); margin-inline-end: 0.05em; }
 h2 { font-size: 1.5rem; font-weight: 600; margin-block: 0 0.75rem; }
 p, li { text-wrap: pretty; }
 a { color: var(--accent); text-underline-offset: 0.15em; }
 
-body > header, .meta, figcaption, footer, .button, .toc {
+body > header, .lead, .checks, .release, figcaption, footer, .button, .toc {
   font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
 /* On every page: Prosa and the language on top, the site's pages below; one row when there is room. */
@@ -79,7 +78,14 @@ body > header {
 @media (min-width: 36rem) {
   body > header { grid-template-columns: auto 1fr auto; grid-template-areas: "brand pages language"; }
 }
-body > header a { display: inline-block; padding-block: 0.6em; }
+body > header a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+/* The language: "IT" / "EN" on a phone, the whole name when there is room; its spoken name is always the whole one. */
+body > header :is(.site, nav:last-of-type) a { justify-content: center; min-inline-size: 2.75rem; }
+body > header .short { display: none; }
+@media (max-width: 35.99rem) {
+  body > header .short { display: inline; }
+  body > header .long { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+}
 body > header nav:last-of-type { grid-area: language; }
 
 .home { grid-area: brand; justify-self: start; font: 600 1.2rem "Literata", Georgia, serif; color: var(--text); text-decoration: none; }
@@ -107,13 +113,61 @@ body > header { view-transition-name: site-header; }
 .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 :where(a:any-link):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-.hero { padding-block: 1.5rem 2.5rem; }
-.hero img { border-radius: 22%; display: block; margin-block-end: 1.25rem; }
-.tagline { font-size: 1.35rem; font-style: italic; margin: 0.75rem 0 0.25rem; }
-.meta { color: var(--muted); margin: 0 0 1.5rem; }
+/* The home's first screen: the title, the comparison, the download. Two columns on a wide screen, phones on the right. */
+.hero { padding-block: 1.25rem 2rem; }
+.hero h1 { font-size: clamp(2.375rem, 1.494rem + 3.757vw, 4.5rem); line-height: 1.05; letter-spacing: -0.015em; }
+.hero h1 em { font-weight: 500; color: var(--accent); }
+.lead { color: var(--muted); font-size: clamp(1.0625rem, 0.959rem + 0.442vw, 1.3125rem); line-height: 1.45; margin-block: 0.75rem 0; }
+.shots.compare { grid-template-columns: repeat(2, 8.5rem); justify-content: center; gap: 1rem; margin-block: 1.25rem; }
+.shots.compare img { border: 5px solid #22201C; border-radius: 22px; box-sizing: border-box; }
+.compare .zoom { border-radius: 22px; }
+.compare figcaption { text-align: center; }
+.compare strong { color: var(--accent); }
+.hero .actions { margin-block: 0; }
+.button svg { flex: none; }
+.checks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-block: 1.25rem 0.5rem; font-size: 0.95rem; }
+.checks li + li { margin: 0; }
+.checks li::before {
+  content: "";
+  display: inline-block;
+  inline-size: 1em; block-size: 1em;
+  margin-inline-end: 0.35em;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+.release { color: var(--muted); font-size: 0.9rem; margin: 0; }
+@media (max-width: 55.99rem) {
+  .hero .button { flex: 1 1 100%; }
+}
+@media (min-width: 56rem) {
+  body:has(.hero) > header { max-width: 60rem; }
+  main > .hero {
+    max-width: 60rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "title compare" "lead compare" "actions compare" "checks compare" "release compare";
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 3rem;
+    padding-block: 3rem 3.5rem;
+  }
+  .hero h1 { grid-area: title; margin-block-start: 2rem; }
+  .lead { grid-area: lead; }
+  .hero .actions { grid-area: actions; margin-block-start: 2rem; }
+  .checks { grid-area: checks; }
+  .release { grid-area: release; }
+  .shots.compare { grid-area: compare; grid-template-columns: repeat(2, 14.375rem); margin: 0; }
+}
+@media (prefers-color-scheme: dark) { .shots.compare img { border-color: #3A3A42; } }
 
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
   background: var(--accent);
   color: var(--on-accent);
   padding: 0.7em 1.3em;
@@ -129,6 +183,9 @@ body > header { view-transition-name: site-header; }
 .toc ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
 .toc li + li { margin: 0; }
 .toc a { display: inline-block; padding-block: 0.35em; }
+/* On the home the contents are folded, below the first screen. */
+details.toc { padding-block: 0.25rem 1rem; }
+details.toc summary { line-height: 2.75rem; cursor: pointer; color: var(--accent); }
 
 .shots {
   display: grid;

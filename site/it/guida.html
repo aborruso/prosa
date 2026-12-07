@@ -32,7 +32,7 @@
     <a class="skip" href="#content">Vai al contenuto</a>
     <a class="home" href="./">Prosa</a>
     <nav class="site" aria-label="Sito"><ul><li><a href="guida.html" aria-current="page">Guida</a></li><li><a href="leggibilita.html">Leggibilità</a></li><li><a href="install.html">Installa</a></li><li><a href="perche.html">Perché</a></li></ul></nav>
-    <nav aria-label="Lingua"><a href="../guide.html" hreflang="en" lang="en">English</a></nav>
+    <nav aria-label="Lingua"><a href="../guide.html" hreflang="en" lang="en"><span class="short" aria-hidden="true">EN</span><span class="long">English</span></a></nav>
   </header>
 
   <main id="content">
@@ -55,6 +55,7 @@
         <li><a href="#file">File</a></li>
         <li><a href="#password">Password e moduli</a></li>
         <li><a href="#privacy">Privacy e dati dei siti</a></li>
+        <li><a href="#niente-lettura">Quando una pagina non si apre in lettura</a></li>
         <li><a href="#problemi">Quando una pagina non si apre</a></li>
       </ul>
     </nav>
@@ -284,6 +285,18 @@
       <p>I siti, come in ogni browser, salvano cookie e altri dati: accessi, risposte alle finestre dei cookie. Per cancellarli tutti, apri la <a href="#cronologia">cronologia</a> e in fondo tocca <strong>Cancella cookie e dati dei siti</strong>. Prosa chiede di confermare: accessi e scelte sui cookie verranno dimenticati, la cronologia resta.</p>
       <p>Prosa non dà ai siti la fotocamera né il microfono. Se un sito li chiede, Prosa te lo dice e propone <strong>Apri in altro browser</strong>. Le notifiche dei siti non arrivano: Prosa non le può ricevere.</p>
       <p>Se un sito chiede la tua posizione, Prosa ti chiede <strong>Consenti</strong> o <strong>Blocca</strong> e ricorda la risposta per quel sito. La prima volta che consenti, Android chiede anche il permesso della posizione per Prosa. Per far chiedere di nuovo tutti i siti, apri la <a href="#cronologia">cronologia</a> e in fondo tocca <strong>Dimentica i permessi dei siti</strong>.</p>
+    </section>
+
+    <section id="niente-lettura">
+      <h2>Quando una pagina non si apre in lettura</h2>
+      <p>Per trovare l'articolo Prosa usa Readability, la stessa libreria della vista lettura di Firefox: cerca nella pagina il testo principale e lascia fuori il resto. In alcune pagine non c'è un testo da trovare:</p>
+      <ul>
+        <li>pagine che sono applicazioni e non articoli, come una mappa, o che aggiungono il testo qualche secondo dopo il caricamento;</li>
+        <li>pagine che richiedono un <strong>accesso</strong>: Prosa legge solo quello che un sito mostra a tutti;</li>
+        <li>articoli dietro un <strong>paywall</strong>: Prosa non lo aggira mai, e mostra la pagina originale.</li>
+      </ul>
+      <p>In questi casi il libro è grigio e vedi la pagina originale. Tocca il libro: se nel frattempo il testo è arrivato, Prosa passa alla lettura; altrimenti ti dice perché (vedi <a href="#come-funziona">come funziona Prosa</a>). Per un sito che non si apre mai bene in lettura, imposta la sua <a href="#lettura-e-originale">vista preferita</a> sulla pagina originale.</p>
+      <p>I casi che Prosa ha imparato a gestire, e come, sono elencati in <a href="https://github.com/aborruso/prosa/blob/main/docs/hard-sites.md" hreflang="en">Hard sites</a>, su GitHub (in inglese). Se una pagina che è un articolo non si apre in lettura, puoi <a href="https://github.com/aborruso/prosa/issues">segnalarla</a> lì, con il suo link.</p>
     </section>
 
     <section id="problemi">
