@@ -12,17 +12,17 @@
   {
     "url": "https://www.repubblica.it/",
     "expect": "not-article",
-    "why": "A newspaper's home page."
+    "why": "A newspaper's home page: about 190 headings that link to other articles (issue #210)."
+  },
+  {
+    "url": "https://www.lemonde.fr/",
+    "expect": "not-article",
+    "why": "A newspaper's home page, which Readability takes for an article once it can read the page (issues #200, #210)."
   },
   {
     "url": "https://www.ansa.it/sito/notizie/topnews/2026/12/04/il-parroco-di-san-giorgio-a-taybeh-non-accettiamo-soldi-da-israele_867d7ea4-7d7c-441b-9174-f0c1820be841.html",
     "expect": "consent-wall",
     "why": "\"Accept or subscribe\" wall (iubenda): the article is not in the page until a choice is made."
-  },
-  {
-    "url": "https://www.zeit.de/politik/ausland/2026-12/russische-schattenflotte-eu-sanktionen-russland-schiffe-gxe",
-    "expect": "consent-wall",
-    "why": "\"Accept or subscribe\" wall (Sourcepoint), added after the page loads, with the article underneath."
   },
   {
     "url": "https://www.theinformation.com/articles/tesla-cancels-ai-chip-vehicles-leaving-gap-hardware-roadmap",

@@ -208,11 +208,26 @@ function dropTitleHeadings(copy: Document) {
 }
 
 /**
+ * A page with at least this many headings that link to other pages is a list of articles (a home page, a section),
+ * not one. Measured in December 2026: home pages 75 to 194 (ilpost.it, lemonde.fr, repubblica.it), articles at most
+ * 9, with their related stories.
+ */
+const LIST_HEADINGS = 30;
+
+function isListOfArticles(page: Document) {
+  const linked = [...page.querySelectorAll('h2, h3')].filter((heading) =>
+    heading.querySelector('a[href]:not([href^="#"])') || heading.closest('a[href]:not([href^="#"])'));
+  return linked.length >= LIST_HEADINGS;
+}
+
+/**
  * Whether to try the extraction at all. Readability's quick check counts long paragraphs; a page that declares
  * itself an article (og:type, or a schema.org Article type in JSON-LD) is tried even when its text is not in
- * paragraphs, as on eurosport.it. If Readability then finds nothing, the original page is shown.
+ * paragraphs, as on eurosport.it. A list of articles is never tried. If Readability then finds nothing, the
+ * original page is shown.
  */
 export function mayBeArticle(page: Document) {
+  if (isListOfArticles(page)) return false;
   if (isProbablyReaderable(page)) return true;
   if (page.querySelector('meta[property="og:type"]')?.getAttribute('content')?.trim().toLowerCase() === 'article') return true;
   return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
