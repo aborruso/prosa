@@ -1,0 +1,1 @@
+Novità: Ricarica nel menu ⋮ carica di nuovo la pagina; in modalità lettura l'articolo viene riletto. Correzioni: le foto e i video che una pagina apre a schermo intero ora occupano tutto lo schermo, senza la barra di Prosa, come in Chrome.

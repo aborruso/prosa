@@ -1,0 +1,1 @@
+New: Reload in the ⋮ menu loads the page again; in the reading view the article is read again. Fixes: photos and videos that a page opens full screen now fill the whole screen, without Prosa's bar, as in Chrome.
