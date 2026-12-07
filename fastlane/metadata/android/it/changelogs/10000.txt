@@ -1,0 +1,1 @@
+Novità: negli articoli lunghi, in modalità lettura, mentre scorri compare sul bordo destro una maniglia grande: trascinala per muoverti in fretta nel testo. Correzioni: le home page dei giornali, come Repubblica e Le Monde, si aprono come pagina originale invece che come un unico lungo testo di titoli.

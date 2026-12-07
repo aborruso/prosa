@@ -1,0 +1,1 @@
+New: in long articles in the reading view, a large handle appears on the right edge while you scroll: drag it to move quickly through the text. Fixes: newspaper home pages, such as Repubblica and Le Monde, open as the original page instead of one long text of headlines.
