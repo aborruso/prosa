@@ -33,34 +33,56 @@
     <a class="skip" href="#content">Vai al contenuto</a>
     <a class="home" href="./" aria-current="page">Prosa</a>
     <nav class="site" aria-label="Sito"><ul><li><a href="guida.html">Guida</a></li><li><a href="leggibilita.html">Leggibilità</a></li><li><a href="install.html">Installa</a></li><li><a href="perche.html">Perché</a></li></ul></nav>
-    <nav aria-label="Lingua"><a href="../" hreflang="en" lang="en">English</a></nav>
+    <nav aria-label="Lingua"><a href="../" hreflang="en" lang="en"><span class="short" aria-hidden="true">EN</span><span class="long">English</span></a></nav>
   </header>
 
   <main id="content">
     <div class="hero">
-      <img src="../icon.svg" alt="" width="96" height="96">
-      <h1 class="brand">Prosa</h1>
-      <p class="tagline">Il web, da leggere.</p>
-      <p class="meta">Ogni pagina si apre soltanto con il suo testo. Un browser per Android, libero e open source.</p>
+      <h1>Il web,<br><em>da leggere.</em></h1>
+      <p class="lead">Ogni pagina si apre con il solo testo. Un browser per Android.</p>
+      <div class="shots compare">
+        <figure>
+          <img src="../img/before-360.webp" srcset="../img/before-360.webp 360w, ../img/before-720.webp 720w"
+               sizes="(min-width: 56rem) 230px, 136px" width="360" height="757"
+               alt="Un articolo di Fox News in Chrome. Lo schermo è occupato dal logo del sito, dai pulsanti Log In e Watch Live, da due video consigliati, dal titolo, dai pulsanti di condivisione e da un video; il testo dell'articolo non si vede.">
+          <figcaption>Un altro browser</figcaption>
+        </figure>
+        <figure>
+          <img src="../img/after-it-360.webp" srcset="../img/after-it-360.webp 360w, ../img/after-it-720.webp 720w"
+               sizes="(min-width: 56rem) 230px, 136px" width="360" height="757" fetchpriority="high"
+               alt="Lo stesso articolo in Prosa: il titolo, il sito e il tempo di lettura, poi i paragrafi dell'articolo in un carattere grande e chiaro.">
+          <figcaption><strong>Prosa</strong></figcaption>
+        </figure>
+      </div>
       <p class="actions">
-        <a class="button" href="https://github.com/aborruso/prosa/releases/latest">Scarica per Android</a>
-        <a href="install.html">Come si installa</a>
+        <a class="button" href="https://github.com/aborruso/prosa/releases/latest"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica per Android</a>
+        <a href="install.html">Come installarla</a>
       </p>
+      <ul class="checks">
+        <li>Libera e open source</li>
+        <li>Nessun account</li>
+        <li>Nessun tracciamento</li>
+      </ul>
+      <p class="release"><span data-release-line hidden>Versione <span data-release="version"></span> · </span>Android 10 o successivo · da GitHub, presto su F-Droid</p>
     </div>
 
-    <nav class="toc" aria-label="In questa pagina">
-      <ul>
-        <li><a href="#differenza">La differenza</a></li>
-        <li><a href="#originale">La pagina originale</a></li>
-        <li><a href="#aspetto">Aspetto della lettura</a></li>
-        <li><a href="#cartoline">Cartoline</a></li>
-        <li><a href="#perche">Perché</a></li>
-        <li><a href="#fatta">Come è fatta</a></li>
-        <li><a href="#privacy">Privacy</a></li>
-        <li><a href="#scarica">Scarica</a></li>
-        <li><a href="guida.html">Guida</a></li>
-      </ul>
-    </nav>
+    <details class="toc">
+      <summary>Indice</summary>
+      <nav aria-label="In questa pagina">
+        <ul>
+          <li><a href="#differenza">La differenza</a></li>
+          <li><a href="#originale">La pagina originale</a></li>
+          <li><a href="#aspetto">Aspetto della lettura</a></li>
+          <li><a href="#cartoline">Cartoline</a></li>
+          <li><a href="#perche">Perché</a></li>
+          <li><a href="#fatta">Come è fatta</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#limiti">Cosa non fa</a></li>
+          <li><a href="#scarica">Scarica</a></li>
+          <li><a href="guida.html">Guida</a></li>
+        </ul>
+      </nav>
+    </details>
 
     <section id="differenza">
       <h2>La differenza</h2>
@@ -124,7 +146,7 @@
           <figcaption>Tema scuro.</figcaption>
         </figure>
       </div>
-      <p class="actions"><a href="guida.html#aspetto">Nella guida: aspetto della lettura →</a></p>
+      <p class="actions"><a href="guida.html#aspetto">Nella guida: aspetto della lettura →</a> <a href="leggibilita.html">Perché questi caratteri e questa impaginazione →</a></p>
     </section>
 
     <section id="cartoline">
@@ -171,10 +193,23 @@
       <p>Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Su ogni pagina che apri i tracker sono bloccati, e la pubblicità anche, a meno che tu non la consenta per un sito che vuoi sostenere. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle <a href="https://github.com/aborruso/prosa/blob/main/PRIVACY.md">note sulla privacy</a> (in inglese).</p>
     </section>
 
+    <section id="limiti">
+      <h2>Cosa non fa</h2>
+      <ul>
+        <li>Alcune pagine non sono articoli, come una mappa, aggiungono il testo in ritardo o richiedono un accesso: lì Prosa mostra la pagina originale.</li>
+        <li>Non aggira mai un paywall.</li>
+        <li>Per ora è solo per Android.</li>
+      </ul>
+      <p class="actions"><a href="guida.html#niente-lettura">Nella guida: quando una pagina non si apre in lettura →</a></p>
+    </section>
+
     <section id="scarica">
       <h2>Scarica</h2>
       <p class="note">Prosa è nuovissima. Non è nel Play Store: si installa da GitHub, e stiamo lavorando per pubblicarla su F-Droid, il catalogo di app libere per Android.</p>
       <p>Per ora la installi a mano da GitHub, il sito dove si trova il suo codice. Bastano pochi passaggi, su Android 10 o successivo.</p>
+      <p data-release-line hidden>L'ultima versione è la <span data-release="version"></span>, uscita il <span data-release="date"></span>; il file pesa <span data-release="size"></span>.</p>
+      <p>Durante l'installazione Android ti chiede di consentire le installazioni da questa fonte («app sconosciute»): è il passaggio normale per ogni app che non arriva dal Play Store.</p>
+      <p>Per ricevere da sola le nuove versioni, in attesa di F-Droid, puoi usare <a href="https://obtainium.imranr.dev">Obtainium</a>, un'app libera e open source che controlla le versioni di Prosa su GitHub e la aggiorna.</p>
       <p class="actions">
         <a class="button" href="https://github.com/aborruso/prosa/releases/latest">Scarica per Android</a>
         <a href="install.html">Come si installa, passo per passo</a>
@@ -186,6 +221,7 @@
     <p><a href="https://github.com/aborruso/prosa">Codice sorgente</a> su GitHub, con licenza MIT.</p>
     <p>Come si usa ogni funzione, passo per passo: la <a href="guida.html">guida a Prosa</a>.</p>
     <p>Il confronto mostra un articolo di foxnews.com, come esempio di pagina di notizie; Prosa non ha alcun legame con il sito. Gli altri screenshot mostrano voci di Wikipedia (CC BY-SA).</p>
+    <p>Un'idea di <a href="mailto:aborruso+prosa@gmail.com">Andrea Borruso</a>.</p>
   </footer>
   <dialog id="viewer" aria-label="Visualizzatore degli screenshot" data-enlarge="Ingrandisci">
     <div class="strip" tabindex="0" role="group" aria-label="Screenshot"></div>

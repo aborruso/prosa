@@ -32,13 +32,15 @@
     <a class="skip" href="#content">Skip to content</a>
     <a class="home" href="./">Prosa</a>
     <nav class="site" aria-label="Site"><ul><li><a href="guide.html">Guide</a></li><li><a href="readability.html">Readability</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="why.html">Why</a></li></ul></nav>
-    <nav aria-label="Language"><a href="it/install.html" hreflang="it" lang="it">Italiano</a></nav>
+    <nav aria-label="Language"><a href="it/install.html" hreflang="it" lang="it"><span class="short" aria-hidden="true">IT</span><span class="long">Italiano</span></a></nav>
   </header>
 
   <main id="content">
     <h1>How to install Prosa</h1>
     <p class="note">Prosa is brand new. It is not in the Play Store, and we are working on publishing it on F-Droid, the catalogue of free software apps for Android. For now you install it by hand. It takes a couple of minutes, on any phone with Android 10 or later.</p>
     <p>Prosa comes as a file ending in <code>.apk</code>: that is what an Android app looks like before it is installed. You download it from GitHub, the site where Prosa's code is kept in the open.</p>
+    <p data-release-line hidden>The latest version is <span data-release="version"></span>, released on <span data-release="date"></span>; the file weighs <span data-release="size"></span>.</p>
+    <p>Along the way Android asks you to allow installs from this source (“unknown apps”): it is the normal step for any app that does not come from the Play Store, and you do it only the first time.</p>
 
     <h2>Steps</h2>
     <ol>
@@ -65,6 +67,7 @@
 
     <h2>Updates</h2>
     <p>For a new version, repeat the same steps. Android installs it over the previous one: your history and settings stay.</p>
+    <p>To get new versions by themselves, while F-Droid is on its way, you can use <a href="https://obtainium.imranr.dev">Obtainium</a>, a free and open source app that checks Prosa's releases on GitHub and updates it. In Obtainium, add the app with the address <code>https://github.com/aborruso/prosa</code>.</p>
 
     <h2>Check that it is really Prosa</h2>
     <p>This step is optional. Every version of Prosa is signed with the same key, and Android installs an update only when its signature matches the app already on your phone. So the first install is the one worth checking. Prosa's signing certificate has this SHA-256 fingerprint:</p>

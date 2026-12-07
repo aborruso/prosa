@@ -2,9 +2,13 @@
 
 *The web, for reading.*
 
-Every page opens with just its text. An Android browser, free and open source.
+Every page opens with just its text. A browser for Android.
+
+Free and open source · No account · No tracking
 
 [Download for Android](https://github.com/aborruso/prosa/releases/latest) · [How to install it](install.html)
+
+Android 10 or later · from GitHub, soon on F-Droid
 
 ## The difference
 
@@ -20,7 +24,7 @@ Prosa never takes the page away from you. One tap on the book icon shows the sit
 
 Choose the size, the typeface and the theme. Literata is made for reading on screens; Atkinson Hyperlegible is designed for people with low vision. The theme follows your phone, or stays light or dark. If you want them, the article's images too: a button next to the book shows or hides them.
 
-[In the guide: reading appearance →](guide.html#appearance)
+[In the guide: reading appearance →](guide.html#appearance) · [Why these typefaces and this layout →](readability.html)
 
 ## Quote cards
 
@@ -46,14 +50,26 @@ Its [source code](https://github.com/aborruso/prosa) is free and open, under the
 
 No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/aborruso/prosa/blob/main/PRIVACY.md).
 
+## What it can't do
+
+- Some pages are not articles, such as a map, add their text late or need a login: there Prosa shows the original page.
+- It never gets around a paywall.
+- It is only for Android, for now.
+
+[In the guide: when a page doesn't open in reading mode →](guide.html#no-reading-mode)
+
 ## Download
 
 Prosa is brand new. It is not in the Play Store: you install it from GitHub, and we are working on publishing it on F-Droid, the catalogue of free software apps for Android.
 
 For now you install it by hand from GitHub, the site where its code lives. It takes a few steps, and works on Android 10 or later.
 
+Along the way Android asks you to allow installs from this source (“unknown apps”): it is the normal step for any app that does not come from the Play Store.
+
+To get new versions by themselves, while F-Droid is on its way, you can use [Obtainium](https://obtainium.imranr.dev), a free and open source app that checks Prosa's releases on GitHub and updates it.
+
 [Download for Android](https://github.com/aborruso/prosa/releases/latest) · [How to install it, step by step](install.html)
 
 ---
 
-[Source code](https://github.com/aborruso/prosa) on GitHub, under the MIT licence. How to use every feature, step by step: the [Prosa guide](guide.html). [Italiano](it/)
+[Source code](https://github.com/aborruso/prosa) on GitHub, under the MIT licence. How to use every feature, step by step: the [Prosa guide](guide.html). An idea by [Andrea Borruso](mailto:aborruso+prosa@gmail.com). [Italiano](it/)

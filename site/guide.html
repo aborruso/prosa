@@ -32,7 +32,7 @@
     <a class="skip" href="#content">Skip to content</a>
     <a class="home" href="./">Prosa</a>
     <nav class="site" aria-label="Site"><ul><li><a href="guide.html" aria-current="page">Guide</a></li><li><a href="readability.html">Readability</a></li><li><a href="install.html">Install</a></li><li><a href="why.html">Why</a></li></ul></nav>
-    <nav aria-label="Language"><a href="it/guida.html" hreflang="it" lang="it">Italiano</a></nav>
+    <nav aria-label="Language"><a href="it/guida.html" hreflang="it" lang="it"><span class="short" aria-hidden="true">IT</span><span class="long">Italiano</span></a></nav>
   </header>
 
   <main id="content">
@@ -56,6 +56,7 @@
         <li><a href="#files">Files</a></li>
         <li><a href="#passwords">Passwords and forms</a></li>
         <li><a href="#privacy">Privacy and site data</a></li>
+        <li><a href="#no-reading-mode">When a page doesn't open in reading mode</a></li>
         <li><a href="#problems">When a page does not open</a></li>
       </ul>
     </nav>
@@ -285,6 +286,18 @@
       <p>Sites, as in any browser, save cookies and other data: logins, answers to cookie windows. To clear them all, open <a href="#history">history</a> and, at the bottom, tap <strong>Clear cookies and site data</strong>. Prosa asks you to confirm: logins and cookie choices are forgotten, history stays.</p>
       <p>Prosa does not give sites the camera or the microphone. If a site asks for them, Prosa says so and offers <strong>Open in another browser</strong>. Site notifications do not arrive: Prosa cannot receive them.</p>
       <p>If a site asks for your location, Prosa asks you <strong>Allow</strong> or <strong>Block</strong> and remembers the answer for that site. The first time you allow, Android also asks for Prosa's location permission. To have every site ask again, open the <a href="#history">history</a> and at the bottom tap <strong>Forget site permissions</strong>.</p>
+    </section>
+
+    <section id="no-reading-mode">
+      <h2>When a page doesn't open in reading mode</h2>
+      <p>To find the article, Prosa uses Readability, the same library as Firefox's Reader View: it looks in the page for the main text and leaves out the rest. On some pages there is no text to find:</p>
+      <ul>
+        <li>pages that are applications rather than articles, such as a map, or that add their text some seconds after loading;</li>
+        <li>pages that need a <strong>login</strong>: Prosa reads only what a site shows to everyone;</li>
+        <li>articles behind a <strong>paywall</strong>: Prosa never gets around it, and shows the original page.</li>
+      </ul>
+      <p>In these cases the book is grey and you see the original page. Tap the book: if the text has arrived meanwhile, Prosa switches to reading; otherwise it tells you why (see <a href="#how-it-works">how Prosa works</a>). For a site that never opens well in reading mode, set its <a href="#reading-and-original">preferred view</a> to the original page.</p>
+      <p>The cases Prosa has learned to handle, and how, are listed in <a href="https://github.com/aborruso/prosa/blob/main/docs/hard-sites.md">Hard sites</a>, on GitHub. If a page that is an article does not open in reading mode, you can <a href="https://github.com/aborruso/prosa/issues">report it</a> there, with its link.</p>
     </section>
 
     <section id="problems">
