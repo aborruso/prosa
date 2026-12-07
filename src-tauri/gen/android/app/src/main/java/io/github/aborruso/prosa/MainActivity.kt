@@ -23,7 +23,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.Rect
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
@@ -46,6 +48,7 @@ import android.view.ActionMode
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.MenuItem
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
@@ -230,6 +233,10 @@ class MainActivity : TauriActivity() {
     private var scrollRun = 0 // px scrolled in the current direction: + down, - up
     private var toTopShown = false
     private var scrollingToTop = false // our own scroll to the top must not bring the button back
+    private lateinit var thumb: View // fast scroll handle in reading, on the right edge
+    private var thumbShown = false
+    private var thumbGrab = -1f // where the finger holds the handle while dragging; -1 when not dragging
+    private val hideThumb = Runnable { showThumb(false) }
 
     override val handleBackNavigation = false
 
@@ -529,11 +536,19 @@ class MainActivity : TauriActivity() {
             scaleX = 0f
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
+        thumb = View(this).apply {
+            visibility = View.GONE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setOnTouchListener { _, event -> dragThumb(event) }
+            // The right edge is also the system back gesture: the handle keeps its touches.
+            addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.systemGestureExclusionRects = listOf(Rect(0, 0, v.width, v.height)) }
+        }
         val views = FrameLayout(this).apply {
             addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(site, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(toTop, FrameLayout.LayoutParams(control, control, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(16).toInt(), dp(16).toInt()) })
             addView(progress, FrameLayout.LayoutParams(MATCH_PARENT, dp(2).toInt(), Gravity.BOTTOM))
+            addView(thumb, FrameLayout.LayoutParams(dp(40).toInt(), dp(64).toInt(), Gravity.TOP or Gravity.END))
         }
         line = View(this)
         val root = LinearLayout(this).apply {
@@ -584,6 +599,12 @@ class MainActivity : TauriActivity() {
             setStroke(dp(1).toInt(), getColor(R.color.border))
         }
         progress.setBackgroundColor(getColor(R.color.accent))
+        // A 8dp pill at the right of a 40dp wide handle: easy to grab, light on the text.
+        val pill = GradientDrawable().apply {
+            cornerRadius = dp(4)
+            setColor(getColor(R.color.textMuted))
+        }
+        thumb.background = InsetDrawable(pill, dp(28).toInt(), 0, dp(4).toInt(), 0)
         styleToggle()
         if (!urlBar.hasFocus()) showAddress()
     }
@@ -1393,6 +1414,7 @@ class MainActivity : TauriActivity() {
         scrollKey = key
         scrollRun = 0
         showToTop(false)
+        showThumb(false)
         progress.scaleX = 0f
     }
 
@@ -1404,16 +1426,63 @@ class MainActivity : TauriActivity() {
         scrollRun += delta
         val height = view.height
         when {
-            y < height / 2 -> showToTop(false)
+            y < height / 2 || thumbGrab >= 0 -> showToTop(false)
             scrollRun >= dp(24) -> showToTop(false)
             scrollRun <= -dp(24) && y > height * 3 / 2 -> showToTop(true)
         }
         // Only in reading: on original pages the user can zoom, and contentHeight no longer matches.
         if (view == reader) {
-            val web = view as WebView
-            val range = web.contentHeight * resources.displayMetrics.density - height
-            progress.scaleX = (y / maxOf(1f, range)).coerceIn(0f, 1f)
+            val range = readingRange(view as WebView)
+            val fraction = (y / maxOf(1f, range)).coerceIn(0f, 1f)
+            progress.scaleX = fraction
+            // The fast scroll handle, only on long articles: four screens or more.
+            if (range >= height * 3) {
+                thumb.translationY = fraction * (height - thumb.layoutParams.height)
+                showThumb(true)
+            }
         }
+    }
+
+    private fun readingRange(web: WebView) = web.contentHeight * resources.displayMetrics.density - web.height
+
+    /** The handle shows while scrolling and while held, and goes away 1.5 seconds after. */
+    private fun showThumb(show: Boolean) {
+        handler.removeCallbacks(hideThumb)
+        if (show && thumbGrab < 0) handler.postDelayed(hideThumb, 1500)
+        if (show == thumbShown) return
+        thumbShown = show
+        thumb.animate().cancel()
+        val animate = ValueAnimator.areAnimatorsEnabled()
+        if (show) {
+            thumb.visibility = View.VISIBLE
+            thumb.alpha = if (animate) 0f else 1f
+            thumb.animate().alpha(1f).setDuration(150).start()
+        } else if (animate) {
+            thumb.animate().alpha(0f).setDuration(150).withEndAction { thumb.visibility = View.GONE }.start()
+        } else {
+            thumb.visibility = View.GONE
+        }
+    }
+
+    /** Dragging the handle moves the article in proportion: the top of the track is the start, the bottom the end. */
+    private fun dragThumb(event: MotionEvent): Boolean {
+        val web = reader ?: return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                thumbGrab = event.y
+                showThumb(true)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val track = web.height - thumb.height
+                val top = thumb.translationY + event.y - thumbGrab
+                web.scrollTo(0, ((top / maxOf(1, track)).coerceIn(0f, 1f) * readingRange(web)).toInt())
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                thumbGrab = -1f
+                showThumb(true)
+            }
+        }
+        return true
     }
 
     private fun showToTop(show: Boolean) {
