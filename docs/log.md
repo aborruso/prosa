@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-07
+* **Update**: [Build and install](/build-and-install.md): where the keystore and its password file are on the maintainer's PC; Windows paths for apksigner in Git Bash.
 * **Update**: [Testing on a phone](/phone-testing.md): the pages for the F-Droid screenshots, retaken after 0.9.0 except History.
 * **Update**: README, PRIVACY.md: blocking, images and searching selected text; [Hard sites](/hard-sites.md): Trusted Types (#200) and text that arrives after loading (#206); [Testing on a phone](/phone-testing.md): timing a page's text, bot checks; [Workflow](/workflow.md): rerun the APK workflow after a Maven Central 429.
 
