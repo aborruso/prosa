@@ -66,7 +66,42 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 body > header, .meta, figcaption, footer, .button, .toc {
   font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
-body > header { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem 0; font-size: 0.95rem; }
+/* On every page: Prosa and the language on top, the site's pages below; one row when there is room. */
+body > header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "brand language" "pages pages";
+  align-items: center;
+  column-gap: 1.25rem;
+  padding-block: 0.5rem 0;
+  font-size: 0.95rem;
+}
+@media (min-width: 36rem) {
+  body > header { grid-template-columns: auto 1fr auto; grid-template-areas: "brand pages language"; }
+}
+body > header a { display: inline-block; padding-block: 0.6em; }
+body > header nav:last-of-type { grid-area: language; }
+
+.home { grid-area: brand; justify-self: start; font: 600 1.2rem "Literata", Georgia, serif; color: var(--text); text-decoration: none; }
+.home::before { content: "\201C" / ""; color: var(--accent); margin-inline-end: 0.05em; }
+
+/* The current page is marked by weight and a thick underline, not by colour alone. */
+.site { grid-area: pages; }
+.site ul { display: flex; flex-wrap: wrap; gap: 0 clamp(0.8rem, 3vw, 1.25rem); list-style: none; margin: 0; padding: 0; }
+.site li + li { margin: 0; }
+.site a { color: var(--text); text-decoration: none; }
+:is(.site a, .home):hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.site a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 0.4em;
+}
+
+/* A soft cross-fade between pages, the header standing still; none for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+body > header { view-transition-name: site-header; }
 
 /* Keyboard users: a link to skip to the content, and a clear focus ring. */
 .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
