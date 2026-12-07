@@ -1,3 +1,12 @@
+---
+type: Specification
+title: Prosa interface design specification
+description: The new look of the interface, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card.
+resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
+tags: [design, interface, typography]
+timestamp: 2026-12-06
+---
+
 # Prosa — interface design specification
 
 This specification describes the new look of the interface. The navigation logic stays as it is (`Navigation.kt`, extraction, intent handling): only the **bar**, the **reading/original button**, the **menu** and the **typography of the reading view** change.

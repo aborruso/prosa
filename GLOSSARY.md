@@ -1,3 +1,11 @@
+---
+type: Glossary
+title: Prosa glossary
+description: The words for what Prosa finds on a page and what it shows - views, what stands in the way, default browser, ads and trackers.
+tags: [glossary, domain]
+timestamp: 2026-12-06
+---
+
 # Prosa
 
 An Android browser that opens every page in reading mode. These are the words for what Prosa finds on a page and what it shows.

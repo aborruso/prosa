@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-07
+* **Update**: OKF v0.2 is now a requirement for `docs/`, GLOSSARY.md and design/SPEC.md: the rule in CONTRIBUTING.md and AGENTS.md, the check in `scripts/check-okf.mjs`, run in CI by the OKF workflow; GLOSSARY.md and design/SPEC.md get their frontmatter.
 * **Update**: [Writing the guide](/writing-the-guide.md): the same header on every page of the site, with the main pages.
 * **Update**: [Writing the guide](/writing-the-guide.md), new: the choices behind the guide and the site. New page Readability (`site/readability.html`, `site/it/leggibilita.html`), linked from the guide's reading appearance; [Testing on a phone](/phone-testing.md): the long article used for its screenshots.
 * **Update**: [Build and install](/build-and-install.md): where the keystore and its password file are on the maintainer's PC; Windows paths for apksigner in Git Bash.

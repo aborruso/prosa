@@ -1,0 +1,19 @@
+# Checks that the documentation follows OKF v0.2 with scripts/check-okf.mjs: any problem fails the run.
+name: OKF
+
+on:
+  push:
+    paths: [docs/**, GLOSSARY.md, design/SPEC.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
+  pull_request:
+    paths: [docs/**, GLOSSARY.md, design/SPEC.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node scripts/check-okf.mjs

@@ -15,6 +15,7 @@ The rest of the workflow, releases included, is in [docs/workflow.md](docs/workf
 
 - No code that gets around paywalls or logins.
 - Never commit signing keys, passwords or other secrets.
+- Documentation follows [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 (Open Knowledge Format): in `docs/`, `GLOSSARY.md` and `design/SPEC.md`, every file starts with a YAML frontmatter that has at least `type` (and preferably `title`, `description`, `tags`, `timestamp`); `index.md` lists the files, `log.md` records changes under `## YYYY-MM-DD` headings. Check with `node scripts/check-okf.mjs`; CI runs it on every pull request.
 
 ## Use of AI
 
