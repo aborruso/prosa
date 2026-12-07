@@ -151,4 +151,18 @@ class NavigationTest {
         assertEquals(PageView.ORIGINAL, nav.view)
         assertFalse(nav.revision == revision)
     }
+
+    @Test
+    fun reloadFromTheMenuReadsTheArticleAgain() {
+        val nav = Navigation()
+        nav.finishExtraction(nav.navigate(page("a"), Origin.EXTERNAL), true)
+        val again = nav.reload()
+        assertEquals(PageView.LOADING, nav.view)
+        assertTrue(nav.finishExtraction(again, true))
+        assertEquals(PageView.READER, nav.view)
+        nav.switchMode(Mode.ORIGINAL)
+        nav.reload()
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertEquals(page("a"), nav.url)
+    }
 }

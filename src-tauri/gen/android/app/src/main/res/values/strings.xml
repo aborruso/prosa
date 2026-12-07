@@ -14,6 +14,7 @@
     <string name="announce_reader">Reading mode</string>
     <string name="announce_unavailable">Reading not available, original page</string>
     <string name="announce_original">Original page</string>
+    <string name="reload">Reload</string>
     <string name="share">Share</string>
     <string name="share_text">Share text</string>
     <string name="copy_link">Copy link</string>

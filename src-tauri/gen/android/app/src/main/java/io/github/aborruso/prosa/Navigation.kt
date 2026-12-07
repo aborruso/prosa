@@ -43,6 +43,9 @@ class Navigation(private val preferred: (String) -> Mode? = { null }) {
         return revision
     }
 
+    /** Reload from the menu: the same URL, read again in reader mode. */
+    fun reload(): Int = refresh()
+
     /** A consent wall appeared after the article was shown: the original page, for this page only. */
     fun consentWall(revision: Int): Boolean {
         if (revision != this.revision || view != PageView.READER) return false

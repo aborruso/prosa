@@ -12,6 +12,7 @@
     <string name="announce_reader">Modalità lettura</string>
     <string name="announce_unavailable">Lettura non disponibile, pagina originale</string>
     <string name="announce_original">Pagina originale</string>
+    <string name="reload">Ricarica</string>
     <string name="share">Condividi</string>
     <string name="share_text">Condividi il testo</string>
     <string name="copy_link">Copia link</string>
