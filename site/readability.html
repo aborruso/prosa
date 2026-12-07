@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Readability | Prosa</title>
+  <meta name="description" content="What Prosa does to make reading easier: typefaces made for reading, a text laid out for long reading, size and theme, progress and reading time, back to the top, a scrollbar you can grab.">
+  <link rel="canonical" href="https://aborruso.github.io/prosa/readability.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Prosa">
+  <meta property="og:url" content="https://aborruso.github.io/prosa/readability.html">
+  <meta property="og:title" content="Readability | Prosa">
+  <meta property="og:description" content="What Prosa does to make reading easier: typefaces made for reading, a text laid out for long reading, size and theme, progress and reading time, back to the top, a scrollbar you can grab.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:image" content="https://aborruso.github.io/prosa/social-preview-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Prosa: the web, for reading. An Android browser that opens every page in reading mode.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="it" href="it/leggibilita.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="skip" href="#content">Skip to content</a>
+    <nav aria-label="Site"><a href="./">Prosa home</a></nav>
+    <nav aria-label="Language"><a href="it/leggibilita.html" hreflang="it" lang="it">Italiano</a></nav>
+  </header>
+
+  <main id="content">
+    <h1>Readability</h1>
+    <p>Prosa is made for reading. This page collects the things it does to make reading easier, and why: six for now, more as they come. How to use each one is in the <a href="guide.html">guide</a>.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        <li><a href="#typefaces">Typefaces</a></li>
+        <li><a href="#layout">Layout</a></li>
+        <li><a href="#size-and-theme">Size and theme</a></li>
+        <li><a href="#progress">Progress and time</a></li>
+        <li><a href="#back-to-top">Back to the top</a></li>
+        <li><a href="#scrollbar">Scrollbar</a></li>
+      </ul>
+    </nav>
+
+    <section id="typefaces">
+      <h2>1. Two typefaces made for reading</h2>
+      <p>In the <a href="guide.html#appearance">reading appearance</a> you choose between two typefaces, each designed for a precise purpose.</p>
+      <ul>
+        <li><strong>Literata</strong> was commissioned by Google in 2014 for its Google Play Books reader and designed by TypeTogether (Veronika Burian and José Scaglione). The brief was a typeface for continuous reading on a wide range of screens and pixel densities. Its designers chose a rather dark regular weight and generous letter spacing, which worked well when tested on backlit screens.<a href="#citations"><sup>1</sup></a> It is the default in Prosa.</li>
+        <li><strong>Atkinson Hyperlegible</strong> was made in 2019 by the Braille Institute for people with low vision, for whom some letters and numbers are hard to tell apart. Its letters are drawn so that none can be mistaken for another; upright letters with a similar shape are clearly different; the open spaces inside the letters are large; angled spurs and longer tails help to tell the characters apart.<a href="#citations"><sup>2</sup></a> Prosa uses Atkinson Hyperlegible Next, its new version, with improved letters and accented characters for over 150 languages.<a href="#citations"><sup>3</sup></a></li>
+      </ul>
+    </section>
+
+    <section id="layout">
+      <h2>2. A text laid out for long reading</h2>
+      <p>The article is set in a single column of about 66 characters per line at the default size: lines long enough to read with a steady rhythm, short enough for the eye to find the start of the next one. Lines are spaced at 1.6 times the text size. Long words are hyphenated at the end of the line in the article's own language, so the right edge stays even without large gaps between words.</p>
+    </section>
+
+    <section id="size-and-theme">
+      <h2>3. Size and theme, your choice</h2>
+      <p>In the <a href="guide.html#appearance">reading appearance</a>, <strong>A−</strong> and <strong>A+</strong> change the text size, from 16 to 24 pixels, and the column adapts. The theme follows the phone, or stays light or dark. In reading mode and on the original page you can also zoom with two fingers.</p>
+    </section>
+
+    <section id="progress">
+      <h2>4. How far you are, how long it takes</h2>
+      <p>Under the title, next to the site, Prosa shows the reading time, counted on the article's words at 200 words a minute. While you read, a thin line on the edge of the bar at the bottom grows from left to right: it shows how much of the article you have read.</p>
+    </section>
+
+    <section id="back-to-top">
+      <h2>5. Back to the top, in one tap</h2>
+      <p>Far into a page, when you scroll back up a little, a round button with an arrow appears at the bottom right: one tap takes you back to the top. It goes away as soon as you scroll down again, so it does not cover the text while you read.</p>
+    </section>
+
+    <section id="scrollbar">
+      <h2>6. A scrollbar you can grab</h2>
+      <p>In long articles, scrolling with your finger takes a long time. Browsers show a scrollbar, but on phones it is a thin line that you can see and cannot grab.</p>
+      <p>In reading mode, on articles that are at least four screens long, Prosa shows a large handle on the right edge while you scroll. Hold it and drag it: the article follows, from the beginning at the top to the end at the bottom. It goes away by itself a moment after you stop.</p>
+      <div class="shots wide">
+        <figure>
+          <img src="img/readability-chrome-360.webp" srcset="img/readability-chrome-360.webp 360w, img/readability-chrome-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="A long article from Cambridge Core open in Chrome, while scrolling. Chrome's scrollbar is a tiny grey mark at the top right, a few pixels tall.">
+          <figcaption>Chrome: the scrollbar is a tiny mark at the top right.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/readability-prosa-360.webp" srcset="img/readability-prosa-360.webp 360w, img/readability-prosa-720.webp 720w"
+               sizes="(min-width: 40rem) 20rem, 90vw" width="360" height="757" loading="lazy"
+               alt="The same article in Prosa's reading mode, halfway through. On the right edge, halfway down, a large grey handle to drag; at the bottom, the progress line reaches half the width.">
+          <figcaption>Prosa: a large handle to drag, halfway through the article.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="citations">
+      <h2>Sources</h2>
+      <ol>
+        <li>TypeTogether, <a href="https://www.typetogether.com/literata-font">Literata</a>, and the <a href="https://github.com/googlefonts/literata">Literata repository</a> on GitHub.</li>
+        <li>Braille Institute, <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible font</a>.</li>
+        <li>The <a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next repository</a> on GitHub, and the Braille Institute page above.</li>
+      </ol>
+    </section>
+
+    <p><a href="./">Prosa home</a></p>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/aborruso/prosa">Source code</a> on GitHub, under the MIT licence.</p>
+  </footer>
+  <dialog id="viewer" aria-label="Screenshot viewer" data-enlarge="Enlarge">
+    <div class="strip" tabindex="0" role="group" aria-label="Screenshots"></div>
+    <button type="button" class="step prev" aria-label="Previous screenshot">‹</button>
+    <button type="button" class="step next" aria-label="Next screenshot">›</button>
+    <button type="button" class="close" autofocus>Close</button>
+  </dialog>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

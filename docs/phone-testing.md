@@ -4,7 +4,7 @@ title: Testing on a phone
 description: adb, scrcpy to see the phone on the desktop, and the checks before touching the screen.
 resource: https://github.com/Genymobile/scrcpy
 tags: [android, adb, scrcpy, testing]
-timestamp: 2026-12-06
+timestamp: 2026-12-07
 ---
 
 # Connect
@@ -73,6 +73,7 @@ Public pages used for the site and the guide, so that new screenshots show the s
 - **A commercial article**, with trackers and ads to block: [Delivery robots are learning sidewalk manners](https://www.foxnews.com/tech/delivery-robots-learning-sidewalk-manners) (Fox News). It is the "before" in Chrome and the "after" in Prosa on the home page, and the menu with the count of blocked trackers and ads in the guide.
 - **Wikipedia**, for the reading view, the original page and the appearance panel: [Faro](https://it.wikipedia.org/wiki/Faro) in Italian, [Lighthouse](https://en.wikipedia.org/wiki/Lighthouse) in English. A preferred view already set on the site shows as a check on the book: remove it for the screenshots, then put it back.
 - **A page that cannot be read**, for the grey book: [OpenStreetMap](https://www.openstreetmap.org/).
+- **A long article**, for the scrollbar on the Readability page: [Governing the lifecycle of urban open data platforms](https://www.cambridge.org/core/journals/data-and-policy/article/governing-the-lifecycle-of-urban-open-data-platforms-lessons-from-city-dashboard-discontinuity/E32D7051F5C9E66DF82EDFBE9B79A6E1) (Cambridge Core), in Chrome while scrolling and in Prosa with the handle halfway.
 - **F-Droid screenshots** (`fastlane/.../phoneScreenshots`), 1080×2272 without the status bar: the reading view, the appearance panel and the menu on [Lettura](https://it.wikipedia.org/wiki/Lettura) in Italian and [Reading](https://en.wikipedia.org/wiki/Reading) in English, with the phone owner's own settings; the fourth, History, shows a filtered history and is kept as it is.
 
 # Privacy

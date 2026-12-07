@@ -6,6 +6,7 @@
 * [Hard sites](/hard-sites.md) - Pages that once fooled the reading view, checked live in headless Chrome.
 * [Before and after](/before-after.md) - Check that a change to the extraction helps one page and does not hurt the others.
 * [F-Droid](/fdroid.md) - The reproducible build, the trial that proves it, and the submission checklist.
+* [Writing the guide](/writing-the-guide.md) - The choices behind the user guide and the site: audience, two languages, facts, screenshots, accessibility.
 
 # Agent skills
 
