@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: [Hard sites](/hard-sites.md): a page for subscribers that names its subscribers' part with a cssSelector and does not show it gives a preview, however long (lemonde.fr, #237).
 * **Update**: [Hard sites](/hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
 
 ## 2026-12-07

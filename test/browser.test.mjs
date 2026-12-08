@@ -201,6 +201,14 @@ test('a short article whose page shows the part it declares for subscribers is w
   assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, `<div class="post-content">${words(300)}</div>`), words(300)), true, 'only the start of a longer declared text');
 });
 
+test('a preview longer than the word limit is a preview when the part declared for subscribers is not on the page (lemonde.fr, issue #237)', () => {
+  const words = (n) => 'mot '.repeat(n).trim();
+  const declared = (body) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.article__reserved-content' } })}</script></head><body>${body}</body></html>`).window.document;
+  assert.equal(isSubscriberPreview(declared(`<article>${words(439)}</article>`), words(439)), true, 'the declared part is missing');
+  assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content"></div></article>`), words(439)), true, 'the declared part is empty');
+  assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content">${words(1200)}</div></article>`), words(1400)), false, 'the declared part is on the page: the article is whole');
+});
+
 test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {
   const card = (n) => `<a href="/altro-${n}"><div><strong>Un altro articolo, numero ${n}, con un titolo lungo come quelli veri</strong> Il patrimonio del fondatore ammonta a circa 135 miliardi, ma la cosa più interessante, per tutti, sta in ciò che questo sorpasso significa per l’industria.</div></a>`;
   const prose = '<p>Il nuovo sito permette di trovare il proprio gemello musicale, e in pochi giorni centomila persone si sono iscritte per conoscerlo, raccontando la loro esperienza, i loro ascolti, le loro attese. <a href="https://example.test/fonte">La fonte</a> lo racconta.</p>'.repeat(4);
