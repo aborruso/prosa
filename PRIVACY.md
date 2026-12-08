@@ -14,7 +14,7 @@ Articles are extracted on the phone, with Mozilla's [Readability](https://github
 
 ## Trackers and ads
 
-On every page it loads, in reading mode and on the original page, Prosa blocks the requests a page makes to trackers, always, and to ads, unless you allowed them for that site. Each request is checked on the phone against filter lists that ship inside the app (EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists); they change only with new versions of the app, and Prosa contacts no one to get them or to check a request.
+On every page it loads, in reading mode and on the original page, Prosa blocks the requests a page makes to trackers and, unless you allowed them for that site, to ads. Each request is checked on the phone against filter lists that ship inside the app (EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists); they change only with new versions of the app, and Prosa contacts no one to get them or to check a request. Requests wait for the lists to load; should they fail to load, or take more than five seconds, Prosa lets requests through unchecked rather than leave pages blank.
 
 ## Images in reading mode
 
