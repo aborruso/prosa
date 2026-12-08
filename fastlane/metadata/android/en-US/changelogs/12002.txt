@@ -1,0 +1,1 @@
+Prosa has moved to the onData organization: the guide opens at its new address, https://ondata.github.io/prosa/, and the source is at https://github.com/ondata/prosa.
