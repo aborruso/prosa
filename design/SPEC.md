@@ -300,7 +300,7 @@ Reference: first paragraph of the "Reading · dark" and "Reading · light" scree
 
 **How it is drawn** (without touching the CSP):
 - create with `document.createElementNS` a small `<svg>` (viewBox 24, two paths `M7 17L17 7` and `M8 7h9v9`, stroke 2.4, round caps), with `aria-hidden="true"` and class `ext`;
-- wrap the last letter of the link and the icon in a `<span class="nowrap">`, so the arrow never wraps onto a line by itself, while a long word can still wrap (`src/reader.ts`). The spec first asked for the last word: which is right is open in #251;
+- wrap the last letter of the link and the icon in a `<span class="nowrap">`, so the arrow never wraps onto a line by itself. There is no line break between a letter and the span after it, so an ordinary word stays whole with its arrow. Not the last word: a link whose text is a written-out address would then be one unbreakable piece, wider than a narrow screen (#251);
 - add inside the link a `<span class="sr-only"> (other site)</span>` for screen readers.
 
 Do not use external images, `data:` URIs, `innerHTML` or `style` attributes: only elements created via the DOM and classes.
