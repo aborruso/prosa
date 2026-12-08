@@ -24,6 +24,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 - Fix a behaviour, never a site: no rules keyed on a domain.
 - A change people can see or use updates the user guide, and the site where it says what Prosa does, in English and Italian, in the same pull request. The pull request says "Guide: updated" or "Guide: unchanged".
 - `design/SPEC.md` describes what the app does. A change that adds a feature, or changes a behaviour, screen, label, default or threshold it describes, updates the spec's section in the same pull request. It fell behind once (#244); keep it in step from now on.
+- `DESIGN.md` is the design system: colours, type, sizes, components. A change to any of them in the app updates `DESIGN.md` in the same pull request, or uses only what it already defines (#245).
 - A new extraction rule comes with a test that fails without it. No workflow runs the tests: run them before opening a pull request.
 - Merge only when the maintainer asks.
 

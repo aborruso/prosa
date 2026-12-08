@@ -45,6 +45,7 @@ The site is how people learn what Prosa does: a change they can see or use that 
 - English and Italian pages keep the same sections in the same order. Italian uses the words Italian really uses (Android's own Italian labels; terms Italian keeps in English stay in English), not a literal translation.
 - Every site page meets WCAG 2.2 AA: `lang`, one `h1`, headings in order, alt text that says what the picture shows and lists what the screenshot really shows, contrast, 320 px without sideways scrolling. A new or replaced screenshot keeps its `width`/`height` matching the file.
 - A new feature, or a change to a behaviour, screen, label, default or threshold that `design/SPEC.md` describes, updates the spec's section in the same pull request. Flag a change that leaves the spec saying something the code no longer does, or a new feature with no place in it. The spec is behind for older features (#244): flag only what the pull request itself changes.
+- A colour, typeface, size, corner radius, component or component state added or changed in the app, and not in `DESIGN.md`, updates it in the same pull request. Flag values outside its palette and scales that the pull request introduces; older ones are in #245.
 - Files in `docs/` keep their OKF frontmatter (`type` at least), are listed in `docs/index.md`, and the change has a dated entry in `docs/log.md`.
 
 ## Cap the nits
