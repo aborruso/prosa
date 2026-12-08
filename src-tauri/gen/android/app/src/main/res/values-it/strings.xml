@@ -15,6 +15,10 @@
     <string name="reload">Ricarica</string>
     <string name="share">Condividi</string>
     <string name="share_text">Condividi il testo</string>
+    <string name="save_markdown">Salva in Markdown</string>
+    <string name="saved_markdown">%1$s salvato in %2$s</string>
+    <string name="save_failed">Impossibile salvare %1$s</string>
+    <string name="change_folder">Cambia cartella</string>
     <string name="copy_link">Copia link</string>
     <string name="open_link">Apri</string>
     <string name="share_link">Condividi link</string>

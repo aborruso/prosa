@@ -30,6 +30,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.print.PrintManager
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.os.Build
@@ -182,6 +183,25 @@ class MainActivity : TauriActivity() {
         fileChosen?.onReceiveValue(picked)
         fileChosen = null
         photo = null
+    }
+    // "Save as Markdown" (#221): a folder chosen once with the system's picker, which needs no permission and can be a
+    // notes vault. Prosa keeps the right to write there across restarts; a note made before the choice waits here.
+    // If Android closes Prosa while the picker is open (low memory), the folder is still kept but this note is lost:
+    // rare, and saving again writes it.
+    private var noteWaiting: Pair<String, String>? = null
+    private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        val note = noteWaiting
+        noteWaiting = null
+        if (tree == null) return@registerForActivityResult
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        if (runCatching { contentResolver.takePersistableUriPermission(tree, flags) }.isFailure) {
+            note?.let { Snackbar.make(bar, getString(R.string.save_failed, it.second), EXPLAIN_MS).setAnchorView(bar).show() }
+            return@registerForActivityResult
+        }
+        // One folder at a time: the right to the previous one is given back.
+        prefs.markdownFolder?.takeIf { it != tree.toString() }?.let { old -> runCatching { contentResolver.releasePersistableUriPermission(Uri.parse(old), flags) } }
+        prefs.markdownFolder = tree.toString()
+        note?.let { writeNote(it, tree) }
     }
     private val handler = Handler(Looper.getMainLooper())
     private val downloads = mutableSetOf<Long>() // started from Prosa, not yet complete
@@ -776,6 +796,10 @@ class MainActivity : TauriActivity() {
             dialog.dismiss()
             shareText()
         }
+        action(box, R.drawable.ic_save, R.string.save_markdown, nav.view == PageView.READER && article != null) {
+            dialog.dismiss()
+            saveMarkdown()
+        }
         action(box, R.drawable.ic_link, R.string.copy_link, url != null) {
             dialog.dismiss()
             (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", page))
@@ -1097,6 +1121,79 @@ class MainActivity : TauriActivity() {
             val text = "# ${extracted.optString("title")}\n\n$url\n\n$markdown"
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, extracted.optString("title")).putExtra(Intent.EXTRA_TEXT, text), null))
+        }
+    }
+
+    /**
+     * "Save as Markdown" (#221): the article being read as a Markdown note (YAML frontmatter, title, text) in the folder
+     * chosen once; the first time, or when Prosa may no longer write there, the system's folder picker opens first.
+     */
+    private fun saveMarkdown() {
+        val extracted = JSONObject(article ?: return)
+        val url = nav.url ?: return
+        val input = JSONObject()
+            .put("title", extracted.optString("title"))
+            .put("url", url)
+            .put("content", extracted.optString("content"))
+            .put("byline", extracted.optString("byline"))
+            .put("published", extracted.optString("published"))
+            .put("lang", extracted.optString("lang"))
+            .put("siteName", extracted.optString("siteName"))
+            .put("description", extracted.optString("description"))
+            .put("tags", extracted.optJSONArray("tags") ?: JSONArray())
+            .put("created", java.time.LocalDate.now().toString())
+        val script = "(function(){$extractBundle\nreturn LetturaExtract.note($input);})()"
+        fun read(result: String?): Pair<String, String>? = runCatching {
+            val note = JSONObject(result ?: return null)
+            note.getString("text") to note.getString("name")
+        }.getOrNull()
+        // The note is made from what was read when the person tapped, passed in whole: whichever page is on screen
+        // when the answer comes, it is the article they asked to save. In the reading view, a page of Prosa's own, so
+        // that a site's rules (Trusted Types) cannot stop it; in the site's page only if the reading view is not ready.
+        val inReader = reader?.takeIf { readerReady }
+        (inReader ?: site).evaluateJavascript(script) { first ->
+            val note = read(first)
+            if (note == null && inReader != null) site.evaluateJavascript(script) { keep(read(it), extracted.optString("title")) }
+            else keep(note, extracted.optString("title"))
+        }
+    }
+
+    private fun keep(note: Pair<String, String>?, title: String) {
+        if (note == null) return Snackbar.make(bar, getString(R.string.save_failed, title), EXPLAIN_MS).setAnchorView(bar).show()
+        val folder = prefs.markdownFolder?.let { Uri.parse(it) }
+            ?.takeIf { tree -> contentResolver.persistedUriPermissions.any { it.uri == tree && it.isWritePermission } }
+        if (folder != null) return writeNote(note, folder)
+        noteWaiting = note
+        folderPicker.launch(null)
+    }
+
+    /**
+     * Writes the note in the chosen folder, off the main thread; then its name and folder, and Change folder. The name is
+     * the one the folder gave the file, which adds " (1)" when a file with that name is already there.
+     */
+    private fun writeNote(note: Pair<String, String>, tree: Uri) {
+        val (text, name) = note
+        io.execute {
+            val saved = runCatching {
+                val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val file = DocumentsContract.createDocument(contentResolver, root, "text/markdown", name) ?: error("not created")
+                try {
+                    contentResolver.openOutputStream(file)!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                } catch (e: Exception) {
+                    runCatching { DocumentsContract.deleteDocument(contentResolver, file) }
+                    throw e
+                }
+                val displayName = { uri: Uri ->
+                    contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                }
+                (displayName(file) ?: name) to (displayName(root) ?: "")
+            }.getOrNull()
+            runOnUiThread {
+                if (saved == null) Snackbar.make(bar, getString(R.string.save_failed, name), EXPLAIN_MS).setAnchorView(bar).show()
+                else Snackbar.make(bar, getString(R.string.saved_markdown, saved.first, saved.second), EXPLAIN_MS).setAnchorView(bar)
+                    .setAction(R.string.change_folder) { folderPicker.launch(tree) }.show()
+            }
         }
     }
 
