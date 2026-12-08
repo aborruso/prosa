@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: [Phone testing](/phone-testing.md): the F-Droid screenshots use Faro and Lighthouse, not a page about reading, which would mix the interface with the content.
 * **Update**: design/SPEC.md phase 3: Save as Markdown in the menu, a Markdown note with YAML frontmatter, named `YYYY-MM-DD_title.md`, in a folder chosen once (#221).
 * **Update**: design/SPEC.md 2.4: the ↗ arrow stays with the link's last letter, not its last word, so a written-out address can still wrap (#251).
 * **Update**: design/SPEC.md describes the app as it is (#244): menu, preferred view, history controls, About, fonts, images, quote card; a new section, Browser features; points never built marked with their issues (#249-#252).
