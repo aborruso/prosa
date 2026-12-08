@@ -423,9 +423,17 @@ test('a text-to-speech player in the article body is left out (foxnews.com, Beyo
 
 test('a page of headings that link to other pages is a list of articles, not one (home pages, issue #210)', () => {
   const teaser = (n) => `<article><h2><a href="/story-${n}">Story ${n} of the day</a></h2><p>${'A short summary of the story, long enough to look like a paragraph of an article to a quick check. '.repeat(2)}</p></article>`;
-  const doc = (n) => new JSDOM(`<html><head><title>Front page</title></head><body><main>${Array.from({ length: n }, (_, i) => teaser(i)).join('')}</main></body></html>`, { url: 'https://example.test/' }).window.document;
+  const doc = (n) => new JSDOM(`<html><head><title>Front page</title></head><body><main>${Array.from({ length: n }, (_, i) => teaser(i)).join('')}</main></body></html>`, { url: 'https://example.test/news' }).window.document;
   assert.equal(mayBeArticle(doc(40)), false, 'a home page: 40 headings that are links');
   assert.equal(mayBeArticle(doc(9)), true, 'an article with a few related stories');
+});
+
+test("a site's root address is its home page, whatever it declares (rivista.nessundogma.it, issue #261)", () => {
+  const body = '<p>Una rivista di cultura laica: ogni mese saggi, interviste e recensioni, scritti da chi studia e da chi insegna.</p>'.repeat(6);
+  const doc = (url) => new JSDOM(`<html><head><title>Home</title><meta property="og:type" content="article"></head><body><main>${body}</main></body></html>`, { url }).window.document;
+  assert.equal(mayBeArticle(doc('https://rivista.example.test/')), false, 'the root address');
+  assert.equal(mayBeArticle(doc('https://rivista.example.test/?p=123')), true, 'an article at the root, with a query');
+  assert.equal(mayBeArticle(doc('https://rivista.example.test/2026/12/laicita')), true, 'an article under a path');
 });
 
 test('a page that declares itself an article is not a list, however many linked headings it has (neowin.net, issue #235)', () => {

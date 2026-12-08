@@ -15,6 +15,11 @@
     "why": "A newspaper's home page: about 190 headings that link to other articles (issue #210)."
   },
   {
+    "url": "https://rivista.nessundogma.it/",
+    "expect": "not-article",
+    "why": "A magazine's home page that declares itself an article (og:type) and has few linked headings: a site's root address is never tried (issue #261)."
+  },
+  {
     "url": "https://www.lemonde.fr/",
     "expect": "not-article",
     "why": "A newspaper's home page, which Readability takes for an article once it can read the page (issues #200, #210)."
