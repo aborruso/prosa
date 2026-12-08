@@ -86,25 +86,32 @@ const PREVIEW_WORDS = 400;
  * when the page says which part is for subscribers (hasPart with a cssSelector), shows that part, and the extracted
  * text covers the article's declared text (articleBody). The declared text is only a yardstick, never shown. A
  * preview without that declaration stays a preview, even when its articleBody is the preview itself (repubblica.it).
+ * The other way round, a page that names its subscribers' part with a cssSelector and does not show it sends a
+ * preview, however long (lemonde.fr, 439 words, issue #237).
  */
 const WHOLE_SHARE = 0.9;
 
 export function isSubscriberPreview(page: Document, text: string) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
-  if (!isPaywalled(page) || words(text) >= PREVIEW_WORDS) return false;
-  return !declaredArticles(page).some((article) => {
+  if (!isPaywalled(page)) return false;
+  const gated = declared(page, 'hasPart').flatMap((object) => [object.hasPart].flat())
+    .filter((part) => /^false$/i.test(String((part as { isAccessibleForFree?: unknown } | null)?.isAccessibleForFree))
+      && typeof (part as { cssSelector?: unknown }).cssSelector === 'string');
+  if (gated.length && !showsGatedPart(page, gated)) return true;
+  if (words(text) >= PREVIEW_WORDS) return false;
+  return !declared(page, 'articleBody').some((article) => {
     const body = typeof article.articleBody === 'string' ? words(article.articleBody) : 0;
     return body > 0 && words(text) >= WHOLE_SHARE * body && showsGatedPart(page, article.hasPart);
   });
 }
 
-/** The objects of the page's structured data that declare an articleBody. */
-function declaredArticles(page: Document): Record<string, unknown>[] {
+/** The objects of the page's structured data that declare the given key. */
+function declared(page: Document, key: string): Record<string, unknown>[] {
   const found: Record<string, unknown>[] = [];
   const visit = (value: unknown) => {
     if (Array.isArray(value)) value.forEach(visit);
     else if (value && typeof value === 'object') {
-      if ('articleBody' in value) found.push(value as Record<string, unknown>);
+      if (key in value) found.push(value as Record<string, unknown>);
       Object.values(value).forEach(visit);
     }
   };
