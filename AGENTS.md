@@ -12,7 +12,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 
 ## Commands
 
-- `npm test`: the JavaScript tests.
+- `npm test`: the JavaScript tests, also run by the Test workflow on every pull request.
 - `npm run build`: type check, reading view, `extract.js`, and the licence texts of the dependencies (`scripts/licenses.mjs`, which needs `cargo`, `JAVA_HOME` and `ANDROID_HOME`).
 - `npm run sites`, after `npm run build`: runs the extraction on the pages of `test/sites.json` in headless Chrome. Live sites change; a failure the change does not touch is not a regression ([docs/hard-sites.md](docs/hard-sites.md)).
 - Kotlin unit tests: in `src-tauri/gen/android`, `./gradlew :app:testUniversalDebugUnitTest`, with `ANDROID_HOME` set to the Android SDK.
@@ -25,7 +25,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 - A change people can see or use updates the user guide, and the site where it says what Prosa does, in English and Italian, in the same pull request. The pull request says "Guide: updated" or "Guide: unchanged".
 - `design/SPEC.md` describes what the app does. A change that adds a feature, or changes a behaviour, screen, label, default or threshold it describes, updates the spec's section in the same pull request. It fell behind once (#244); keep it in step from now on.
 - `DESIGN.md` is the design system: colours, type, sizes, components. A change to any of them in the app updates `DESIGN.md` in the same pull request, or uses only what it already defines (#245).
-- A new extraction rule comes with a test that fails without it. No workflow runs the tests: run them before opening a pull request.
+- A new extraction rule comes with a test that fails without it. Run `npm test` before opening a pull request; no workflow runs the Kotlin unit tests, so run those too when Kotlin changes.
 - Merge only when the maintainer asks.
 
 What a review checks, in detail: [REVIEW.md](REVIEW.md). How a change gets in: [CONTRIBUTING.md](CONTRIBUTING.md). Branches, releases, filter lists: [docs/workflow.md](docs/workflow.md).
