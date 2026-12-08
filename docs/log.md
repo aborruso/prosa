@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: [Workflow](workflow.md): APKs up to 0.12.1 verify with `--owner aborruso`; `-R aborruso/prosa` gives 404 since the move to onData.
 * **Update**: links between files in `docs/` are relative to the file (`workflow.md`, `../fdroid.md`), so they open on GitHub too; the bundle-relative form (`/workflow.md`) gave 404 there (#272).
 * **Update**: the repository moved to the onData organization (#264): every address now points to `github.com/ondata/prosa` and `ondata.github.io/prosa`; APKs up to 0.12.1 still verify with `-R aborruso/prosa`.
 * **Update**: [Hard sites](hard-sites.md): a site's root address is its home page, never tried as an article, whatever it declares (rivista.nessundogma.it, #261).
