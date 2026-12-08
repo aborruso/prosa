@@ -218,7 +218,7 @@ Replace `src/styles.css` (keep the rules for scrollable `pre`/`table`):
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #141417; --text: #E7E4DD; --muted: #A29E95; --quote: #CFCBC2;
-          --code-bg: #1F1F24; --border: #2C2C33; --accent: #8FD0C5; }
+          --code-bg: #26262C; --border: #2C2C33; --accent: #8FD0C5; }
 }
 
 html { background: var(--bg); color: var(--text); }
@@ -236,9 +236,9 @@ main {
   hyphens: auto;
 }
 
-main h1 { font-size: 1.5rem; line-height: 1.18; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 0.75rem; }
-main h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; margin: 2rem 0 0.5rem; }
-main h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 650; margin: 1.6rem 0 0.4rem; }
+main h1 { font-size: 1.2632em; line-height: 1.18; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 0.75rem; }
+main h2 { font-size: 1.0526em; line-height: 1.25; font-weight: 650; margin: 2rem 0 0.5rem; }
+main h3 { font-size: 0.9263em; line-height: 1.3; font-weight: 650; margin: 1.6rem 0 0.4rem; }
 main p, main ul, main ol { margin: 0 0 1.1rem; }
 main a { color: var(--accent); text-underline-offset: 0.15em; }
 main img, main figure { max-width: 100%; height: auto; }   /* images: see phase 8 */
@@ -272,7 +272,7 @@ main table { display: block; overflow-x: auto; border-collapse: collapse; font-f
 main th, main td { border-bottom: 1px solid var(--border); padding: 0.4rem 0.75rem; text-align: left; }
 main hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 
-.meta { font-family: var(--font-ui); font-size: 0.875rem; color: var(--muted); margin: 0 0 1.5rem; }
+.meta { font-family: var(--font-ui); font-size: 0.7368em; color: var(--muted); margin: 0 0 1.5rem; }
 ```
 
 This block shows the rules as designed; `src/styles.css` is the reference, and has grown since (images, print, the start screen). The rule for Arabic, `main [dir="rtl"], main :lang(ar) { font-family: "Noto Naskh Arabic"…; line-height: 1.8 }`, is **not built yet** (#250).
