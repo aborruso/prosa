@@ -1,15 +1,17 @@
 ---
 type: Specification
 title: Prosa interface design specification
-description: The new look of the interface, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card.
+description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-06
+timestamp: 2026-12-08
 ---
 
 # Prosa — interface design specification
 
 This specification describes the new look of the interface. The navigation logic stays as it is (`Navigation.kt`, extraction, intent handling): only the **bar**, the **reading/original button**, the **menu** and the **typography of the reading view** change.
+
+**Status.** The phases record the order in which the interface was built. Since #244 (8 December 2026) the text describes the app as it is: where the code took a later decision, the text follows the code. A point the spec asks for and the code never did is marked **Not built yet**, with its issue. The acceptance criteria are those of the time, corrected where they contradicted a later decision. Features added outside the phases are in [Browser features](#browser-features). A change to the app updates this file in the same pull request (`AGENTS.md`, `REVIEW.md`).
 
 Visual reference (design canvas): https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 There are five screens: reading dark, reading light, original page, menu and appearance, back to top, history. There is also a typography board, and a row dedicated to the quote card (phase 4).
@@ -71,10 +73,14 @@ The insets listener stays. With the bar at the bottom, the padding for `ime()` l
 | `view == READER` | solid `accent` background, `onAccent` icon | "Reading mode on. Tap for the original page" |
 | `view == LOADING` | as READER, icon at 60% opacity | "Preparing the reading view…" |
 | `view == ORIGINAL` and `mode == ORIGINAL` | transparent background, 1.5dp `accent` border, `accent` icon | "Original page. Tap for reading mode" |
-| `view == ORIGINAL` and `mode == READER` (extraction failed: page not readable) | transparent background, 1.5dp `border` border, `textMuted` icon | "Reading is not available for this page" |
+| `view == ORIGINAL` and `mode == READER` (extraction failed: page not readable) | transparent background, 1.5dp `border` border, `textMuted` icon | "Reading is not available for this page. Tap to find out why" |
 | `nav.url == null` | disabled, 40% opacity | — |
 
 Also set the `selected`/`activated` state for accessibility services (equivalent to `aria-pressed`). Remove the comment about the "faces" in `update()`.
+
+**Tap when reading is not available** (#206): the extraction runs again on the page already loaded, without reloading it, because some pages add their text after reporting themselves loaded. If it finds the article, the reading view opens; otherwise a snackbar says why: a consent wall to answer on the page (`reader_consent_wall`), an article for subscribers (`reader_paywalled`), or a page that is not an article (`reader_not_article`).
+
+**Touch and hold: preferred view for the site** (#96). It sets, or removes, the view the site always opens in: reading or original page. While a site has one, a small `accent` check sits on the button and its `contentDescription` ends with "View chosen for this site; touch and hold to remove it" (`preferred_view_chosen`). The same choice is in level 2 of the menu (phase 3).
 
 **"Open book" icon** (`res/drawable/ic_reader.xml`, stroke only, tinted via `app:tint`/`imageTintList`):
 
@@ -95,7 +101,7 @@ Lock (`ic_lock.xml`): rectangle `M7,11h10a2,2 0,0 1,2 2v6a2,2 0,0 1,-2 2H7a2,2 0
 
 ### 1.3 Colours (native)
 
-Define them in `res/values/colors.xml` and `res/values-night/colors.xml` with the **same names**. The bar follows the system theme (DayNight is already configured).
+Define them in `res/values/colors.xml` and `res/values-night/colors.xml` with the **same names**. The bar follows the **Theme** chosen in Reading appearance (phase 3): System, the default, follows the system; Light and Dark force the whole app (`Prefs.applyTheme()`, `AppCompatDelegate`).
 
 | Name | Light | Dark | Use |
 |---|---|---|---|
@@ -115,7 +121,7 @@ You can delete the template's `purple_*`/`teal_*` colours, if they are not used 
 - [ ] No emoji. The three controls measure 48dp and have a `contentDescription`.
 - [ ] The button correctly shows the 4 states in the table. The "reading not available" case is tested with a non-article page (e.g. a home page).
 - [ ] In the address, the domain reads in bold. With focus, the full URL is shown.
-- [ ] Light and dark themes follow the system.
+- [ ] Light and dark themes follow the system, unless a theme is chosen in Reading appearance.
 
 ---
 
@@ -161,7 +167,13 @@ It is a `View` 2dp high, `accent` colour, placed on the top edge of the bar, as 
 progress = scrollY / max(1, contentHeight × density − viewHeight)
 ```
 
-The `contentHeight` of a `WebView` is in CSS pixels. The formula holds at zoom 1, which is the case of the reading view. On the original page the user can zoom: there the value is approximate, and the line can also be shown only in reading. Update it in the same scroll listener. Tapping the line (minimum touch area 48dp high, which extends transparently above the bar) has the same effect as the button.
+The `contentHeight` of a `WebView` is in CSS pixels. The formula holds at zoom 1. Both views can be zoomed by pinching: there the value is approximate. Update it in the same scroll listener.
+
+**Not built yet** (#249): tapping the line (minimum touch area 48dp high, which extends transparently above the bar) has the same effect as the button.
+
+### Fast scroll handle (#213)
+
+In the reading view, on articles four screens long or more, a handle appears: a 40×64dp touch area on the right edge, drawn as an 8dp-wide `textMuted` bar with 4dp corners. It shows while scrolling and hides 1.5 s after it stops. Dragging it moves through the article in proportion. While it is visible, its area is excluded from the system back gesture.
 
 ### Phase 1b acceptance criteria
 
@@ -174,45 +186,21 @@ The `contentHeight` of a `WebView` is in CSS pixels. The formula holds at zoom 1
 
 ## Phase 2 — Typography of the reading view (`src/styles.css`, `index.html`)
 
-### 2.1 Fonts: how to bundle them (exact steps)
+### 2.1 Fonts: bundled with the app
 
-The fonts come from npm via the **Fontsource** packages, which contain the `.woff2` files and their `@font-face` rules. Vite copies them into `dist/assets/` and the reading view loads them from its own origin, without any network request. All the packages are licensed OFL-1.1, checked with `npm view` on 4 December 2026 (version 5.3.0).
+The fonts are files committed in `src/assets/fonts/`, each with its `OFL-*.txt` licence (SIL Open Font License 1.1), declared by hand with `@font-face` at the top of `src/styles.css`. Vite copies them into `dist/assets/` and the reading view loads them from its own origin, without any network request; the CSP has `font-src 'self'`. No Fontsource packages.
 
-| Role | Package | Stylesheet to import | Resulting `font-family` |
-|---|---|---|---|
-| Headings, body text, quotes | `@fontsource-variable/literata` | `opsz.css` + `opsz-italic.css` (weight **and** optical size axes) | `'Literata Variable'` |
-| Metadata, UI in the view | `@fontsource-variable/atkinson-hyperlegible-next` | `wght.css` | `'Atkinson Hyperlegible Next Variable'` |
-| Code | `@fontsource-variable/atkinson-hyperlegible-mono` | `wght.css` | `'Atkinson Hyperlegible Mono Variable'` |
-| Arabic | `@fontsource-variable/noto-naskh-arabic` | `wght.css` | `'Noto Naskh Arabic Variable'` |
+| Role | File | `font-family` |
+|---|---|---|
+| Headings, body text, quotes | `Literata.woff2`, `Literata-Italic.woff2` (variable: weight and optical size) | `"Literata"` |
+| Metadata, UI in the view | `AtkinsonHyperlegibleNext.woff2` | `"Atkinson Hyperlegible Next"` |
+| Code | `AtkinsonHyperlegibleMono.woff2` | `"Atkinson Hyperlegible Mono"` |
 
-For CJK the system font remains.
+The `.ttf` files next to them are for the quote card (4.4). For other scripts, CJK and Arabic included, the system font is used. **Not built yet** (#250): Noto Naskh Arabic for Arabic text.
 
-**Step 1 — install**
+Vite must not inline the fonts as `data:` URIs, which the CSP blocks: `dist/assets/` must contain the `.woff2` files, and there must be no `data:font` in `dist/assets/*.css`. Do not add `data:` to the CSP.
 
-```powershell
-npm.cmd install @fontsource-variable/literata @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono @fontsource-variable/noto-naskh-arabic
-```
-
-**Step 2 — import in `src/main.ts`**, at the top and before `./styles.css`:
-
-```ts
-import '@fontsource-variable/literata/opsz.css';
-import '@fontsource-variable/literata/opsz-italic.css';
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
-import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
-import '@fontsource-variable/noto-naskh-arabic/wght.css';
-import './styles.css';
-```
-
-The files are split by script (`unicode-range`): the WebView loads from the bundle only the subsets the page actually uses.
-
-**Step 3 — CSP.** The current `default-src 'none'` also blocks local fonts. In `src-tauri/tauri.conf.json` add `font-src 'self'` to the `csp` string and do not touch the rest.
-
-**Step 4 — no inline fonts.** Vite turns files smaller than `build.assetsInlineLimit` (4 KB by default) into `data:` URIs, and the CSP would block them. After `npm.cmd run build` check `dist/assets/`: it must contain the `.woff2` files, and there must be no `data:font` in `dist/assets/*.css`. If there is, set `build.assetsInlineLimit: 0` in `vite.config.ts`. Do not add `data:` to the CSP.
-
-**Step 5 — licences.** The packages already include the `LICENSE` file (OFL). Add to the README the line "Fonts: Literata, Atkinson Hyperlegible Next/Mono, Noto Naskh Arabic — SIL Open Font License 1.1, via Fontsource".
-
-**Check:** in `chrome://inspect`, Network, the fonts must come from `tauri.localhost` and no request must go out to other hosts. In Elements, the Computed → Rendered Fonts panel of a paragraph must show "Literata Variable".
+**Check:** in `chrome://inspect`, Network, the fonts must come from `tauri.localhost` and no request must go out to other hosts. In Elements, the Computed → Rendered Fonts panel of a paragraph must show "Literata".
 
 ### 2.2 Reading view CSS
 
@@ -223,9 +211,9 @@ Replace `src/styles.css` (keep the rules for scrollable `pre`/`table`):
   color-scheme: light dark;
   --bg: #FAF8F4; --text: #22201C; --muted: #6B665D; --quote: #3D3A34;
   --code-bg: #F1EEE7; --border: #E2DDD3; --accent: #1E6A61;
-  --font-text: "Literata Variable", Georgia, serif;
-  --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-code: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --font-text: "Literata", Georgia, serif;
+  --font-ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
   --size: 1.1875rem;          /* 19px */
 }
 @media (prefers-color-scheme: dark) {
@@ -253,7 +241,7 @@ main h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; margin: 2rem 
 main h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 650; margin: 1.6rem 0 0.4rem; }
 main p, main ul, main ol { margin: 0 0 1.1rem; }
 main a { color: var(--accent); text-underline-offset: 0.15em; }
-main img, main figure { max-width: 100%; height: auto; }   /* images are currently excluded by DOMPurify: rule ready for the future */
+main img, main figure { max-width: 100%; height: auto; }   /* images: see phase 8 */
 main figcaption, main small { font-family: var(--font-ui); font-size: 0.85rem; color: var(--muted); }
 
 main blockquote {
@@ -284,10 +272,10 @@ main table { display: block; overflow-x: auto; border-collapse: collapse; font-f
 main th, main td { border-bottom: 1px solid var(--border); padding: 0.4rem 0.75rem; text-align: left; }
 main hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 
-main [dir="rtl"], main :lang(ar) { font-family: "Noto Naskh Arabic Variable", var(--font-text); line-height: 1.8; }
-
 .meta { font-family: var(--font-ui); font-size: 0.875rem; color: var(--muted); margin: 0 0 1.5rem; }
 ```
+
+This block shows the rules as designed; `src/styles.css` is the reference, and has grown since (images, print, the start screen). The rule for Arabic, `main [dir="rtl"], main :lang(ar) { font-family: "Noto Naskh Arabic"…; line-height: 1.8 }`, is **not built yet** (#250).
 
 ### 2.3 Metadata line under the title
 
@@ -312,7 +300,7 @@ Reference: first paragraph of the "Reading · dark" and "Reading · light" scree
 
 **How it is drawn** (without touching the CSP):
 - create with `document.createElementNS` a small `<svg>` (viewBox 24, two paths `M7 17L17 7` and `M8 7h9v9`, stroke 2.4, round caps), with `aria-hidden="true"` and class `ext`;
-- wrap the last word of the link and the icon in a `<span class="nowrap">`, so the arrow never wraps onto a line by itself;
+- wrap the last letter of the link and the icon in a `<span class="nowrap">`, so the arrow never wraps onto a line by itself, while a long word can still wrap (`src/reader.ts`). The spec first asked for the last word: which is right is open in #251;
 - add inside the link a `<span class="sr-only"> (other site)</span>` for screen readers.
 
 Do not use external images, `data:` URIs, `innerHTML` or `style` attributes: only elements created via the DOM and classes.
@@ -331,7 +319,7 @@ Add tests in `test/browser.test.mjs`: same domain with different subdomains (no 
 - [ ] The fonts are loaded without network requests (see the check in 2.1) and `dist/assets/` contains the `.woff2` files.
 - [ ] No CSP errors in the console.
 - [ ] Headings, body text, quotes (quotation mark in the accent colour, no side bar), code and tables match the canvas typography board.
-- [ ] The light/dark theme of the reading view follows the system, like the bar.
+- [ ] The light/dark theme of the reading view follows the bar's (phase 1.3).
 - [ ] Links to other sites have the ↗ arrow; internal ones, even on subdomains of the same site, do not. TalkBack reads "(other site)".
 - [ ] The existing tests pass.
 
@@ -344,28 +332,33 @@ Reference: in the canvas, the screens "Tap on ⋮ · base menu" and "Menu › Te
 Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the base theme). There are **two levels**.
 
 **Level 1 — base menu** (opens by tapping ⋮). From the top:
-1. **Page header:** 40dp circle with the initial of the domain, page title (16sp, weight 600, one line with "…") and domain (14sp, `textMuted`). 1dp separator below. With no page open, there is no header.
-2. **Actions**, one per row, each row 56dp high, 24dp `textMuted` icon on the left and 16sp label:
+1. **Page header:** 40dp circle with the initial of the domain, page title (16sp, weight 600, one line with "…") and domain (14sp, `textMuted`). Below them, the line "Blocked: N trackers, N ads" for this page (only trackers where ads are allowed), and the switch **Block ads on <site>**, which saves the choice for the site and reloads the page (see [Blocking](#blocking-trackers-and-ads)). 1dp separator below. With no page open, there is no header.
+2. **Actions**, one per row, each row 56dp high, 24dp `textMuted` icon on the left and 16sp label, in this order:
+   - **Reload**: loads the same address again; in reading, the article is read again from the reloaded page (#228);
    - **History** (opens phase 5; enabled even with no page open);
-   - **Share**;
+   - **Find in page** (see [Browser features](#browser-features));
+   - **Share**: the address;
+   - **Share text**: the article as Markdown, only in the reading view;
    - **Copy link**;
-   - **Open in another browser**.
+   - **Open in another browser**: lists the other browsers;
+   - **Print**: Android's print dialog, also to save as PDF.
 
-   The last three keep their current behaviour and are disabled if `nav.url == null`.
-3. Separator, then the **Text appearance** row with the arrow on the right: it opens level 2.
+   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text outside the reading view.
+3. Separator, then the **Reading appearance** row with the arrow on the right: it opens level 2.
 4. Last row, always present: **About Prosa** ("i" icon in a circle). It opens the About screen of phase 6. It is enabled even with no page open.
 
 Horizontal padding 20dp, top corners rounded 20dp, drag handle 36×4dp. The sheet closes by tapping the dimmed area above it or with the back gesture.
 
-**Level 2 — Text appearance.** It replaces the content of the sheet, without opening a second sheet on top of the first. At the top there is a back arrow (48dp) that returns to level 1 and the title "Text appearance". The back gesture, here, returns to level 1 and does not close the sheet. Content:
+**Level 2 — Reading appearance** (`text_appearance`; it was "Text appearance" before images were added, phase 8). It replaces the content of the sheet, without opening a second sheet on top of the first. At the top there is a back arrow (48dp) that returns to level 1 and the title. The back gesture, here, returns to level 1 and does not close the sheet. Content:
    - Size: A−/A+ buttons, steps of 1px between 16 and 24, default value 19.
    - Typeface: Literata / Atkinson.
-   - Theme: System / Light / Dark.
-   - "Always open in reading" for the current domain.
+   - Theme: System / Light / Dark. It applies to the whole app (phase 1.3).
+   - Images in the article: Hidden / Shown (phase 8.3).
+   - **Preferred view for <site>**: No preference / Reading / Original page (#96). It is the same choice as touching and holding the book (phase 1.2). Not shown on search results. The user guide's pages open as the original page when there is no preference (#179).
 
 Save the preferences in `SharedPreferences`. Pass them to the reading view as the second argument of `lettura.show(article, prefs)`. On the JS side apply them with `document.documentElement.style.setProperty('--size', …)` and similar (change via CSSOM, not a `style` attribute in the HTML) and with a class on `<html>` for the forced theme. Check that the CSP reports no errors.
 
-"Always open in reading" per domain requires a small change to `Navigation` (initial mode per domain). Do it only after discussing the impact on the tests.
+The preferred view per site is read by `Navigation` when a page of that site opens (`Prefs.preferredView`); the older "Always open in reading" setting is migrated to it.
 
 ---
 
@@ -393,10 +386,11 @@ A separate activity (`HistoryActivity`) with the same dark/light theme as the ba
 - **Header:** "Back" (48dp), title "History" and "Clear history" (bin icon, 48dp).
 - **Search:** pill-shaped field 48dp high, `pill` colour, placeholder "Search by title or site". It filters as you type (`LIKE` on title and URL, with a 200ms wait between one keystroke and the next).
 - **List:**
-  - grouped by day ("Today", "Yesterday", then the full date, e.g. "Monday 1 December"), with the group header in 13sp small caps, `textMuted` colour;
+  - grouped by day ("Today", "Yesterday", then the full date, e.g. "Monday 1 December"), with the group header in 13sp all caps, `textMuted` colour;
   - each row is at least 64dp high: a 36dp circle with the domain initial, the title in 16sp weight 600 on one line with "…", and below it `domain · time` in 14sp `textMuted`;
   - `RecyclerView` is fine, if it is already among the dependencies; otherwise `ListView`.
 - **Footer:** "Stays on this phone only. Entries older than 90 days are deleted automatically."
+- **Below the footer** (#16, #175, #70): **Clear cookies and site data**, with a confirmation (logins and cookie choices are forgotten, history stays); **Forget site permissions** (the location answers); and **Choices per site**, the stored choices grouped by kind (open in the app, open in Prosa, reading view, original page, ads allowed), each removable with a tap.
 - **Empty history:** in the centre, "No pages yet".
 
 ### 5.4 Actions
@@ -431,7 +425,8 @@ Reference: in the canvas, the screens "Start screen" and "About Prosa".
 It is what you see when opening Prosa from the icon, without a link. Today `index.html` shows a placeholder with an `<h1>` and a paragraph: replace it with:
 - the "“Prosa" wordmark at 64px, left-aligned with 32px margins and vertically centred in the space above the bar;
 - below, "The web, for reading." in Literata italic 20px, colour `--quote`;
-- then "Search for something or type an address below, or open a link from another app." in Atkinson 15px, colour `--muted`.
+- then "Search for something or type an address below, or open a link from another app." in Atkinson 15px, colour `--muted`;
+- then the limits: "Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page."
 
 Use the variables and fonts of phase 2. In the native bar: the address field takes focus and shows a 2dp ring in the `accent` colour, with the placeholder "Search or type an address" (see phase 7) and the magnifying glass icon on the left. The reading button is disabled, as already provided by phase 1 with `nav.url == null`.
 
@@ -440,16 +435,18 @@ Use the variables and fonts of phase 2. In the native bar: the address field tak
 It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light). From the top:
 1. Back arrow (48dp) and the label "About" in `textMuted`.
 2. "“Prosa" wordmark at 44sp. Below, "The web, for reading · version X.Y.Z" (15sp, `textMuted`), with the version read from `BuildConfig.VERSION_NAME`/`PackageInfo`, not written by hand.
-3. Three paragraphs in Literata 18sp, line height 1.55:
+3. Four paragraphs in Literata 18sp, line height 1.55:
    > Prosa opens every page in reading mode: what remains is the text, set to be read. Menus, banners and cookie pop-ups stay out.
    >
    > If you need the page as it is, one tap on the book next to the address shows it.
    >
+   > Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.
+   >
    > Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo.
 4. 52dp rows separated by 1dp lines:
+   - **Guide**: opens the user guide in Prosa, in Italian or English as the app (`guide_url`, #179);
    - **Typefaces: Literata, Atkinson Hyperlegible**: opens a page with the font names and the OFL licence;
-   - **Open source licences**: list of the components used, with the licence of each read from their respective `LICENSE` files. Do not write them from memory;
-   - **[Project site or code]**: external link, which opens in Prosa. The URL is for Andy to decide: until it is set, the row is not shown.
+   - **Open source licences**: list of the components used, with the licence of each read from their respective `LICENSE` files. Do not write them from memory.
 5. At the bottom, the signature: **An idea by Andrea Borruso**. Atkinson 15sp: "An idea by" in `textMuted`, "Andrea Borruso" in `text` weight 600. Padding 28dp at the sides and bottom.
    On the same row, aligned right, there is a 48dp round button with an envelope icon (stroke 1.8, `pill` background, `text` icon) that opens email to **aborruso+prosa@gmail.com**:
    ```kotlin
@@ -459,7 +456,7 @@ It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light)
    ```
    The `+` in the address must be left as it is: in the `mailto:` scheme it is a valid character and must not be encoded. `contentDescription`: "Write to Andrea Borruso". If there is no email app, catch `ActivityNotFoundException` and show a `Snackbar` with the address and the "Copy" button. Do not use `resolveActivity` for the check: from Android 11, without a `<queries>` declaration in the manifest, it can return null even when the email app is there.
 
-Check that the text of the three paragraphs stays true. If something changes (for example an optional external service is added), it must be updated.
+Check that the text of the four paragraphs stays true. The last one says only searches from the address bar go through DuckDuckGo, but Web search on selected text does too: see #243. If something changes (for example an optional external service is added), it must be updated.
 
 ### 6.4 App icon
 
@@ -491,7 +488,7 @@ Steps:
 - [ ] In the base menu, the last item is "About Prosa" and it is always enabled.
 - [ ] The About screen shows the real version of the app.
 - [ ] At the bottom of the About screen, "An idea by Andrea Borruso" appears. The envelope button opens the email app with recipient aborruso+prosa@gmail.com and subject "Prosa" followed by the version.
-- [ ] No placeholder in square brackets appears in the app (the site row stays hidden until Andy provides the address).
+- [ ] No placeholder in square brackets appears in the app.
 - [ ] "Prosa" appears under the icon; the quotation mark is whole and centred with every launcher icon shape; with themed icons the system colours it.
 
 ---
@@ -507,7 +504,7 @@ Reference: in the canvas, "Start screen" (placeholder and magnifying glass) and 
 After `trim()`, the text is an **address** if:
 - it starts with `http://` or `https://`; or
 - it contains no spaces, contains at least one dot, and the part before the first `/` (the host) ends with an extension made only of letters and at least 2 long (`ilpost.it`, `it.wikipedia.org/wiki/Roma`); or
-- the host (without any `:port`) is `localhost` or an IP address.
+- the host (without any `:port`) is `localhost` or an IPv4 address (`TypedText.kt`). **Not built yet** (#252): IPv6 addresses, which today become a search.
 
 In all other cases it is a **search** (`elezioni 2027`, `meteo`, `readability mozilla`, but also `3.14` or `v1.2`, which have a dot but not an extension). Addresses without a scheme get `https://` prepended, as `openTyped` already does.
 
@@ -528,7 +525,8 @@ Write the pure function in `Navigation.kt` or in a separate file, with unit test
 | field with focus (empty or being edited) | **magnifying glass** | what is being typed |
 | DuckDuckGo results page, without focus | **magnifying glass** | the **search text** (from the `q` parameter), not the URL |
 | `https` page, without focus | lock | domain in bold + path (phase 1) |
-| `http` page, without focus | none | domain + path |
+
+There is no `http` row: every `http` address is opened, and followed on redirect, as `https` (#10).
 
 Tapping the field on a results page, the field shows the search text, all selected, ready to edit.
 
@@ -541,7 +539,7 @@ Magnifying glass icon: circle r=7 centred at (11,11) and handle from (20,20) to 
 | Key | Italian (`values-it`) | English (`values`) |
 |---|---|---|
 | `address_hint` | Cerca o scrivi un indirizzo | Search or type an address |
-| `start_hint` (start screen) | Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un'altra app. | Search for something or type an address below, or open a link from another app. |
+| `start_hint` (start screen; in `src/main.ts`, not an Android string) | Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un'altra app. | Search for something or type an address below, or open a link from another app. |
 | `about_private` | L'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo quando cerchi qualcosa dalla barra, la ricerca passa da DuckDuckGo. | Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo. |
 | `history_search_title` | Ricerca: %1$s | Search: %1$s |
 
@@ -629,6 +627,9 @@ Since the panel no longer holds only text settings, rename it **"Aspetto della l
 - `loading="lazy"` and `decoding="async"` on each image; `alt` kept, so TalkBack reads it.
 - **CSP:** today `default-src 'none'` blocks all images. Showing them needs `img-src 'self' https:` in `tauri.conf.json`. This lets the reading view load images from any https site: it is a deliberate change of the privacy model, to be **approved by Andy** before merging.
 - Note for the About text: the images come from the original page, which Prosa loads anyway to extract the article. Hiding them changes what is shown, not what is downloaded. Do not claim otherwise in the interface.
+- **Every image address is checked** before the reading view may load it: `extract()` returns the addresses (`src`, `srcset`, resolved), and `Adblock.allowedImages` keeps only those the filter lists allow (type image, source the article, ads per the site's choice). A redirect is not checked again (#189).
+- **Lead image** (#201): the page's Open Graph image goes before the text, unless an image in the text has the same file name.
+- Images load with `referrerpolicy="no-referrer"`. Switching images on or off keeps the reading position on the same paragraph.
 
 ### 8.5 The bar while typing
 
@@ -700,7 +701,7 @@ Before composing the quote card:
 - collapse consecutive spaces and line breaks into one;
 - remove leading and trailing quotation marks already present (`" “ ” « » '`), because the quote card adds its own.
 
-**Length:** beyond 300 characters the preview shows the warning "A quote card works best with one or two sentences", but lets you proceed. No automatic truncation: the writer's words are not changed.
+**Length:** beyond 300 characters the preview shows the warning "A quote card works best with one or two sentences", but lets you proceed. No automatic truncation: the writer's words are not changed. Beyond 1,000 characters there is no quote card: a toast says "Too long for a quote card: at most 1000 characters" and the screen closes (#84), because such a text would not fit even at the smallest type.
 
 ### 4.3 Source
 
@@ -725,7 +726,7 @@ Draw natively: `Bitmap.createBitmap(w, h, ARGB_8888)`, `Canvas`, `StaticLayout.B
 
 Check the exact file names in the repositories before writing them in the code.
 
-**Text:** `StaticLayout.Builder` with `setBreakStrategy(BREAK_STRATEGY_HIGH_QUALITY)`, `setHyphenationFrequency(HYPHENATION_FREQUENCY_NORMAL)`, `setLineSpacing(0f, 1.32f)`. Set `TextPaint.textLocale` to the article's language (the page's `lang`), with Italian as the fallback. Right-to-left text (Arabic) is handled by `StaticLayout`; for Arabic use Noto Naskh Arabic, TTF from the `notofonts` repository.
+**Text:** `StaticLayout.Builder` with `setBreakStrategy(BREAK_STRATEGY_HIGH_QUALITY)`, `setHyphenationFrequency(HYPHENATION_FREQUENCY_NORMAL)`, `setLineSpacing(0f, 1.32f)`. Set `TextPaint.textLocale` to the article's language (the page's `lang`), with Italian as the fallback. Right-to-left text (Arabic) is handled by `StaticLayout`, with the system font. **Not built yet** (#250): Noto Naskh Arabic, TTF from the `notofonts` repository.
 
 **Sizes** (image pixels; they match the quote cards in the canvas):
 
@@ -743,7 +744,7 @@ The elements, from the top:
 - article title at 34 px, weight 600, at most 2 lines with "…";
 - 8 px of space, then the domain without `www.` at 30 px, `muted` colour.
 
-**Fitting:** if the block does not fit, reduce the quote by 4 px at a time down to a minimum of 40 px. Below the minimum, keep 40 px and let the warning from 4.2 do its job (the user can go back and select less text).
+**Fitting:** if the block does not fit, reduce the quote by 4 px at a time down to a minimum of 40 px. If it still does not fit at 40 px, the image grows taller than the format, rather than cut the words (`Card.kt`); the warning from 4.2 remains.
 
 **Themes:**
 
@@ -776,8 +777,8 @@ Remember the last chosen format and theme (`SharedPreferences`). Default values:
   - open with `Intent.createChooser`;
   - when a new quote card is opened, delete the files older than 24 hours in that folder.
 - **Save:**
-  - `MediaStore.Images.Media` with `RELATIVE_PATH = "Pictures/Lettura"` and `IS_PENDING` 1 → write → 0. On API 29+ no permissions are needed;
-  - confirm with a `Snackbar`: "Saved in Pictures › Lettura".
+  - `MediaStore.Images.Media` with `RELATIVE_PATH = "Pictures/Prosa"` and `IS_PENDING` 1 → write → 0. On API 29+ no permissions are needed;
+  - confirm with a `Snackbar`: "Saved in Pictures › Prosa" (Italian: "Immagini › Prosa").
 
 No network, no external services.
 
@@ -786,7 +787,75 @@ No network, no external services.
 - [ ] Selecting text in the reading view, "Quote card" appears in the selection menu; likewise on the original page and in another app.
 - [ ] From an article in the app the quote card shows the correct title and domain. From another app it shows no source.
 - [ ] The three formats and the three themes match the quote cards in the canvas (fonts, margins, colours).
-- [ ] A long text shrinks down to 40 px without going outside the margins. Beyond 300 characters the warning appears.
+- [ ] A long text shrinks down to 40 px without going outside the margins, then the image grows. Beyond 300 characters the warning appears; beyond 1,000 there is no quote card.
 - [ ] Share opens the system menu with the image and, if there is a source, the link in the text.
-- [ ] Save puts the image in Pictures › Lettura, without asking for permissions.
+- [ ] Save puts the image in Pictures › Prosa, without asking for permissions.
 - [ ] TalkBack reads the quote on the preview and the format and theme labels.
+
+---
+
+## Browser features
+
+Behaviours Prosa took on as the default browser, outside the phases above. Each one is described by what the person sees and does; the pull requests have the details. The strings are in `values/strings.xml` and `values-it/strings.xml`.
+
+### Blocking trackers and ads
+
+Every request of every page is checked on the phone against filter lists shipped in the app (EasyList, EasyPrivacy, EasyList Italy, uBlock Origin's lists; `assets/adblock/`, refreshed with `npm run filter-lists`), by a Rust engine (`src-tauri/src/lib.rs`, `Adblock.kt`). **Trackers** are blocked on every site; **ads** are blocked unless the person allows them for a site with the menu header's switch (phase 3). The main page itself is never blocked; a blocked request gets an empty answer. Service workers' requests are checked too. The menu header counts what was blocked on the page (#195, #196). Two cases where a request is not checked today are open in #243.
+
+### Full screen
+
+When a page asks to show a photo or a video full screen, it covers the whole window: Prosa's bar and Android's bars disappear. Back, or the page's own close button, brings them back (#232).
+
+### Find in page
+
+From the menu. A bar replaces the address field, with the count "N of M" and arrows; the keyboard's search key moves to the next result (#172).
+
+### Print
+
+From the menu: Android's print dialog, which can also save the page as PDF (#169).
+
+### Files and downloads
+
+A link to a file, not a web page, shows a notice with **Download**: the file goes to Downloads through Android's download manager, with the page's cookies and user agent. When it is complete, while Prosa is visible, a snackbar offers **Open**; if no app opens it, the message says it is in Downloads (#12, #180).
+
+### Long-press on a link
+
+A menu with **Open**, **Copy link**, **Share link** and **Open in another browser**, in both views (#173).
+
+### Links to other apps
+
+Phone numbers, email, maps and other app links (`tel:`, `mailto:`, `geo:`, `intent:`) open in their app; "No app can open this link" if there is none (#166).
+
+### Sites with their own app
+
+For a site with an app verified by Android, Prosa asks once: "This link can open in the <app> app." — **Yes, always** / **Just this once** / **No, read here**. The choice is stored per site and listed in History › Choices per site (#20, #70).
+
+### Selected text
+
+In Prosa's selection menu, **Quote card** (phase 4) and **Web search** are in the first row, after Share. Web search searches the selected text with DuckDuckGo in Prosa, as from the bar (phase 7), instead of the phone's search app (#122, #205).
+
+### Sharing to Prosa
+
+Prosa is in the share sheet for text: it opens the first link in the shared text.
+
+### Page dialogs
+
+Alerts, confirmations and questions from a page are shown as dialogs, headed "<site> says". From a page's second dialog there is **Stop these messages**: that page's dialogs close by themselves until it loads again. Leaving a page with unsaved changes asks "Leave site?" (#167).
+
+### Permissions
+
+- **Location:** "<site> wants to know your location", **Allow** / **Block**, remembered per site; History › Forget site permissions clears the answers (#175).
+- **Camera and microphone:** not given to sites; a snackbar says so (#174).
+- **Files for forms:** the file chooser, with the camera to take a photo or a video (#168).
+
+### When a page does not open
+
+A box: "This page could not be opened. You can try again, or try it in another browser.", with **Try again** and **Open in another browser**. When the connection comes back, the page that failed loads again by itself. A page that cannot be shown (empty, or a file) has its own message (#7, #10, #176).
+
+### Passwords and forms
+
+With no autofill service set in Android, a snackbar points to the setting: "To get your saved passwords, choose an autofill service" (#171).
+
+### Addresses and history
+
+`http` addresses open as `https` (#10). Coming back with Back, the reading view returns to where the person was in the article.
