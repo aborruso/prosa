@@ -2,9 +2,9 @@
 type: Reference
 title: Issue tracker for agent skills
 description: Where issues live (GitHub Issues, through gh) and how the agent skills create, link and close them, Wayfinder maps included.
-resource: https://github.com/aborruso/prosa/issues
+resource: https://github.com/ondata/prosa/issues
 tags: [agents, github, issues, wayfinder]
-timestamp: 2026-12-05
+timestamp: 2026-12-08
 ---
 
 # Issue tracker: GitHub

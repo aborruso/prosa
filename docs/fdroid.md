@@ -2,9 +2,9 @@
 type: Playbook
 title: F-Droid
 description: How Prosa reaches the F-Droid catalogue with its own signature - the trial build that proves it, and the checklist for the submission.
-resource: https://github.com/aborruso/prosa/issues/33
+resource: https://github.com/ondata/prosa/issues/33
 tags: [android, f-droid, reproducible-builds, release]
-timestamp: 2026-12-06
+timestamp: 2026-12-08
 ---
 
 # Why
@@ -65,14 +65,14 @@ Categories:
   - Reading
 License: MIT
 AuthorName: Andrea Borruso
-SourceCode: https://github.com/aborruso/prosa
-IssueTracker: https://github.com/aborruso/prosa/issues
+SourceCode: https://github.com/ondata/prosa
+IssueTracker: https://github.com/ondata/prosa/issues
 
 AutoName: Prosa
 
 RepoType: git
-Repo: https://github.com/aborruso/prosa.git
-Binaries: https://github.com/aborruso/prosa/releases/download/v%v/Prosa-%v.apk
+Repo: https://github.com/ondata/prosa.git
+Binaries: https://github.com/ondata/prosa/releases/download/v%v/Prosa-%v.apk
 
 Builds:
   - versionName: <version>

@@ -2,9 +2,9 @@
 type: Decision
 title: F-Droid ships Prosa with our own signature
 description: Reproducible builds, so GitHub and F-Droid ship the same APK signed with the Prosa key.
-resource: https://github.com/aborruso/prosa/issues/37
+resource: https://github.com/ondata/prosa/issues/37
 tags: [adr, f-droid, signing, reproducible-builds]
-timestamp: 2026-12-05
+timestamp: 2026-12-08
 ---
 
 # F-Droid ships Prosa with our own signature

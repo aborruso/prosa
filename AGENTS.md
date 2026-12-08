@@ -34,7 +34,7 @@ What a review checks, in detail: [REVIEW.md](REVIEW.md). How a change gets in: [
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues (aborruso/prosa), through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in this repo's GitHub Issues (ondata/prosa), through the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

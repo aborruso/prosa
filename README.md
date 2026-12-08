@@ -10,7 +10,7 @@ I do not want to change the world, or other people's browsers. I want to change 
 
 Many of them go to articles, and rather than reading them I flick through them, I scroll them. It is mostly down to me: too often I spend that time badly. But the way pages reach the phone today does not help me change the habit: too many things move on top of the text, the text is buried under adverts and other stories, and sometimes it is simply hard to read, faint, tiny or set in a thread-thin typeface.
 
-I do not want to change the wind, but I can set my sails. Prosa is my sail: it does not change my habits for me, but it clears a few obstacles out of the way. The whole thought is on the site: [Why](https://aborruso.github.io/prosa/why.html).
+I do not want to change the wind, but I can set my sails. Prosa is my sail: it does not change my habits for me, but it clears a few obstacles out of the way. The whole thought is on the site: [Why](https://ondata.github.io/prosa/why.html).
 
 Prosa works best as your **default browser**, for people who open mostly one kind of page: news, essays, blogs, long reads. Reading becomes the normal case, and everything else (a shop, a map, a web app) becomes the exception, one tap away: the book icon shows the original page, and the menu can hand it to another browser.
 
@@ -25,7 +25,7 @@ Prosa works best as your **default browser**, for people who open mostly one kin
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 
-Every setting and how-to, step by step: [the guide](https://aborruso.github.io/prosa/guide.html).
+Every setting and how-to, step by step: [the guide](https://ondata.github.io/prosa/guide.html).
 
 ## What it does not do
 
@@ -39,7 +39,7 @@ Prosa has no account, no advertising and no tracking, and it has no server of it
 
 ## Getting it
 
-Prosa runs on Android 10 or later. It is not on the Play Store: the app file (APK) is attached to each version on the [Releases](https://github.com/aborruso/prosa/releases) page. To install it, open the file on your phone and allow installation from that source when Android asks. Then, in Android's settings, you can choose Prosa as your default browser.
+Prosa runs on Android 10 or later. It is not on the Play Store: the app file (APK) is attached to each version on the [Releases](https://github.com/ondata/prosa/releases) page. To install it, open the file on your phone and allow installation from that source when Android asks. Then, in Android's settings, you can choose Prosa as your default browser.
 
 ### Checking the file
 
@@ -52,7 +52,13 @@ Every version of Prosa is signed with the same key, and Android installs an upda
 - **On the phone**: an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier) compares the installed app (`io.github.aborruso.prosa`) with this fingerprint.
 - **On a computer**: `apksigner verify --print-certs Prosa-<version>.apk` (Android SDK build tools) prints it as `Signer #1 certificate SHA-256 digest`.
 
-GitHub also shows the SHA-256 of each file next to it on the Releases page. For versions after 0.4.0, you can also check that the APK was built by this repository's public workflow, from the tagged code, with the [GitHub CLI](https://cli.github.com/):
+GitHub also shows the SHA-256 of each file next to it on the Releases page. For versions after 0.4.0, you can also check that the APK was built by this repository's public workflow, from the tagged code, with the [GitHub CLI](https://cli.github.com/). From 0.12.2:
+
+```
+gh attestation verify Prosa-<version>.apk -R ondata/prosa
+```
+
+From 0.4.1 to 0.12.1, built before the repository moved to onData, the attestation carries the old name:
 
 ```
 gh attestation verify Prosa-<version>.apk -R aborruso/prosa
@@ -60,7 +66,7 @@ gh attestation verify Prosa-<version>.apk -R aborruso/prosa
 
 ## Who made it
 
-An idea by Andrea Borruso. For questions, ideas or problems, [open an issue](https://github.com/aborruso/prosa/issues).
+An idea by Andrea Borruso. For questions, ideas or problems, [open an issue](https://github.com/ondata/prosa/issues).
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
 
