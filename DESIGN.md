@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Prosa
-description: A quiet, typographic design system for a reading browser on Android. Warm paper and ink neutrals, one teal accent, Literata for reading and Atkinson Hyperlegible for everything around it.
+description: A quiet, typographic design system for a reading browser on Android. Warm paper and ink neutrals, one teal accent, Literata for reading, Atkinson Hyperlegible for the text around the article, the system font for native controls.
 ---
 
 # Prosa
@@ -30,6 +30,7 @@ The palette is two mirrored sets of warm neutrals with one accent each. Token na
 - **Linen (#F1EEE7, dark #26262C):** the "pill" surface: address field, chips, code blocks, secondary buttons.
 - **Sand (#E2DDD3, dark #2C2C33):** hairlines and borders.
 - **Bar (#FFFFFF, dark #1B1B20):** the bottom bar and the menu sheet, lifted slightly above the paper.
+- **Card screen (#0E0E10):** the background of the quote card screen, which is always dark, whatever the theme, like a photo viewer; its text and secondary text are Ink and Stone of the dark palette. It is the one exception to the two mirrored sets.
 - **On teal (#FFFFFF, dark #0E2B27):** icons and text on the accent. 6.4:1 (8.6:1 in dark).
 
 ```yaml
@@ -52,6 +53,7 @@ colors:
   surface-container-dark: "#26262C"
   outline: "#E2DDD3"
   outline-dark: "#2C2C33"
+  card-screen-background: "#0E0E10"
   card-dark-background: "#141417"
   card-dark-text: "#E7E4DD"
   card-dark-mark: "#8FD0C5"
@@ -71,10 +73,11 @@ colors:
 Three families from two type designs, all under the SIL Open Font License and bundled with the app.
 
 - **Literata** (variable, with optical sizes) is the reading face: article text, headings, quotations, the wordmark and quote cards. Designed for long reading on screens, it keeps its warmth at small sizes and gains contrast at large ones.
-- **Atkinson Hyperlegible Next** is the interface face: metadata, captions, tables, menus, buttons and labels. Its letters are designed to be told apart (I, l and 1; O and 0), which makes it the alternative reading face too: the reader can set the whole article in it from the Text appearance menu.
+- **Atkinson Hyperlegible Next** is the face of the text around the article, in the reading view (metadata, captions, tables) and on the About screen. Its letters are designed to be told apart (I, l and 1; O and 0), which makes it the alternative reading face too: the reader can set the whole article in it from the Text appearance menu.
 - **Atkinson Hyperlegible Mono** sets code.
+- **The system font** (on a Pixel, Google's) sets the native controls: the bar, the menus, the chips, History and the quote card screen, as in other Android apps. The `label-*` and `title` tokens below are in it.
 
-Reading text starts at 19px with a 1.6 line height, on a column of at most 38rem, about 66 characters per line. The reader can change the size from 16 to 24px; headings and metadata scale with it. Headings stay modest, close to the body size, so the article reads as prose and not as a poster.
+Reading text starts at 19px with a 1.6 line height, on a column of at most 38rem, about 66 characters per line. The reader can change the size from 16 to 24px; headings and metadata scale with it, since their sizes are in em of the body (at 19px: 24, 20 and 17.6px headings, 14px metadata). Headings stay modest, close to the body size, so the article reads as prose and not as a poster.
 
 ```yaml
 typography:
@@ -90,18 +93,18 @@ typography:
     fontWeight: 400
   headline-lg:
     fontFamily: Literata
-    fontSize: 1.5rem
+    fontSize: 1.2632em
     fontWeight: 700
     lineHeight: 1.18
     letterSpacing: -0.01em
   headline-md:
     fontFamily: Literata
-    fontSize: 1.25rem
+    fontSize: 1.0526em
     fontWeight: 650
     lineHeight: 1.25
   headline-sm:
     fontFamily: Literata
-    fontSize: 1.1rem
+    fontSize: 0.9263em
     fontWeight: 650
     lineHeight: 1.3
   body-lg:
@@ -124,21 +127,51 @@ typography:
     fontSize: 0.8em
     lineHeight: 1.55
   label-lg:
-    fontFamily: Atkinson Hyperlegible Next
+    fontFamily: system-ui
     fontSize: 16px
     fontWeight: 400
   label-md:
-    fontFamily: Atkinson Hyperlegible Next
+    fontFamily: system-ui
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.5
   label-sm:
-    fontFamily: Atkinson Hyperlegible Next
+    fontFamily: system-ui
     fontSize: 14px
     fontWeight: 400
+  label-xs:
+    fontFamily: system-ui
+    fontSize: 13px
+    fontWeight: 400
+    letterSpacing: 0.06em
+  title:
+    fontFamily: system-ui
+    fontSize: 20px
+    fontWeight: 600
+  meta:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 0.7368em
+    fontWeight: 400
+  about-body:
+    fontFamily: Literata
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 1.55
   card-quote:
     fontFamily: Literata Italic
     fontSize: 64px
+    fontWeight: 400
+    lineHeight: 1.32
+    fontVariation: "'opsz' 72"
+  card-quote-post:
+    fontFamily: Literata Italic
+    fontSize: 68px
+    fontWeight: 400
+    lineHeight: 1.32
+    fontVariation: "'opsz' 72"
+  card-quote-story:
+    fontFamily: Literata Italic
+    fontSize: 76px
     fontWeight: 400
     lineHeight: 1.32
     fontVariation: "'opsz' 72"
@@ -154,7 +187,7 @@ typography:
     lineHeight: 1
 ```
 
-Native screens express `label-*` sizes in sp, so they follow the system font size. On quote cards, the quote shrinks 4px at a time, down to 40px, until it fits; if it still does not fit, the card grows taller rather than cut the words.
+Native screens express `label-*`, `title` and `about-body` sizes in sp, so they follow the system font size. `label-xs` is for the uppercase section labels of History, in Stone, and for the licence texts on About, in the system monospace. The quote starts at 64px on the square card, 68px on the post and 76px on the story; it shrinks 4px at a time, down to 40px, until it fits; if it still does not fit, the card grows taller rather than cut the words.
 
 ## Layout
 
@@ -189,12 +222,13 @@ Prosa is flat. Hierarchy comes from tone, not shadow: the bar and the menu sheet
 
 ## Shapes
 
-Shapes are soft and round, to contrast with the sharp, typographic page. Controls that the finger touches are pills or circles: the address field, chips, the reading button, the theme swatches. Containers have generous rounded corners at the top (the menu sheet). Inside the article, corners stay small: code blocks and inline code are only slightly rounded, so they do not compete with the text.
+Shapes are soft and round, to contrast with the sharp, typographic page. Controls that the finger touches are pills or circles: the address field, chips, the reading button, the theme swatches. Containers have generous rounded corners at the top (the menu sheet). Inside the article, corners stay small: code blocks and inline code are only slightly rounded, and images have 6px corners, so they do not compete with the text.
 
 ```yaml
 rounded:
   none: 0px
   sm: 4px
+  image: 6px
   md: 10px
   lg: 20px
   pill: 24px
@@ -210,6 +244,13 @@ The main building blocks of the interface. Sizes and states are detailed in [des
 - **Reading button:** a 48dp circle with an open-book icon. Solid teal when reading mode is on; outlined in teal on the original page; outlined in the border colour, with a stone icon, when the page cannot be read.
 - **Menu sheet:** a bottom sheet with the current page at the top, then one action per row with a 24dp stone icon. Its second level, Text appearance, replaces the content of the same sheet instead of stacking a new one.
 - **Chips:** segmented choices (size, typeface, theme, card format); the selected one is solid teal.
+- **States:** a small accent check at the top end of the reading button when the site has a preferred view; the book's icon at 60% opacity while the page loads; the images button, and the reading button with no page, at 40% opacity when not available; a 2dp accent ring around the address field while typing.
+- **Find in page:** a bar that takes the address field's place, with the count "N of M" and arrows.
+- **Fast scroll handle:** in long articles, an 8dp Stone bar with 4dp corners on the right edge, in a 40×64dp touch area.
+- **Menu header:** a grab handle, then the current page (initial, title, site, what was blocked) and the switch that lets ads through on the site.
+- **Snackbars:** Android's standard snackbars, anchored above the bar.
+- **Secondary button:** no fill, a 2dp accent outline and accent text, as Save on the quote card screen, where it sits on the card screen background with the dark accent.
+- **Screens:** History (title, search, sections with `label-xs` headings, rows), About (the wordmark at 44sp, the text in `about-body`, the licences) and the quote card screen (always dark, see Colors). Their behaviour is in [design/SPEC.md](design/SPEC.md).
 - **Quote card:** the brand quotation mark in the accent, the quote in Literata italic, then a short accent bar, the article title and its site. Three themes: dark, light and accent.
 
 ```yaml
@@ -262,8 +303,8 @@ components:
     rounded: "{rounded.full}"
     height: 52px
   button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.primary}"
+    backgroundColor: "{colors.card-screen-background}"
+    textColor: "{colors.primary-dark}"
     rounded: "{rounded.full}"
     height: 52px
   back-to-top:
@@ -294,6 +335,10 @@ components:
 - **Wordmark:** "“Prosa", in Literata 600 with the quotation mark in the accent and the word in ink. It is live text, not an image, so it follows the theme and screen readers read it.
 - **App icon:** Literata's “ in white on Prosa Teal, from the real outline of the glyph. Files and variants are in [design/icona/](design/icona/), with an adaptive icon and a monochrome layer for themed icons.
 - **Tagline:** *The web, for reading.* (*Il web, da leggere.*)
+
+## Website
+
+The website and guide (`site/`) use the same palette and typefaces, with a few values of their own: a 42rem column with 18px text, a 5px frame around screenshots in Ink (#3A3A42 in dark), and a black overlay at 92% behind the image viewer. Their touch targets are at least 44px (2.75rem): less than the app's 48dp, well above the 24px WCAG 2.2 AA asks for on the web.
 
 ## Do's and Don'ts
 
