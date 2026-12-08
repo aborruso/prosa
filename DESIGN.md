@@ -338,7 +338,7 @@ components:
 
 ## Website
 
-The website and guide (`site/`) use the same palette and typefaces, with a few values of their own: a 42rem column with 18px text, a 5px frame around screenshots in Ink (#3A3A42 in dark), and a black overlay at 92% behind the image viewer. Their touch targets are at least 44px (2.75rem): less than the app's 48dp, well above the 24px WCAG 2.2 AA asks for on the web.
+The website and guide (`site/`) use the same palette and typefaces, with a few values of their own: a 42rem column with 18px text, a 5px frame in Ink (#3A3A42 in dark) with 22px corners around the home page's side-by-side screenshots, while the guide's screenshots have a 1px border in Sand and 1rem corners, and a black overlay at 92% behind the image viewer. Their touch targets are at least 44px (2.75rem): less than the app's 48dp, well above the 24px WCAG 2.2 AA asks for on the web.
 
 ## Do's and Don'ts
 
