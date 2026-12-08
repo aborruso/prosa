@@ -9,7 +9,7 @@ Anyone can propose a change; the maintainer decides what goes into `main`.
 1. **Open an issue**, in English: what happens, why it matters, and what you propose. If a page shows the problem, link it, as long as it is public.
 2. **Fork** the repository and **branch** from `main`, named after the change (`fix/...`, `feature/...`, `docs/...`). You need no permission for this.
 3. **Check it on a phone** with a release build, if the change touches the app. See [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md). Sign it with a key of your own: it then does not install over the official Prosa, so uninstall that first (its history and settings go with it).
-4. **Open a pull request** from your fork that closes the issue (`Fixes #n`) and says what you checked and how. The checks (tests, OKF) run on it; on your first pull request they wait for the maintainer to start them.
+4. **Open a pull request** from your fork that closes the issue (`Fixes #n`) and says what you checked and how. Run the tests yourself first (`npm test`, and the Kotlin unit tests if you touched Kotlin): no workflow runs them. The automatic checks are the documentation format, on pull requests that touch `docs/`, `GLOSSARY.md` or `design/SPEC.md`, and the `DESIGN.md` lint, on pull requests that touch it; on your first pull request they wait for the maintainer to start them.
 5. **The maintainer reviews it**, may ask for changes, and merges it or closes it. `main` is protected: changes reach it through merged pull requests, except the maintainer's release commits.
 
 ## Releases and the signing key
@@ -22,7 +22,7 @@ The rest of the workflow, releases included, is in [docs/workflow.md](docs/workf
 
 - No code that gets around paywalls or logins.
 - Never commit signing keys, passwords or other secrets.
-- Documentation follows [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 (Open Knowledge Format): in `docs/`, `GLOSSARY.md` and `design/SPEC.md`, every file starts with a YAML frontmatter that has at least `type` (and preferably `title`, `description`, `tags`, `timestamp`); `index.md` lists the files, `log.md` records changes under `## YYYY-MM-DD` headings. Check with `node scripts/check-okf.mjs`; CI runs it on every pull request.
+- Documentation follows [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 (Open Knowledge Format): in `docs/`, `GLOSSARY.md` and `design/SPEC.md`, every file starts with a YAML frontmatter that has at least `type` (and preferably `title`, `description`, `tags`, `timestamp`); `index.md` lists the files, `log.md` records changes under `## YYYY-MM-DD` headings. Check with `node scripts/check-okf.mjs`; CI runs it on pull requests that touch those files.
 
 ## Use of AI
 
