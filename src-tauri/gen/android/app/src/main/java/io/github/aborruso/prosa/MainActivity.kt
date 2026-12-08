@@ -512,8 +512,10 @@ class MainActivity : TauriActivity() {
         site.settings.textZoom = zoom
         reader?.settings?.textZoom = zoom
         urlBar.textSize = 16f
-        // The theme changed (system, or forced from the menu): the activity stays, so its views are recoloured.
-        val mode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        // The theme changed (system, or forced from the menu): the activity stays, so its views are recoloured. The theme
+        // is read from the resources, not from newConfig: newConfig carries the system's, which a theme forced from the
+        // menu overrides, so a rotation looked like a theme change and turned the status bar icons white (#234).
+        val mode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         if (mode != night) {
             night = mode
             recolor()
