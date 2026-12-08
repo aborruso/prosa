@@ -74,10 +74,13 @@ export function note(input: NoteInput): string {
   return `---\n${yaml}\n---\n\n${title ? `# ${title}\n\n` : ''}${body}\n`;
 }
 
-/** A file name from the day and the title: characters a file system or Obsidian refuses become spaces; at most 80. */
+/**
+ * A file name from the day and the title, in snake_case so that it works in a terminal, a script, an address or a sync
+ * tool: lower case, letters and digits joined by "_", accents dropped from Latin letters; at most 80 after the day.
+ */
 export function noteFileName(title: string, created: string): string {
-  const cleaned = [...title].map((c) => (c < ' ' || '\\/:*?"<>|#^[]'.includes(c) ? ' ' : c)).join('')
-    .replace(/\s+/g, ' ').trim();
-  const capped = [...cleaned].slice(0, 80).join('').trim().replace(/\.+$/, '');
-  return `${created} ${capped || 'Prosa'}.md`;
+  const plain = title.normalize('NFD').replace(/([a-z])\p{M}+/giu, '$1').normalize('NFC').toLowerCase();
+  const words = plain.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const capped = [...words.join('_')].slice(0, 80).join('').replace(/_+$/, '');
+  return `${created}_${capped || 'prosa'}.md`;
 }

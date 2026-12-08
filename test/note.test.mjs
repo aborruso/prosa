@@ -69,8 +69,12 @@ test('the word count leaves out addresses and Markdown marks', () => {
   assert.equal(wordCount('## Titolo\n\n- uno [due](https://x.test/a/b) — tre'), 4);
 });
 
-test('file names start with the day, drop what a file system or Obsidian refuses, and stay short', () => {
-  assert.equal(noteFileName('Il porto: "nuovo" piano #2 [bozza]?', '2026-12-08'), '2026-12-08 Il porto nuovo piano 2 bozza.md');
-  assert.equal(noteFileName('   ', '2026-12-08'), '2026-12-08 Prosa.md');
-  assert.equal(noteFileName('a'.repeat(200), '2026-12-08'), `2026-12-08 ${'a'.repeat(80)}.md`);
+test('file names start with the day, are in snake_case without accents, and stay short', () => {
+  assert.equal(noteFileName('Markdown', '2026-12-08'), '2026-12-08_markdown.md');
+  assert.equal(noteFileName('Il porto: "nuovo" piano #2 [bozza]?', '2026-12-08'), '2026-12-08_il_porto_nuovo_piano_2_bozza.md');
+  assert.equal(noteFileName('Perché l’Italia è così — Über Straße', '2026-12-08'), '2026-12-08_perche_l_italia_e_cosi_uber_straße.md');
+  assert.equal(noteFileName('Новый мир', '2026-12-08'), '2026-12-08_новый_мир.md');
+  assert.equal(noteFileName('   ', '2026-12-08'), '2026-12-08_prosa.md');
+  assert.equal(noteFileName('a'.repeat(200), '2026-12-08'), `2026-12-08_${'a'.repeat(80)}.md`);
+  assert.equal(noteFileName(`${'a'.repeat(79)} b`, '2026-12-08'), `2026-12-08_${'a'.repeat(79)}.md`);
 });

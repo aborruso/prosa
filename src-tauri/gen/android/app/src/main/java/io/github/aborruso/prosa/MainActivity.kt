@@ -186,6 +186,8 @@ class MainActivity : TauriActivity() {
     }
     // "Save as Markdown" (#221): a folder chosen once with the system's picker, which needs no permission and can be a
     // notes vault. Prosa keeps the right to write there across restarts; a note made before the choice waits here.
+    // If Android closes Prosa while the picker is open (low memory), the folder is still kept but this note is lost:
+    // rare, and saving again writes it.
     private var noteWaiting: Pair<String, String>? = null
     private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         val note = noteWaiting
@@ -1165,11 +1167,14 @@ class MainActivity : TauriActivity() {
         folderPicker.launch(null)
     }
 
-    /** Writes the note in the chosen folder, off the main thread; then its name and folder, and Change folder. */
+    /**
+     * Writes the note in the chosen folder, off the main thread; then its name and folder, and Change folder. The name is
+     * the one the folder gave the file, which adds " (1)" when a file with that name is already there.
+     */
     private fun writeNote(note: Pair<String, String>, tree: Uri) {
         val (text, name) = note
         io.execute {
-            val folder = runCatching {
+            val saved = runCatching {
                 val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
                 val file = DocumentsContract.createDocument(contentResolver, root, "text/markdown", name) ?: error("not created")
                 try {
@@ -1178,12 +1183,15 @@ class MainActivity : TauriActivity() {
                     runCatching { DocumentsContract.deleteDocument(contentResolver, file) }
                     throw e
                 }
-                contentResolver.query(root, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
-                    ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: ""
+                val displayName = { uri: Uri ->
+                    contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                }
+                (displayName(file) ?: name) to (displayName(root) ?: "")
             }.getOrNull()
             runOnUiThread {
-                if (folder == null) Snackbar.make(bar, getString(R.string.save_failed, name), EXPLAIN_MS).setAnchorView(bar).show()
-                else Snackbar.make(bar, getString(R.string.saved_markdown, name, folder), EXPLAIN_MS).setAnchorView(bar)
+                if (saved == null) Snackbar.make(bar, getString(R.string.save_failed, name), EXPLAIN_MS).setAnchorView(bar).show()
+                else Snackbar.make(bar, getString(R.string.saved_markdown, saved.first, saved.second), EXPLAIN_MS).setAnchorView(bar)
                     .setAction(R.string.change_folder) { folderPicker.launch(tree) }.show()
             }
         }
