@@ -8,7 +8,7 @@ timestamp: 2026-12-07
 
 # Who it is for
 
-The guide and the site speak to people who read on their phone, not to developers. Plain words, short sentences, what changes for them. Technical details go in these notes, in the issues or, for releases, in the "Technical notes" at the end ([Workflow](/workflow.md)).
+The guide and the site speak to people who read on their phone, not to developers. Plain words, short sentences, what changes for them. Technical details go in these notes, in the issues or, for releases, in the "Technical notes" at the end ([Workflow](workflow.md)).
 
 # Two languages, same content
 
@@ -29,16 +29,16 @@ The guide and the site speak to people who read on their phone, not to developer
 
 # Screenshots
 
-- Public pages only, the same ones each time: see *Pages for screenshots* in [Testing on a phone](/phone-testing.md).
+- Public pages only, the same ones each time: see *Pages for screenshots* in [Testing on a phone](phone-testing.md).
 - A comparison with another browser uses the same page in both, captured in the same state (for example while scrolling, when a scrollbar shows).
 - Cropped without the status bar (1080×2271 on the reference phone), saved as WebP at 360 and 720 px wide (`site/img/<name>-360.webp`, `-720.webp`), shown with `srcset` inside `.shots wide`.
-- Pictures of Prosa are retaken only when the screen they show changes ([Workflow](/workflow.md)). Android's own settings are in Italian on the reference phone: the English guide says so once, and gives the Italian names.
+- Pictures of Prosa are retaken only when the screen they show changes ([Workflow](workflow.md)). Android's own settings are in Italian on the reference phone: the English guide says so once, and gives the Italian names.
 - Alt text says what the picture shows, including what matters in it (a selected option, a mark on the edge); the caption is one short line.
 
 # Accessibility
 
-Every page meets WCAG 2.2 level AA: see the checklist under *Rules* in [Workflow](/workflow.md). The colours and type come from [DESIGN.md](../DESIGN.md).
+Every page meets WCAG 2.2 level AA: see the checklist under *Rules* in [Workflow](workflow.md). The colours and type come from [DESIGN.md](../DESIGN.md).
 
 # When it changes
 
-A pull request that changes what the guide describes updates it in both languages and says "Guide: updated" or "Guide: unchanged" ([Workflow](/workflow.md)).
+A pull request that changes what the guide describes updates it in both languages and says "Guide: updated" or "Guide: unchanged" ([Workflow](workflow.md)).
