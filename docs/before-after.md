@@ -9,7 +9,7 @@ timestamp: 2026-12-05
 
 # Why
 
-A rule that fixes one site can take text away from another. The unit tests and the [hard sites](/hard-sites.md) say whether a page is read; they do not say whether its text changed. Before a pull request that changes the extraction, compare what `main` and the branch extract from the same pages.
+A rule that fixes one site can take text away from another. The unit tests and the [hard sites](hard-sites.md) say whether a page is read; they do not say whether its text changed. Before a pull request that changes the extraction, compare what `main` and the branch extract from the same pages.
 
 # Method
 
@@ -39,5 +39,5 @@ About fifty: the URLs in `test/sites.json`, a few articles from each of a dozen 
 
 # Limits
 
-- A desktop browser is not the phone: confirm on the phone the page the change is for (see [Testing on a phone](/phone-testing.md)).
+- A desktop browser is not the phone: confirm on the phone the page the change is for (see [Testing on a phone](phone-testing.md)).
 - Pages behind a consent wall are compared before the answer, so they say nothing about the article: answer the wall by hand for the ones that matter.

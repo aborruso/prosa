@@ -19,5 +19,5 @@ F-Droid publishes an app either signed with its own key or, when its rebuild is 
 ## Consequences
 
 - Rust (`rust-toolchain.toml`) and the NDK are pinned in the repository and change only through a pull request; the native library is built with `--remap-path-prefix`, and the APK is signed so that F-Droid can copy the signature.
-- Before the first submission, and whenever the build changes, the same tag is built twice (GitHub Actions and F-Droid's buildserver image) and checked with `apksigcopier compare`, the tool F-Droid itself uses; see [F-Droid](/fdroid.md).
+- Before the first submission, and whenever the build changes, the same tag is built twice (GitHub Actions and F-Droid's buildserver image) and checked with `apksigcopier compare`, the tool F-Droid itself uses; see [F-Droid](../fdroid.md).
 - A version that does not reproduce is fixed and followed by a patch release; we never fall back to F-Droid's key.

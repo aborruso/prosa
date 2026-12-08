@@ -1,22 +1,23 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: links between files in `docs/` are relative to the file (`workflow.md`, `../fdroid.md`), so they open on GitHub too; the bundle-relative form (`/workflow.md`) gave 404 there (#272).
 * **Update**: the repository moved to the onData organization (#264): every address now points to `github.com/ondata/prosa` and `ondata.github.io/prosa`; APKs up to 0.12.1 still verify with `-R aborruso/prosa`.
-* **Update**: [Hard sites](/hard-sites.md): a site's root address is its home page, never tried as an article, whatever it declares (rivista.nessundogma.it, #261).
-* **Update**: [Phone testing](/phone-testing.md): the F-Droid screenshots use Faro and Lighthouse, not a page about reading, which would mix the interface with the content.
+* **Update**: [Hard sites](hard-sites.md): a site's root address is its home page, never tried as an article, whatever it declares (rivista.nessundogma.it, #261).
+* **Update**: [Phone testing](phone-testing.md): the F-Droid screenshots use Faro and Lighthouse, not a page about reading, which would mix the interface with the content.
 * **Update**: design/SPEC.md phase 3: Save as Markdown in the menu, a Markdown note with YAML frontmatter, named `YYYY-MM-DD_title.md`, in a folder chosen once (#221).
 * **Update**: design/SPEC.md 2.4: the ↗ arrow stays with the link's last letter, not its last word, so a written-out address can still wrap (#251).
 * **Update**: design/SPEC.md describes the app as it is (#244): menu, preferred view, history controls, About, fonts, images, quote card; a new section, Browser features; points never built marked with their issues (#249-#252).
-* **Update**: [Hard sites](/hard-sites.md): a page for subscribers that names its subscribers' part with a cssSelector and does not show it gives a preview, however long (lemonde.fr, #237).
-* **Update**: [Hard sites](/hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
+* **Update**: [Hard sites](hard-sites.md): a page for subscribers that names its subscribers' part with a cssSelector and does not show it gives a preview, however long (lemonde.fr, #237).
+* **Update**: [Hard sites](hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
 
 ## 2026-12-07
 * **Update**: OKF v0.2 is now a requirement for `docs/`, GLOSSARY.md and design/SPEC.md: the rule in CONTRIBUTING.md and AGENTS.md, the check in `scripts/check-okf.mjs`, run in CI by the OKF workflow; GLOSSARY.md and design/SPEC.md get their frontmatter.
-* **Update**: [Writing the guide](/writing-the-guide.md): the same header on every page of the site, with the main pages.
-* **Update**: [Writing the guide](/writing-the-guide.md), new: the choices behind the guide and the site. New page Readability (`site/readability.html`, `site/it/leggibilita.html`), linked from the guide's reading appearance; [Testing on a phone](/phone-testing.md): the long article used for its screenshots.
-* **Update**: [Build and install](/build-and-install.md): where the keystore and its password file are on the maintainer's PC; Windows paths for apksigner in Git Bash.
-* **Update**: [Testing on a phone](/phone-testing.md): the pages for the F-Droid screenshots, retaken after 0.9.0 except History.
-* **Update**: README, PRIVACY.md: blocking, images and searching selected text; [Hard sites](/hard-sites.md): Trusted Types (#200) and text that arrives after loading (#206); [Testing on a phone](/phone-testing.md): timing a page's text, bot checks; [Workflow](/workflow.md): rerun the APK workflow after a Maven Central 429.
+* **Update**: [Writing the guide](writing-the-guide.md): the same header on every page of the site, with the main pages.
+* **Update**: [Writing the guide](writing-the-guide.md), new: the choices behind the guide and the site. New page Readability (`site/readability.html`, `site/it/leggibilita.html`), linked from the guide's reading appearance; [Testing on a phone](phone-testing.md): the long article used for its screenshots.
+* **Update**: [Build and install](build-and-install.md): where the keystore and its password file are on the maintainer's PC; Windows paths for apksigner in Git Bash.
+* **Update**: [Testing on a phone](phone-testing.md): the pages for the F-Droid screenshots, retaken after 0.9.0 except History.
+* **Update**: README, PRIVACY.md: blocking, images and searching selected text; [Hard sites](hard-sites.md): Trusted Types (#200) and text that arrives after loading (#206); [Testing on a phone](phone-testing.md): timing a page's text, bot checks; [Workflow](workflow.md): rerun the APK workflow after a Maven Central 429.
 
 ## 2026-12-06
 * **Update**: tapping the grey book extracts again from the page already loaded, so an article whose text arrived after the page loaded (wsj.com) opens in reading; otherwise the reason, as before (#206).
@@ -24,27 +25,27 @@
 * **Update**: pages that require Trusted Types (lemonde.fr) give their article again: Readability is patched with patch-package (`patches/`) so it no longer assigns strings to innerHTML where it can avoid it (#200).
 * **Update**: with images on, the page's Open Graph image goes before the text when no image in the text has the same file name (#201).
 * **Update**: images in the reading view, as an option (#189): the image addresses are checked with the filter lists by the native side before the reading view may load them; the reading view's CSP allows `img-src 'self' https:`.
-* **Update**: [Workflow](/workflow.md): refreshing the filter lists with `npm run filter-lists`, at most a month before a release, and a line in the release notes when they changed (#193).
-* **Update**: [Testing on a phone](/phone-testing.md): the public pages used for the site's and the guide's screenshots, with their URLs (#192).
-* **Update**: [Workflow](/workflow.md): a pull request that changes what the user guide describes updates the guide too, and says "Guide: updated" or "Guide: unchanged" (#123, #134).
-* **Update**: [Workflow](/workflow.md): every page of the site meets WCAG 2.2 AA, with the minimum checks before a merge (#123).
-* **Update**: [Workflow](/workflow.md): every release adds an F-Droid changelog, in English and Italian (#116).
-* **Update**: [Workflow](/workflow.md): the release bumps `bundle.android.versionCode` too (#115).
-* **Creation**: [F-Droid](/fdroid.md): what makes the build reproducible, the trial build on the `fdroid-trial` branch, and the submission checklist with the draft recipe (#48, #110, #33).
-* **Update**: [Hard sites](/hard-sites.md): a short article that shows the part it declares for subscribers is whole (#99).
-* **Update**: [Build and install](/build-and-install.md): Rust pinned by `rust-toolchain.toml`; why the published APK is signed without zipalign and a local one may use it.
-* **Update**: [Workflow](/workflow.md): checks after a release; toolchain and signing changes wait for a reproducible trial build.
-* **Update**: [0001 F-Droid ships Prosa with our own signature](/adr/0001-fdroid-ships-our-signature.md): the check is `apksigcopier compare`, not diffoscope.
+* **Update**: [Workflow](workflow.md): refreshing the filter lists with `npm run filter-lists`, at most a month before a release, and a line in the release notes when they changed (#193).
+* **Update**: [Testing on a phone](phone-testing.md): the public pages used for the site's and the guide's screenshots, with their URLs (#192).
+* **Update**: [Workflow](workflow.md): a pull request that changes what the user guide describes updates the guide too, and says "Guide: updated" or "Guide: unchanged" (#123, #134).
+* **Update**: [Workflow](workflow.md): every page of the site meets WCAG 2.2 AA, with the minimum checks before a merge (#123).
+* **Update**: [Workflow](workflow.md): every release adds an F-Droid changelog, in English and Italian (#116).
+* **Update**: [Workflow](workflow.md): the release bumps `bundle.android.versionCode` too (#115).
+* **Creation**: [F-Droid](fdroid.md): what makes the build reproducible, the trial build on the `fdroid-trial` branch, and the submission checklist with the draft recipe (#48, #110, #33).
+* **Update**: [Hard sites](hard-sites.md): a short article that shows the part it declares for subscribers is whole (#99).
+* **Update**: [Build and install](build-and-install.md): Rust pinned by `rust-toolchain.toml`; why the published APK is signed without zipalign and a local one may use it.
+* **Update**: [Workflow](workflow.md): checks after a release; toolchain and signing changes wait for a reproducible trial build.
+* **Update**: [0001 F-Droid ships Prosa with our own signature](adr/0001-fdroid-ships-our-signature.md): the check is `apksigcopier compare`, not diffoscope.
 * **Update**: release APKs carry a build provenance attestation, checked with `gh attestation verify` (#102).
-* **Update**: [Workflow](/workflow.md): release notes end with the signing certificate's SHA-256 fingerprint (#101).
+* **Update**: [Workflow](workflow.md): release notes end with the signing certificate's SHA-256 fingerprint (#101).
 
 ## 2026-12-05
-* **Creation**: [Before and after](/before-after.md): compare the extraction of `main` and of a branch on the same pages with `scripts/compare.mjs`.
-* **Update**: [Testing on a phone](/phone-testing.md): looking inside Prosa's WebView with a debugging build that is never committed; release builds' preferences cannot be read with adb.
-* **Update**: [Hard sites](/hard-sites.md): a table of the behaviours the extraction recognises (#67, #69, #72, #75, #77, #80, #81, #85); rivistastudio.com and Wikipedia "Lighthouse" added to the catalogue.
-* **Update**: [Hard sites](/hard-sites.md): a second list of known names, the text-to-speech players left out of the article (#55).
-* **Update**: [Hard sites](/hard-sites.md): fixes are general, not per site; per-site rules only as declarative data, when the first case needs one.
-* **Creation**: First decision record, [0001 F-Droid ships Prosa with our own signature](/adr/0001-fdroid-ships-our-signature.md).
-* **Update**: [Workflow](/workflow.md): release notes are written for the people who use Prosa, technical notes at the end.
-* **Creation**: [Issue tracker](/agents/issue-tracker.md) and [domain docs](/agents/domain.md) for the agent skills (Wayfinder), from the setup skill's templates.
-* **Creation**: First notes: [workflow](/workflow.md), [build and install](/build-and-install.md), [testing on a phone](/phone-testing.md), [hard sites](/hard-sites.md).
+* **Creation**: [Before and after](before-after.md): compare the extraction of `main` and of a branch on the same pages with `scripts/compare.mjs`.
+* **Update**: [Testing on a phone](phone-testing.md): looking inside Prosa's WebView with a debugging build that is never committed; release builds' preferences cannot be read with adb.
+* **Update**: [Hard sites](hard-sites.md): a table of the behaviours the extraction recognises (#67, #69, #72, #75, #77, #80, #81, #85); rivistastudio.com and Wikipedia "Lighthouse" added to the catalogue.
+* **Update**: [Hard sites](hard-sites.md): a second list of known names, the text-to-speech players left out of the article (#55).
+* **Update**: [Hard sites](hard-sites.md): fixes are general, not per site; per-site rules only as declarative data, when the first case needs one.
+* **Creation**: First decision record, [0001 F-Droid ships Prosa with our own signature](adr/0001-fdroid-ships-our-signature.md).
+* **Update**: [Workflow](workflow.md): release notes are written for the people who use Prosa, technical notes at the end.
+* **Creation**: [Issue tracker](agents/issue-tracker.md) and [domain docs](agents/domain.md) for the agent skills (Wayfinder), from the setup skill's templates.
+* **Creation**: First notes: [workflow](workflow.md), [build and install](build-and-install.md), [testing on a phone](phone-testing.md), [hard sites](hard-sites.md).

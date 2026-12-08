@@ -9,7 +9,7 @@ timestamp: 2026-12-08
 
 # Why
 
-F-Droid builds every app from source by itself. When its build is byte-identical to ours, it ships our APK, signed with the Prosa key. People can then move between GitHub releases and F-Droid without uninstalling. See [ADR 0001](/adr/0001-fdroid-ships-our-signature.md); the decisions behind this page are in the map issue (#33).
+F-Droid builds every app from source by itself. When its build is byte-identical to ours, it ships our APK, signed with the Prosa key. People can then move between GitHub releases and F-Droid without uninstalling. See [ADR 0001](adr/0001-fdroid-ships-our-signature.md); the decisions behind this page are in the map issue (#33).
 
 # What makes the build reproducible
 
@@ -50,7 +50,7 @@ If the result is not reproducible:
 Not before **2027-03-04**: three months of public history (#39).
 
 Changes to this repository, still to do:
-- [x] An explicit `bundle.android.versionCode` in `src-tauri/tauri.conf.json`, valued like Tauri's formula (0.5.1 → 5001) and bumped at every release; see [Workflow](/workflow.md). The recipe's `UpdateCheckData` reads it (#46, #115).
+- [x] An explicit `bundle.android.versionCode` in `src-tauri/tauri.conf.json`, valued like Tauri's formula (0.5.1 → 5001) and bumped at every release; see [Workflow](workflow.md). The recipe's `UpdateCheckData` reads it (#46, #115).
 - [x] The store listing as Fastlane metadata in `fastlane/metadata/android/`, `en-US` and `it` (#38, #116). The feature graphic's source is `design/feature-graphic.html`:
   - summaries "The web, for reading. Every page opens with just its text." and "Il web, da leggere. Ogni pagina si apre soltanto con il suo testo.";
   - four Wikipedia screenshots per language;

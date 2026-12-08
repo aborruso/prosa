@@ -48,4 +48,4 @@ GitHub builds the published APK on every `v*` tag: [`.github/workflows/apk.yml`]
 - it remaps the cargo path;
 - it signs with `--alignment-preserved` and no `zipalign`.
 
-That makes the APK reproducible by F-Droid ([F-Droid](/fdroid.md)). A local build only goes to a phone, so `zipalign` is fine there.
+That makes the APK reproducible by F-Droid ([F-Droid](fdroid.md)). A local build only goes to a phone, so `zipalign` is fine there.
