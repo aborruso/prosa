@@ -42,7 +42,7 @@
     <p data-release-line hidden>L'ultima versione è la <span data-release="version"></span>, uscita il <span data-release="date"></span>; il file pesa <span data-release="size"></span>.</p>
     <p>Durante l'installazione Android ti chiede di consentire le installazioni da questa fonte («app sconosciute»): è il passaggio normale per ogni app che non arriva dal Play Store, e lo fai solo la prima volta.</p>
 
-    <h2>I passaggi</h2>
+    <h2 id="passaggi"><a href="#passaggi">I passaggi</a></h2>
     <ol>
       <li>Sul telefono, apri <a href="https://github.com/aborruso/prosa/releases/latest">l'ultima versione di Prosa su GitHub</a>. La pagina è in inglese.</li>
       <li>La pagina comincia con le note sulle novità. Scorri fino in fondo, al riquadro <strong>Assets</strong>.</li>
@@ -61,15 +61,15 @@
       <li>Alla fine tocca <strong>Apri</strong>. Prosa è tra le tue app.</li>
     </ol>
 
-    <h2>Rendila il browser predefinito</h2>
+    <h2 id="predefinito"><a href="#predefinito">Rendila il browser predefinito</a></h2>
     <p>Prosa dà il meglio quando i link che tocchi nelle altre app si aprono lì. Apri le <strong>Impostazioni</strong> del telefono, cerca <strong>App predefinite</strong>, scegli <strong>App browser</strong> e seleziona Prosa. I nomi possono cambiare un po' da un telefono all'altro.</p>
     <p>Per tutto il resto, dalla modalità lettura alle cartoline, c'è la <a href="guida.html">guida a Prosa</a>.</p>
 
-    <h2>Aggiornamenti</h2>
+    <h2 id="aggiornamenti"><a href="#aggiornamenti">Aggiornamenti</a></h2>
     <p>Per una nuova versione, ripeti gli stessi passaggi. Android la installa sopra la precedente: cronologia e impostazioni restano.</p>
     <p>Per ricevere da sola le nuove versioni, in attesa di F-Droid, puoi usare <a href="https://obtainium.imranr.dev">Obtainium</a>, un'app libera e open source che controlla le versioni di Prosa su GitHub e la aggiorna. In Obtainium apri <strong>Aggiungi app</strong>, scrivi in <strong>URL della fonte dell'app</strong> l'indirizzo <code>https://github.com/aborruso/prosa</code> e tocca <strong>+</strong> lì accanto: le altre opzioni lasciale come sono. Poi tocca <strong>Installa</strong>.</p>
 
-    <h2>Controlla che sia davvero Prosa</h2>
+    <h2 id="controllo"><a href="#controllo">Controlla che sia davvero Prosa</a></h2>
     <p>Questo passaggio è facoltativo. Ogni versione di Prosa è firmata digitalmente con la stessa chiave, e Android installa un aggiornamento solo se la firma corrisponde a quella dell'app già presente sul telefono. Per questo conviene controllare la prima installazione. Il certificato di firma di Prosa ha questa impronta digitale SHA-256:</p>
     <p><code>12:11:D0:1C:43:85:C4:90:67:FE:BB:A7:36:EA:4D:FD:99:D1:5E:22:D4:2E:85:3C:CE:96:01:D4:6B:63:31:CA</code></p>
     <p>Un'app come <a href="https://github.com/soupslurpr/AppVerifier">AppVerifier</a> la confronta con la Prosa installata sul telefono, che per Android si chiama <code>io.github.aborruso.prosa</code>. La stessa impronta è nel <a href="https://github.com/aborruso/prosa#checking-the-file">README</a>, in inglese, e in fondo alle note di ogni versione.</p>

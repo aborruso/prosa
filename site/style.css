@@ -61,6 +61,18 @@ main > h1:first-child { margin-block-start: 1.5rem; }
 h2 { font-size: 1.5rem; font-weight: 600; margin-block: 0 0.75rem; }
 p, li { text-wrap: pretty; }
 a { color: var(--accent); text-underline-offset: 0.15em; }
+/* A section title links to its own anchor. The link icon shows on hover and on focus, and always where there is no hover;
+   it is an inline box with no text, so it never wraps away from the last word. */
+h2 > a[href^="#"] { color: inherit; text-decoration: none; }
+h2 > a[href^="#"]::after {
+  content: "" / "";
+  padding-inline-start: 1em;
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") right center / 0.7em 0.7em no-repeat;
+  opacity: 0;
+}
+h2 > a[href^="#"]:is(:hover, :focus-visible)::after { opacity: 1; }
+@media (hover: none) { h2 > a[href^="#"]::after { opacity: 1; } }
 
 body > header, .lead, .checks, .release, figcaption, footer, .button, .toc {
   font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
