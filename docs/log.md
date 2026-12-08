@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: design/SPEC.md describes the app as it is (#244): menu, preferred view, history controls, About, fonts, images, quote card; a new section, Browser features; points never built marked with their issues (#249-#252).
 * **Update**: [Hard sites](/hard-sites.md): a page for subscribers that names its subscribers' part with a cssSelector and does not show it gives a preview, however long (lemonde.fr, #237).
 * **Update**: [Hard sites](/hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
 
