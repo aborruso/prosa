@@ -34,4 +34,4 @@ Prosa asks for Internet access, to load pages, and to know whether the phone is 
 
 ## Contact
 
-For questions, [open an issue](https://github.com/aborruso/prosa/issues).
+For questions, [open an issue](https://github.com/ondata/prosa/issues).

@@ -102,7 +102,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
-private val GUIDE_PAGES = setOf("https://aborruso.github.io/prosa/guide.html", "https://aborruso.github.io/prosa/it/guida.html")
+private val GUIDE_PAGES = setOf("https://ondata.github.io/prosa/guide.html", "https://ondata.github.io/prosa/it/guida.html")
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
 private const val LOADING_RETRY_MS = 500L // the document was still loading when the page reported itself finished
 private const val WALL_CHECKS = 10 // one a second after the article is shown

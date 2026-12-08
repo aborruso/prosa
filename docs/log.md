@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: the repository moved to the onData organization (#264): every address now points to `github.com/ondata/prosa` and `ondata.github.io/prosa`; APKs up to 0.12.1 still verify with `-R aborruso/prosa`.
 * **Update**: [Hard sites](/hard-sites.md): a site's root address is its home page, never tried as an article, whatever it declares (rivista.nessundogma.it, #261).
 * **Update**: [Phone testing](/phone-testing.md): the F-Droid screenshots use Faro and Lighthouse, not a page about reading, which would mix the interface with the content.
 * **Update**: design/SPEC.md phase 3: Save as Markdown in the menu, a Markdown note with YAML frontmatter, named `YYYY-MM-DD_title.md`, in a folder chosen once (#221).

@@ -53,7 +53,7 @@
     <string name="about_limits">Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.</string>
     <string name="about_private">L\'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo quando cerchi qualcosa dalla barra, la ricerca passa da DuckDuckGo.</string>
     <string name="about_guide">Guida</string>
-    <string name="guide_url">https://aborruso.github.io/prosa/it/guida.html</string>
+    <string name="guide_url">https://ondata.github.io/prosa/it/guida.html</string>
     <string name="about_fonts">Caratteri: Literata, Atkinson Hyperlegible</string>
     <string name="about_licenses">Licenze open source</string>
     <string name="signature_by">Un\'idea di</string>

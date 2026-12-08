@@ -6,7 +6,7 @@ Every page opens with just its text. A browser for Android.
 
 Free and open source · No account · No tracking
 
-[Download for Android](https://github.com/aborruso/prosa/releases/latest) · [How to install it](install.html)
+[Download for Android](https://github.com/ondata/prosa/releases/latest) · [How to install it](install.html)
 
 Android 10 or later · from GitHub, soon on F-Droid
 
@@ -44,11 +44,11 @@ It also keeps a history on your phone, with search, that deletes entries older t
 
 Prosa is an Android app made with Tauri. The page you open loads in a normal Android web view; Readability, the same library behind Firefox's Reader View, finds the article in it, and a second view shows the article alone, in Literata or Atkinson Hyperlegible. History, settings and quote cards are native Android code. Trackers and ads are blocked with adblock-rust, by Brave, and the EasyList and uBlock Origin lists.
 
-Its [source code](https://github.com/aborruso/prosa) is free and open, under the MIT licence. The components are described in [How it is built](https://github.com/aborruso/prosa#how-it-is-built), in the README.
+Its [source code](https://github.com/ondata/prosa) is free and open, under the MIT licence. The components are described in [How it is built](https://github.com/ondata/prosa#how-it-is-built), in the README.
 
 ## Privacy
 
-No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/aborruso/prosa/blob/main/PRIVACY.md).
+No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/ondata/prosa/blob/main/PRIVACY.md).
 
 ## What it can't do
 
@@ -68,8 +68,8 @@ Along the way Android asks you to allow installs from this source (“unknown ap
 
 To get new versions by themselves, while F-Droid is on its way, you can use [Obtainium](https://obtainium.imranr.dev), a free and open source app that checks Prosa's releases on GitHub and updates it.
 
-[Download for Android](https://github.com/aborruso/prosa/releases/latest) · [How to install it, step by step](install.html)
+[Download for Android](https://github.com/ondata/prosa/releases/latest) · [How to install it, step by step](install.html)
 
 ---
 
-[Source code](https://github.com/aborruso/prosa) on GitHub, under the MIT licence. How to use every feature, step by step: the [Prosa guide](guide.html). An idea by [Andrea Borruso](mailto:aborruso+prosa@gmail.com). [Italiano](it/)
+[Source code](https://github.com/ondata/prosa) on GitHub, under the MIT licence. How to use every feature, step by step: the [Prosa guide](guide.html). An idea by [Andrea Borruso](mailto:aborruso+prosa@gmail.com). [Italiano](it/)
