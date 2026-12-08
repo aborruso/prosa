@@ -31,7 +31,7 @@ timestamp: 2026-12-08
    - **Technical notes**, at the end and only if useful, then the link to the full changelog.
    - **Signing certificate**, last: its SHA-256 fingerprint, `12:11:D0:1C:43:85:C4:90:67:FE:BB:A7:36:EA:4D:FD:99:D1:5E:22:D4:2E:85:3C:CE:96:01:D4:6B:63:31:CA`, and a link to the README's *Checking the file*.
 5. Check the published APK:
-   - `gh attestation verify Prosa-<version>.apk -R ondata/prosa` (APKs built before the move to onData, up to 0.12.1: `-R aborruso/prosa`);
+   - `gh attestation verify Prosa-<version>.apk -R ondata/prosa` (APKs built before the move to onData, up to 0.12.1: `--owner aborruso`, as `-R aborruso/prosa` now finds nothing);
    - `apksigner verify --print-certs`: the fingerprint above;
    - install it over the previous version on a phone, and check that history and settings stay.
 

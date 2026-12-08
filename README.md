@@ -58,10 +58,10 @@ GitHub also shows the SHA-256 of each file next to it on the Releases page. For 
 gh attestation verify Prosa-<version>.apk -R ondata/prosa
 ```
 
-From 0.4.1 to 0.12.1, built before the repository moved to onData, the attestation carries the old name:
+From 0.4.1 to 0.12.1, built before the repository moved to onData, the attestation is filed under the old owner:
 
 ```
-gh attestation verify Prosa-<version>.apk -R aborruso/prosa
+gh attestation verify Prosa-<version>.apk --owner aborruso
 ```
 
 ## Who made it
