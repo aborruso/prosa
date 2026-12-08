@@ -1,5 +1,6 @@
 import { imageUrls, openGraphImage } from './images';
 import { toMarkdown } from './markdown';
+import { declared, note as noteOf, noteFileName, type NoteInput } from './note';
 import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
@@ -12,7 +13,7 @@ export function extract() {
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
   const lead = openGraphImage(document, location.href);
   const urls = images(article.content);
-  return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '' };
+  return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '', siteName: article.siteName ?? '', ...declared(document) };
 }
 
 // The image addresses, for the native side to check before the reading view may load them (issue #189). A document of
@@ -33,6 +34,16 @@ export function wall() {
 // "Share text": the extracted article's HTML as Markdown.
 export function markdown(html: string) {
   return toMarkdown(html);
+}
+
+// "Save as Markdown" (#221): the note and its file name. Run in the reading view, a page of Prosa's own, so that a
+// site's rules (Trusted Types) cannot stop it. null when it fails: the native side says so instead of doing nothing.
+export function note(input: NoteInput) {
+  try {
+    return { text: noteOf(input), name: noteFileName(input.title, input.created) };
+  } catch {
+    return null;
+  }
 }
 
 // Asked when reading is unavailable and the person taps the book: why, in one line.

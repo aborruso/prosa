@@ -339,11 +339,12 @@ Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the bas
    - **Find in page** (see [Browser features](#browser-features));
    - **Share**: the address;
    - **Share text**: the article as Markdown, only in the reading view;
+   - **Save as Markdown** (#221): the article as a Markdown note, only in the reading view. A YAML frontmatter with `title`, `source`, `author`, `published`, `created`, `description`, `tags`, `site`, `lang` and `word_count`, each only when there is a value: `created` is the day of saving, `description` and `tags` only as the page declares them in its metadata (never Readability's excerpt, which falls back on the first paragraph). Then the title as a heading and the same text as Share text. The note is made in the reading view (`LetturaExtract.note`), so that a site's Trusted Types cannot stop it. The file, `YYYY-MM-DD Title.md`, goes to one folder chosen with the system folder picker (`OpenDocumentTree`, persisted permission, no Android permission asked): the first save opens the picker, and so does a save after the folder is gone. A message gives the file and the folder, with **Change folder**;
    - **Copy link**;
    - **Open in another browser**: lists the other browsers;
    - **Print**: Android's print dialog, also to save as PDF.
 
-   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text outside the reading view.
+   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text and Save as Markdown outside the reading view.
 3. Separator, then the **Reading appearance** row with the arrow on the right: it opens level 2.
 4. Last row, always present: **About Prosa** ("i" icon in a circle). It opens the About screen of phase 6. It is enabled even with no page open.
 

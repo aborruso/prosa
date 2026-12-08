@@ -17,6 +17,10 @@
     <string name="reload">Reload</string>
     <string name="share">Share</string>
     <string name="share_text">Share text</string>
+    <string name="save_markdown">Save as Markdown</string>
+    <string name="saved_markdown">%1$s saved in %2$s</string>
+    <string name="save_failed">Could not save %1$s</string>
+    <string name="change_folder">Change folder</string>
     <string name="copy_link">Copy link</string>
     <string name="open_link">Open</string>
     <string name="share_link">Share link</string>

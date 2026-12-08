@@ -41,6 +41,11 @@ class Prefs(context: Context) {
         get() = store.getBoolean("images", false)
         set(value) = store.edit().putBoolean("images", value).apply()
 
+    /** Where "Save as Markdown" writes: the folder chosen with the system's picker (a document tree URI), or null. */
+    var markdownFolder: String?
+        get() = store.getString("markdownFolder", null)
+        set(value) = store.edit().apply { if (value == null) remove("markdownFolder") else putString("markdownFolder", value) }.apply()
+
     /** Last quote card format: "square", "post" or "story". */
     var cardFormat: String
         get() = store.getString("cardFormat", "square")!!
