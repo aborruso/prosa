@@ -1,0 +1,1 @@
+Novità: Salva in Markdown, nel menu ⋮, salva l'articolo in un file Markdown per un'app di note: in testa titolo, indirizzo, autore e date, poi il testo. La prima volta scegli la cartella. Contributo di Paolo Volterra. Guida: https://aborruso.github.io/prosa/it/guida.html#markdown

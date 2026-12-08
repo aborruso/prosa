@@ -1,0 +1,1 @@
+New: Save as Markdown, in the ⋮ menu, saves the article as a Markdown file for a notes app: at the top its title, address, author and dates, then the text. The first time you choose the folder. Contributed by Paolo Volterra. Guide: https://aborruso.github.io/prosa/guide.html#markdown
