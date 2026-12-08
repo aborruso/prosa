@@ -76,11 +76,11 @@ export function note(input: NoteInput): string {
 
 /**
  * A file name from the day and the title, in snake_case so that it works in a terminal, a script, an address or a sync
- * tool: lower case, letters and digits joined by "_", accents dropped from Latin letters; at most 80 after the day.
+ * tool: lower case, words (letters with their marks, and digits) joined by "_", accents dropped from Latin letters; at most 80 after the day.
  */
 export function noteFileName(title: string, created: string): string {
   const plain = title.normalize('NFD').replace(/([a-z])\p{M}+/giu, '$1').normalize('NFC').toLowerCase();
-  const words = plain.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words = plain.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   const capped = [...words.join('_')].slice(0, 80).join('').replace(/_+$/, '');
   return `${created}_${capped || 'prosa'}.md`;
 }

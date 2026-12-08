@@ -74,6 +74,9 @@ test('file names start with the day, are in snake_case without accents, and stay
   assert.equal(noteFileName('Il porto: "nuovo" piano #2 [bozza]?', '2026-12-08'), '2026-12-08_il_porto_nuovo_piano_2_bozza.md');
   assert.equal(noteFileName('Perché l’Italia è così — Über Straße', '2026-12-08'), '2026-12-08_perche_l_italia_e_cosi_uber_straße.md');
   assert.equal(noteFileName('Новый мир', '2026-12-08'), '2026-12-08_новый_мир.md');
+  assert.equal(noteFileName('नमस्ते दुनिया', '2026-12-08'), '2026-12-08_नमस्ते_दुनिया.md');
+  assert.equal(noteFileName('مَرْحَبًا بالعالم', '2026-12-08'), '2026-12-08_مَرْحَبًا_بالعالم.md');
+  assert.equal(noteFileName('สวัสดีชาวโลก', '2026-12-08'), '2026-12-08_สวัสดีชาวโลก.md');
   assert.equal(noteFileName('   ', '2026-12-08'), '2026-12-08_prosa.md');
   assert.equal(noteFileName('a'.repeat(200), '2026-12-08'), `2026-12-08_${'a'.repeat(80)}.md`);
   assert.equal(noteFileName(`${'a'.repeat(79)} b`, '2026-12-08'), `2026-12-08_${'a'.repeat(79)}.md`);
