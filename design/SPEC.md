@@ -505,7 +505,7 @@ Reference: in the canvas, "Start screen" (placeholder and magnifying glass) and 
 After `trim()`, the text is an **address** if:
 - it starts with `http://` or `https://`; or
 - it contains no spaces, contains at least one dot, and the part before the first `/` (the host) ends with an extension made only of letters and at least 2 long (`ilpost.it`, `it.wikipedia.org/wiki/Roma`); or
-- the host (without any `:port`) is `localhost` or an IPv4 address (`TypedText.kt`). **Not built yet** (#252): IPv6 addresses, which today become a search.
+- the host (without any `:port`) is `localhost` or an IPv4 address (`TypedText.kt`). An IPv6 address is not recognised and becomes a search; typed with `http://` or `https://` in front, it opens like any address (#252).
 
 In all other cases it is a **search** (`elezioni 2027`, `meteo`, `readability mozilla`, but also `3.14` or `v1.2`, which have a dot but not an extension). Addresses without a scheme get `https://` prepended, as `openTyped` already does.
 
