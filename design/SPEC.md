@@ -169,7 +169,7 @@ progress = scrollY / max(1, contentHeight × density − viewHeight)
 
 The `contentHeight` of a `WebView` is in CSS pixels. The formula holds at zoom 1. Both views can be zoomed by pinching: there the value is approximate. Update it in the same scroll listener.
 
-**Not built yet** (#249): tapping the line (minimum touch area 48dp high, which extends transparently above the bar) has the same effect as the button.
+The line only shows progress: tapping it does nothing. Back to top is the button, and in long articles the fast scroll handle; a touch area above the bar would catch taps meant for the page (#249).
 
 ### Fast scroll handle (#213)
 
