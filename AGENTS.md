@@ -6,15 +6,15 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 
 - `src/`: TypeScript. `reader.ts` decides what is an article and cleans it, `extract.ts` is the script run inside the page, `main.ts` and `styles.css` are the reading view. `npm run build` turns the extraction into `src-tauri/gen/android/app/src/main/assets/extract.js`, which is not tracked by git.
 - `src-tauri/gen/android/app/src/main/java/io/github/aborruso/prosa/`: the native side, in Kotlin. It is written by hand despite the `gen/` path; only its `generated/` folder comes from Tauri.
-- `src-tauri/src/`: Rust, the blocking of trackers and ads. The filter lists in `assets/adblock/` change only through `npm run filter-lists`.
+- `src-tauri/src/`: Rust, the blocking of trackers and ads. Its filter lists, in `src-tauri/gen/android/app/src/main/assets/adblock/`, change only through `npm run filter-lists`.
 - `site/`: the website and the user guide (`guide.html`, `it/guida.html`).
 - `test/`: JavaScript tests, and `sites.json`, the real pages that once fooled the reading view.
 
 ## Commands
 
 - `npm test`: the JavaScript tests.
-- `npm run build`: type check, reading view, and `extract.js`.
-- `npm run sites`: runs the extraction on the pages of `test/sites.json` in headless Chrome. Live sites change; a failure the change does not touch is not a regression ([docs/hard-sites.md](docs/hard-sites.md)).
+- `npm run build`: type check, reading view, `extract.js`, and the licence texts of the dependencies (`scripts/licenses.mjs`, which needs `cargo`, `JAVA_HOME` and `ANDROID_HOME`).
+- `npm run sites`, after `npm run build`: runs the extraction on the pages of `test/sites.json` in headless Chrome. Live sites change; a failure the change does not touch is not a regression ([docs/hard-sites.md](docs/hard-sites.md)).
 - Kotlin unit tests: in `src-tauri/gen/android`, `./gradlew :app:testUniversalDebugUnitTest`, with `ANDROID_HOME` set to the Android SDK.
 - `node scripts/check-okf.mjs`: the documentation format, also run in CI.
 - Release build, signing and installing on a phone: [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md).
@@ -23,7 +23,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 
 - Fix a behaviour, never a site: no rules keyed on a domain.
 - A change people can see or use updates the user guide, and the site where it says what Prosa does, in English and Italian, in the same pull request. The pull request says "Guide: updated" or "Guide: unchanged".
-- A new extraction rule comes with a test that fails without it.
+- A new extraction rule comes with a test that fails without it. No workflow runs the tests: run them before opening a pull request.
 - Merge only when the maintainer asks.
 
 What a review checks, in detail: [REVIEW.md](REVIEW.md). How a change gets in: [CONTRIBUTING.md](CONTRIBUTING.md). Branches, releases, filter lists: [docs/workflow.md](docs/workflow.md).
@@ -36,7 +36,7 @@ Issues live in this repo's GitHub Issues (aborruso/prosa), through the `gh` CLI.
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
 ### Documentation format
 
