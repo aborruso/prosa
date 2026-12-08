@@ -4,10 +4,17 @@ Thank you for helping. Reports and ideas are as welcome as code.
 
 ## How a change gets in
 
+Anyone can propose a change; the maintainer decides what goes into `main`.
+
 1. **Open an issue**, in English: what happens, why it matters, and what you propose. If a page shows the problem, link it, as long as it is public.
-2. **Branch** from `main`, named after the change (`fix/...`, `feature/...`, `docs/...`).
-3. **Check it on a phone** with a release build, if the change touches the app. See [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md).
-4. **Open a pull request** that closes the issue (`Fixes #n`) and says what you checked and how.
+2. **Fork** the repository and **branch** from `main`, named after the change (`fix/...`, `feature/...`, `docs/...`). You need no permission for this.
+3. **Check it on a phone** with a release build, if the change touches the app. See [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md). Sign it with a key of your own: it then does not install over the official Prosa, so uninstall that first (its history and settings go with it).
+4. **Open a pull request** from your fork that closes the issue (`Fixes #n`) and says what you checked and how. The checks (tests, OKF) run on it; on your first pull request they wait for the maintainer to start them.
+5. **The maintainer reviews it**, may ask for changes, and merges it or closes it. `main` is protected: changes reach it through merged pull requests, except the maintainer's release commits.
+
+## Releases and the signing key
+
+Releases are made by the maintainer only: a version commit and a `v…` tag. Only then does the [APK workflow](.github/workflows/apk.yml) sign the APK with the Prosa key, kept as two repository secrets. Pull requests never see it: GitHub does not pass secrets to workflows run from a fork, and the APK workflow runs only on tags.
 
 The rest of the workflow, releases included, is in [docs/workflow.md](docs/workflow.md).
 
