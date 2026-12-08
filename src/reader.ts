@@ -231,10 +231,13 @@ function isListOfArticles(page: Document) {
  * Whether to try the extraction at all. Readability's quick check counts long paragraphs; a page that declares
  * itself an article (og:type, or a schema.org Article type in JSON-LD) is tried even when its text is not in
  * paragraphs, as on eurosport.it. A list of articles is never tried, unless the page declares itself an article:
- * then its many linked headings are related stories around it (neowin.net, issue #235). If Readability then finds
- * nothing, the original page is shown.
+ * then its many linked headings are related stories around it (neowin.net, issue #235). A site's root address is
+ * its home page, whatever it declares (rivista.nessundogma.it, issue #261); with a query it may be an article
+ * (WordPress's /?p=123). If Readability then finds nothing, the original page is shown.
  */
 export function mayBeArticle(page: Document) {
+  const url = new URL(page.URL);
+  if (url.pathname === '/' && !url.search) return false;
   if (page.querySelector('meta[property="og:type"]')?.getAttribute('content')?.trim().toLowerCase() === 'article') return true;
   if ([...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
     /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''))) return true;
