@@ -1,0 +1,1 @@
+Correzioni: la pagina iniziale di un sito si apre come pagina originale, anche quando si dichiara un articolo (rivista.nessundogma.it).

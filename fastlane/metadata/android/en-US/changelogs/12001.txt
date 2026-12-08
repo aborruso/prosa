@@ -1,0 +1,1 @@
+Fixes: a site's home page is shown as the original page, even when it declares itself an article (rivista.nessundogma.it).
