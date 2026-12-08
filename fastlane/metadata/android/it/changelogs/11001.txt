@@ -1,0 +1,1 @@
+Correzioni: un articolo con molti link ad altre notizie si apre di nuovo in modalità lettura, invece di essere preso per una home page (neowin.net). L'anteprima per abbonati non viene più mostrata come articolo intero quando è più lunga del solito: Prosa mostra la pagina originale e dice perché (lemonde.fr).

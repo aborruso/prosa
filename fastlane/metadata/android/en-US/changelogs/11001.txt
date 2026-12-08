@@ -1,0 +1,1 @@
+Fixes: an article with many links to related stories opens in the reading view again, instead of being taken for a home page (neowin.net). A subscribers' preview is no longer shown as the whole article when it is longer than usual: Prosa shows the original page and says why (lemonde.fr).
