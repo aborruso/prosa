@@ -20,6 +20,11 @@
     "why": "A newspaper's home page, which Readability takes for an article once it can read the page (issues #200, #210)."
   },
   {
+    "url": "https://www.neowin.net/news/openai-finally-brings-a-useful-claude-code-feature-to-chatgpt-and-codex/",
+    "expect": "reader",
+    "why": "An article with 43 headings that link to related stories, as many as a home page; it declares itself an article (og:type), so it is read (issue #235)."
+  },
+  {
     "url": "https://www.ansa.it/sito/notizie/topnews/2026/12/04/il-parroco-di-san-giorgio-a-taybeh-non-accettiamo-soldi-da-israele_867d7ea4-7d7c-441b-9174-f0c1820be841.html",
     "expect": "consent-wall",
     "why": "\"Accept or subscribe\" wall (iubenda): the article is not in the page until a choice is made."
