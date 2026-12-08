@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-07
+timestamp: 2026-12-08
 ---
 
 # What it is
@@ -39,6 +39,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | An `h1` equal to the page's title, or to its start before a separator | Left out: the reading view shows the title above the text | #85 |
 | A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
 | 30 or more `h2`/`h3` headings that link to other pages | A list of articles (a home page): not tried, the original page | #210 |
+| …but the page declares itself an article (`og:type`, or an Article type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
 

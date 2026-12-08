@@ -419,3 +419,13 @@ test('a page of headings that link to other pages is a list of articles, not one
   assert.equal(mayBeArticle(doc(40)), false, 'a home page: 40 headings that are links');
   assert.equal(mayBeArticle(doc(9)), true, 'an article with a few related stories');
 });
+
+test('a page that declares itself an article is not a list, however many linked headings it has (neowin.net, issue #235)', () => {
+  const teaser = (n) => `<h3><a href="/news/story-${n}">Related story ${n}</a></h3>`;
+  const body = '<p>OpenAI brings to ChatGPT and Codex a feature that Claude Code users have had for months, and explains how it works.</p>'.repeat(6);
+  const doc = (head) => new JSDOM(`<html><head><title>OpenAI</title>${head}</head><body><article>${body}</article><aside>${Array.from({ length: 43 }, (_, i) => teaser(i)).join('')}</aside></body></html>`,
+    { url: 'https://example.test/news/openai' }).window.document;
+  assert.equal(mayBeArticle(doc('<meta property="og:type" content="article">')), true, 'og:type article');
+  assert.equal(mayBeArticle(doc('<script type="application/ld+json">{"@type":"NewsArticle"}</script>')), true, 'a JSON-LD article');
+  assert.equal(mayBeArticle(doc('<meta property="og:type" content="website">')), false, 'a website with 43 linked headings is still a list');
+});

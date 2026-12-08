@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-08
+* **Update**: [Hard sites](/hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
+
 ## 2026-12-07
 * **Update**: OKF v0.2 is now a requirement for `docs/`, GLOSSARY.md and design/SPEC.md: the rule in CONTRIBUTING.md and AGENTS.md, the check in `scripts/check-okf.mjs`, run in CI by the OKF workflow; GLOSSARY.md and design/SPEC.md get their frontmatter.
 * **Update**: [Writing the guide](/writing-the-guide.md): the same header on every page of the site, with the main pages.

@@ -223,15 +223,16 @@ function isListOfArticles(page: Document) {
 /**
  * Whether to try the extraction at all. Readability's quick check counts long paragraphs; a page that declares
  * itself an article (og:type, or a schema.org Article type in JSON-LD) is tried even when its text is not in
- * paragraphs, as on eurosport.it. A list of articles is never tried. If Readability then finds nothing, the
- * original page is shown.
+ * paragraphs, as on eurosport.it. A list of articles is never tried, unless the page declares itself an article:
+ * then its many linked headings are related stories around it (neowin.net, issue #235). If Readability then finds
+ * nothing, the original page is shown.
  */
 export function mayBeArticle(page: Document) {
-  if (isListOfArticles(page)) return false;
-  if (isProbablyReaderable(page)) return true;
   if (page.querySelector('meta[property="og:type"]')?.getAttribute('content')?.trim().toLowerCase() === 'article') return true;
-  return [...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
-    /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''));
+  if ([...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
+    /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''))) return true;
+  if (isListOfArticles(page)) return false;
+  return isProbablyReaderable(page);
 }
 
 export function extractArticle(page: Document) {
