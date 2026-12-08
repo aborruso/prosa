@@ -11,6 +11,12 @@
   font-weight: 200 800;
   font-display: swap;
 }
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("fonts/AtkinsonHyperlegibleMono.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
 
 :root {
   --bg-light: #FAF8F4;  --bg-dark: #141417;
@@ -241,3 +247,16 @@ figure img { max-inline-size: 100%; block-size: auto; }
 @media (pointer: coarse) { #viewer .step { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .strip { scroll-behavior: smooth; } }
 .strip:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: -3px; }
+
+/* A code block (DESIGN.md, code-block): Linen surface, Atkinson Hyperlegible Mono. Lines wrap, so a narrow screen
+   never scrolls sideways; long addresses break anywhere. */
+pre {
+  background: light-dark(#F1EEE7, #26262C);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  font-size: 0.8em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
