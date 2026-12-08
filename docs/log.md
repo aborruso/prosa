@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Update**: [Hard sites](hard-sites.md): the rules the code applied with no row (whole title, double-escaped title, standfirst, the two exceptions to hidden text, the consent wall and its answer, articles without paragraphs), row #81 as the code does it, BlogPosting, and the tests in `test/browser.test.mjs` (#246).
 * **Update**: [Workflow](workflow.md): APKs up to 0.12.1 verify with `--owner aborruso`; `-R aborruso/prosa` gives 404 since the move to onData.
 * **Update**: links between files in `docs/` are relative to the file (`workflow.md`, `../fdroid.md`), so they open on GitHub too; the bundle-relative form (`/workflow.md`) gave 404 there (#272).
 * **Update**: the repository moved to the onData organization (#264): every address now points to `github.com/ondata/prosa` and `ondata.github.io/prosa`; APKs up to 0.12.1 still verify with `-R aborruso/prosa`.
@@ -13,6 +14,7 @@
 * **Update**: [Hard sites](hard-sites.md): a page that declares itself an article is never a list of articles, however many linked headings it has; neowin.net added to `test/sites.json` (#235).
 
 ## 2026-12-07
+* **Update**: [Hard sites](hard-sites.md): 30 or more linked `h2`/`h3` headings make a list of articles, not tried in the reading view (#210; entry added on 2026-12-08).
 * **Update**: OKF v0.2 is now a requirement for `docs/`, GLOSSARY.md and design/SPEC.md: the rule in CONTRIBUTING.md and AGENTS.md, the check in `scripts/check-okf.mjs`, run in CI by the OKF workflow; GLOSSARY.md and design/SPEC.md get their frontmatter.
 * **Update**: [Writing the guide](writing-the-guide.md): the same header on every page of the site, with the main pages.
 * **Update**: [Writing the guide](writing-the-guide.md), new: the choices behind the guide and the site. New page Readability (`site/readability.html`, `site/it/leggibilita.html`), linked from the guide's reading appearance; [Testing on a phone](phone-testing.md): the long article used for its screenshots.

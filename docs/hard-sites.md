@@ -15,7 +15,7 @@ Only permalinks are kept, never copies of the articles.
 
 # Fixes are general, not per site
 
-A hard site is fixed by recognising the *behaviour* that fooled Prosa, so the fix holds for every site that behaves the same way: a check page that reloads itself (hdblog, issue #1), a consent banner with more text than the article (repubblica), the WebView reporting a page as finished before its document is there (kdnuggets, issue #51). The site goes into `test/sites.json`, which is the catalogue of the cases; the fix goes into the shared code. The only lists of known names are in `src/reader.ts`: `CONSENT_SELECTOR`, the consent managers' boxes, and `AUDIO_PLAYER_SELECTOR`, the text-to-speech players that sites put inside the article (BeyondWords on foxnews.com, issue #55). Both are vendors' widgets, found on many sites, not rules for one site.
+A hard site is fixed by recognising the *behaviour* that fooled Prosa, so the fix holds for every site that behaves the same way: a check page that reloads itself (hdblog, issue #1), a consent banner with more text than the article (repubblica), the WebView reporting a page as finished before its document is there (kdnuggets, issue #51). The site goes into `test/sites.json`, checked live; the page's shape goes into a test in [`test/browser.test.mjs`](../test/browser.test.mjs), a small copy built in the test with no network (kdnuggets, ilfattoquotidiano, startupitalia, artribune, ilsole24ore are there); the fix goes into the shared code. The only lists of known names are in `src/reader.ts`: `CONSENT_SELECTOR`, the consent managers' boxes, and `AUDIO_PLAYER_SELECTOR`, the text-to-speech players that sites put inside the article (BeyondWords on foxnews.com, issue #55). Both are vendors' widgets, found on many sites, not rules for one site.
 
 No per-site rules for now: they break when the site changes and do not help the next site with the same problem. If a case ever needs one (an article selector, an element to drop), it becomes declarative data in a folder of its own, one file per domain, not code: [`ftr-site-config`](https://github.com/fivefilters/ftr-site-config) (FiveFilters, used by Wallabag) is a tested format to start from. That folder is decided when the first such case arrives.
 
@@ -27,20 +27,30 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 |-----------|-----------------|-------|
 | A check page reloads itself with the article | Waits for the reload | #1 |
 | The WebView says the page finished before its document is there | Waits for the document; if the extraction answers "loading", asks again after 500 ms | #51, #72 |
+| A consent manager's box offers to subscribe and not to continue without accepting | A wall: the original page, where the person answers | #5 |
+| …but it also offers to continue without accepting | Not a wall: the article is read | #5 |
 | A consent box drawn inside a frame, with readable choices | Not a wall: the article is read | #67 |
+| A consent wall added after the page has loaded (Sourcepoint), while the reading view shows the article | Checked once a second for 10 s; if one appears, the original page, to answer it | |
+| A consent wall waiting for an answer on the original page | Checked once a second for 2 minutes; once it goes away, the page is read again | #17 |
 | The page declares itself for subscribers and shows fewer than 400 words | A preview: the original page, with a message | #67 |
 | …but it says which part is for subscribers (`hasPart` with a `cssSelector`), shows that part, and the text covers 90% of its declared `articleBody` | A whole short article: the reading view (ilfattoquotidiano.it) | #99 |
 | The page declares itself for subscribers, names the subscribers' part with a `cssSelector`, and that part is missing, empty or hidden | A preview, however many words (lemonde.fr, 439): the original page, with a message | #237 |
 | Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |
+| …but the hidden block comes right after its heading (Wikipedia's collapsed sections on phones) | Read | #97 |
+| …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
 | A block of 200+ characters, 90% of it inside links | Left out: other stories' cards, menus | #69 |
 | `nav` and `[role="navigation"]`, however short | Left out | #80 |
 | An in-page link whose target holds the `h1` ("skip to content") | Left out | #80 |
-| A paragraph of 140+ characters with a class an ad script gave it (`-ad-`) | Kept: Readability would drop it as an ad | #81 |
+| A paragraph of 140+ characters | Its class is removed, whatever it is: ad scripts give the paragraph before an ad a class with `-ad-`, and Readability would drop it as an ad | #81 |
 | An `h1` equal to the page's title, or to its start before a separator | Left out: the reading view shows the title above the text | #85 |
 | A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
+| The structured data cuts the title, and an `h1` begins with it and goes on, as the tab title or `og:title` does | The whole title, from the `h1` (startupitalia.eu) | #140 |
+| The structured data escapes the title twice (`&quot;`) | Decoded | #68 |
+| A paragraph of 60+ characters right under the `h1`, set apart from the body | Put back in front of the text (artribune.com) | #143 |
+| The page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD) but its text is not in paragraphs | Tried as an article (eurosport.it) | #89 |
 | 30 or more `h2`/`h3` headings that link to other pages | A list of articles (a home page): not tried, the original page | #210 |
-| …but the page declares itself an article (`og:type`, or an Article type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
+| …but the page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
 | The site's root address (path `/`, no query), even when the page declares itself an article | A home page: not tried, the original page (rivista.nessundogma.it, `og:type` article) | #261 |
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
