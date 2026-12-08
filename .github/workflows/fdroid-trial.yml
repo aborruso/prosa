@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  COMMIT: 4a10c20a71face0a90f28cae5ced2e44eb485614
-  APP: io.github.aborruso.prosa:7000
+  COMMIT: 242399be2e8168955fc813ed20d1a41dae38737f
+  APP: io.github.aborruso.prosa:12002
 
 jobs:
   # The steps of apk.yml at COMMIT, with a throwaway key instead of the Prosa key.
@@ -86,7 +86,7 @@ jobs:
         if: always()
         run: |
           sudo chown -R "$(id -u)" "$RUNNER_TEMP/fdroiddata"
-          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name 'io.github.aborruso.prosa_7000.apk' | head -1)" fdroid.apk
+          cp "$(find "$RUNNER_TEMP/fdroiddata/tmp" -name 'io.github.aborruso.prosa_12002.apk' | head -1)" fdroid.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:

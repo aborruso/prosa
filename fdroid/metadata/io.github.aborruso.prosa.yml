@@ -3,18 +3,18 @@ Categories:
   - Reading
 License: MIT
 AuthorName: Andrea Borruso
-SourceCode: https://github.com/aborruso/prosa
-IssueTracker: https://github.com/aborruso/prosa/issues
+SourceCode: https://github.com/ondata/prosa
+IssueTracker: https://github.com/ondata/prosa/issues
 
 AutoName: Prosa
 
 RepoType: git
-Repo: https://github.com/aborruso/prosa.git
+Repo: https://github.com/ondata/prosa.git
 
 Builds:
-  - versionName: 0.7.0
-    versionCode: 7000
-    commit: 4a10c20a71face0a90f28cae5ced2e44eb485614
+  - versionName: 0.12.2
+    versionCode: 12002
+    commit: 242399be2e8168955fc813ed20d1a41dae38737f
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
@@ -39,5 +39,5 @@ AllowedAPKSigningKeys: 1211d01c4385c49067febba736ea4dfd99d15e22d42e853cce9601d46
 AutoUpdateMode: None
 UpdateCheckMode: None
 UpdateCheckData: src-tauri/tauri.conf.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
-CurrentVersion: 0.7.0
-CurrentVersionCode: 7000
+CurrentVersion: 0.12.2
+CurrentVersionCode: 12002
