@@ -196,7 +196,7 @@ The fonts are files committed in `src/assets/fonts/`, each with its `OFL-*.txt` 
 | Metadata, UI in the view | `AtkinsonHyperlegibleNext.woff2` | `"Atkinson Hyperlegible Next"` |
 | Code | `AtkinsonHyperlegibleMono.woff2` | `"Atkinson Hyperlegible Mono"` |
 
-The `.ttf` files next to them are for the quote card (4.4). For other scripts, CJK and Arabic included, the system font is used. **Not built yet** (#250): Noto Naskh Arabic for Arabic text.
+The `.ttf` files next to them are for the quote card (4.4). For other scripts, CJK and Arabic included, the system font is used: for Arabic, on Android, that is already Noto Naskh Arabic, so no Arabic font is bundled (#250).
 
 Vite must not inline the fonts as `data:` URIs, which the CSP blocks: `dist/assets/` must contain the `.woff2` files, and there must be no `data:font` in `dist/assets/*.css`. Do not add `data:` to the CSP.
 
@@ -275,7 +275,7 @@ main hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .meta { font-family: var(--font-ui); font-size: 0.7368em; color: var(--muted); margin: 0 0 1.5rem; }
 ```
 
-This block shows the rules as designed; `src/styles.css` is the reference, and has grown since (images, print, the start screen). The rule for Arabic, `main [dir="rtl"], main :lang(ar) { font-family: "Noto Naskh Arabic"…; line-height: 1.8 }`, is **not built yet** (#250).
+This block shows the rules as designed; `src/styles.css` is the reference, and has grown since (images, print, the start screen). There is no rule for Arabic: it takes the system font and the body's line height (#250).
 
 ### 2.3 Metadata line under the title
 
