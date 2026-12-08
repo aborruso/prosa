@@ -53,7 +53,7 @@
     <string name="about_reading">Prosa opens every page in reading mode: what remains is the text, set to be read. Menus, banners and cookie pop-ups stay out.</string>
     <string name="about_original">If you need the page as it is, one tap on the book next to the address shows it.</string>
     <string name="about_limits">Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.</string>
-    <string name="about_private">Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo.</string>
+    <string name="about_private">Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only your searches, from the address bar or on selected text, go through DuckDuckGo.</string>
     <string name="about_guide">Guide</string>
     <string name="guide_url">https://ondata.github.io/prosa/guide.html</string>
     <string name="about_fonts">Typefaces: Literata, Atkinson Hyperlegible</string>

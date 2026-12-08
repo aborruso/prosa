@@ -39,7 +39,7 @@ A box asking for consent to cookies that still lets the article be read, also by
 _Avoid_: cookie popup, cookie notice
 
 **Consent wall**:
-A box asking for consent to cookies that keeps the article from being read until it is answered: it offers only accepting or subscribing, or its choices sit where Prosa cannot read them. Prosa shows the **Original page** and reads the article once it is answered.
+A box asking for consent to cookies that keeps the article from being read until it is answered: it offers only accepting or subscribing, or its choices sit where Prosa cannot read them. Prosa shows the **Original page** and reads the article if it is answered within two minutes; after that, reading is tried again when the person asks for it.
 _Avoid_: cookie wall, consent banner
 
 **Subscriber-only page**:
@@ -55,7 +55,7 @@ _Avoid_: basic features, standard features
 ## Ads and trackers
 
 **Tracker**:
-An address a page loads only to follow the person across sites or count their visits: analytics, pixels, fingerprinting scripts. Prosa never loads one, on any page and in both views, with no exception per site.
+An address a page loads only to follow the person across sites or count their visits: analytics, pixels, fingerprinting scripts. Prosa blocks them on every page and in both views, with no exception per site, once its filter lists are loaded.
 _Avoid_: tracking script, spyware
 
 **Ad**:

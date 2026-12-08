@@ -541,7 +541,7 @@ Magnifying glass icon: circle r=7 centred at (11,11) and handle from (20,20) to 
 |---|---|---|
 | `address_hint` | Cerca o scrivi un indirizzo | Search or type an address |
 | `start_hint` (start screen; in `src/main.ts`, not an Android string) | Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un'altra app. | Search for something or type an address below, or open a link from another app. |
-| `about_private` | L'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo quando cerchi qualcosa dalla barra, la ricerca passa da DuckDuckGo. | Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo. |
+| `about_private` | L'articolo viene estratto qui, sul telefono: niente account, niente tracciamento, e la cronologia resta qui. Solo le tue ricerche, dalla barra o sul testo selezionato, passano da DuckDuckGo. | Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo. |
 | `history_search_title` | Ricerca: %1$s | Search: %1$s |
 
 The start screen text lives in `index.html`. If the HTML does not already have a mechanism for the two languages, choose the string with `navigator.language`.
@@ -801,7 +801,7 @@ Behaviours Prosa took on as the default browser, outside the phases above. Each 
 
 ### Blocking trackers and ads
 
-Every request of every page is checked on the phone against filter lists shipped in the app (EasyList, EasyPrivacy, EasyList Italy, uBlock Origin's lists; `assets/adblock/`, refreshed with `npm run filter-lists`), by a Rust engine (`src-tauri/src/lib.rs`, `Adblock.kt`). **Trackers** are blocked on every site; **ads** are blocked unless the person allows them for a site with the menu header's switch (phase 3). The main page itself is never blocked; a blocked request gets an empty answer. Service workers' requests are checked too. The menu header counts what was blocked on the page (#195, #196). Two cases where a request is not checked today are open in #243.
+Every request of every page is checked on the phone against filter lists shipped in the app (EasyList, EasyPrivacy, EasyList Italy, uBlock Origin's lists; `assets/adblock/`, refreshed with `npm run filter-lists`), by a Rust engine (`src-tauri/src/lib.rs`, `Adblock.kt`). **Trackers** are blocked on every site; **ads** are blocked unless the person allows them for a site with the menu header's switch (phase 3). The main page itself is never blocked; a blocked request gets an empty answer. Service workers' requests are checked too. Requests wait for the filter lists; one is let through unchecked, rather than held, when the lists are not ready within five seconds, or when it has no `Referer` and no page is known yet (#243). The menu header counts what was blocked on the page (#195, #196). Two cases where a request is not checked today are open in #243.
 
 ### Full screen
 
