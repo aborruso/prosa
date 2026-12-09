@@ -1,0 +1,1 @@
+Tabelle in lettura, meglio in più casi: i numeri con lo spazio tra le migliaia restano su una riga; le intestazioni scritte su due righe non finiscono più in un riquadro; le celle non lasciano più spazio vuoto sotto il testo; un link in una tabella larga non fa più scorrere di lato tutta la pagina; e il codice con i numeri di riga si vede come un solo blocco di codice.

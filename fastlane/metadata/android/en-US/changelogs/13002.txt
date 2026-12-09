@@ -1,0 +1,1 @@
+Tables in reading mode, better in more cases: numbers with spaces between thousands stay on one line; headers written on two lines are no longer boxed; cells no longer leave empty space under their text; a link in a wide table no longer makes the whole page scroll sideways; and code with line numbers shows as a single block of code.
