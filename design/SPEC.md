@@ -338,6 +338,8 @@ A table must stay readable on a phone. Sources: NN/g's *Mobile tables*; Adobe Re
 
 The sticky column and its rule use scroll-state container queries; where they are missing, the column scrolls with the rest.
 
+On paper nothing scrolls: the table is laid out to the page's width and `long` columns lose their minimum width. A column of numbers too wide for the page cannot wrap, and is cut at the edge, as before.
+
 - [ ] On a phone, a three-column table of text scrolls sideways instead of squeezing its columns to a word per line.
 - [ ] A table that fits shows no bar; a table of short numbers fits without scrolling.
 - [ ] The bar can be dragged with a finger and a tap on its track jumps there; a vertical swipe starting on the bar scrolls the page.
