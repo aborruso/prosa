@@ -73,5 +73,10 @@
     "url": "https://www.lemonde.fr/politique/article/2026/12/06/enquete-electorale-presidentielle-2027-david-lisnard-confirme-sa-percee-le-socle-de-marine-le-pen-s-effrite_6818842_823448.html",
     "expect": "paywall",
     "why": "The page requires Trusted Types and allows no policy: Readability threw when it assigned a string to innerHTML (issue #200). Once read, it is a subscribers' preview of 439 words whose declared subscribers' part (hasPart, cssSelector) is not on the page (issue #237)."
+  },
+  {
+    "url": "https://www.larena.it/territorio-veronese/citta/cassetta-borgo-trento-chiude-amazon-1.13206065/amp",
+    "expect": "canonical",
+    "why": "An AMP page with only the start of the article (329 characters read); it declares <html AMP> and its regular page with rel=\"canonical\", which Prosa reads instead (issue #283)."
   }
 ]

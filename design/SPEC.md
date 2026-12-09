@@ -871,6 +871,10 @@ Alerts, confirmations and questions from a page are shown as dialogs, headed "<s
 - **Camera and microphone:** not given to sites; a snackbar says so (#174).
 - **Files for forms:** the file chooser, with the camera to take a photo or a video (#168).
 
+### AMP pages (#283)
+
+In reading mode, a page that declares itself AMP (`amp` or `⚡` on `<html>`) and names another page with `rel="canonical"` is not read: Prosa loads that regular page and reads it, since the AMP version often holds only the start of the article. The address bar shows the regular page. Back returns to the AMP page, which then shows as it is, so Back does not lead to the regular page again.
+
 ### When a page does not open
 
 A box: "This page could not be opened. You can try again, or try it in another browser.", with **Try again** and **Open in another browser**. When the connection comes back, the page that failed loads again by itself. A page that cannot be shown (empty, or a file) has its own message (#7, #10, #176).

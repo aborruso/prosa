@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-08
+timestamp: 2026-12-09
 ---
 
 # What it is
@@ -54,13 +54,14 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The site's root address (path `/`, no query), even when the page declares itself an article | A home page: not tried, the original page (rivista.nessundogma.it, `og:type` article) | #261 |
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
+| An AMP page (`amp` or `⚡` on `<html>`) whose `rel="canonical"` names another page: often only the start of the article (larena.it, 329 characters) | In reading mode, the regular page is loaded and read; coming back to the AMP page with Back, it shows as it is | #283 |
 
 # Schema
 
 | Field    | Meaning |
 |----------|---------|
 | `url`    | The page. |
-| `expect` | `reader` (the article is shown in reading view), `not-article`, `consent-wall` (an "accept or subscribe" choice the person must make on the original page) or `paywall`. |
+| `expect` | `reader` (the article is shown in reading view), `not-article`, `consent-wall` (an "accept or subscribe" choice the person must make on the original page), `paywall` or `canonical` (an AMP page: Prosa reads its regular page instead). |
 | `why`    | What made the page hard, with the issue if there is one. |
 
 # Examples

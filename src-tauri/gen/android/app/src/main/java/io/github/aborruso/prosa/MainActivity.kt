@@ -242,6 +242,7 @@ class MainActivity : TauriActivity() {
     private var article: String? = null // JSON of the article extracted for the current revision
     private var pageLoaded = false
     private var awaitingStart = false // a load was requested but its page has not started yet
+    private val ampLeft = mutableSetOf<String>() // AMP pages left once for their regular page (issue #283)
     private var extractingRevision = -1
     @Volatile private var loadingPage: String? = null // the site page whose requests are being checked for blocking
     private val blockedTrackers = java.util.concurrent.atomic.AtomicInteger() // Blocked requests of this page (issue #192)
@@ -1709,7 +1710,15 @@ class MainActivity : TauriActivity() {
                 handler.postDelayed({ if (nav.revision == revision) maybeExtract() }, LOADING_RETRY_MS)
                 return@evaluateJavascript
             }
-            val found = json != null && json.startsWith("{")
+            // An AMP page whose regular page is elsewhere (issue #283): read that one. Coming back to the AMP page, it
+            // shows as it is, or Back would always lead to the regular page again.
+            val canonical = json?.takeIf { it.startsWith("{\"canonical\"") }?.let { JSONObject(it).optString("canonical") }
+            val amp = nav.url
+            if (canonical != null && nav.revision == revision && amp != null && ampLeft.add(amp)) {
+                load(secure(canonical), Origin.INTERNAL) // https, as for any address opened
+                return@evaluateJavascript
+            }
+            val found = canonical == null && json != null && json.startsWith("{")
             if (nav.finishExtraction(revision, found)) {
                 if (found) {
                     article = withAllowedImages(json)
