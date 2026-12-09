@@ -83,6 +83,9 @@ main table {
   font-variant-numeric: tabular-nums;
   hyphens: manual;
   container-type: scroll-state;
+  /* What is positioned inside, as the hidden "(other site)" of a link, stays inside the table that scrolls; out of it,
+     it would widen the whole page (issue #290). */
+  position: relative;
 }
 main caption { display: block; position: sticky; inset-inline-start: 0; width: fit-content; max-width: 100%; text-align: start; padding: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
 main th, main td {
@@ -93,9 +96,17 @@ main th, main td {
 }
 main th { font-weight: 650; }
 main thead th { vertical-align: bottom; border-bottom: 2px solid var(--muted); }
-main tbody tr:nth-child(even) > * { background: var(--code-bg); }
+main tbody tr:nth-child(even) > :not(:is(td, th) *) { background: var(--code-bg); }
 main .long { min-width: 8em; }
 main .num { text-align: end; }
+/* A number is never split over two lines, also when it has spaces between thousands (2 744 528). A cell's last
+   paragraph keeps no margin, meant for running text, under it (issue #290). */
+main td.num { white-space: nowrap; }
+main :is(td, th) > :last-child { margin-bottom: 0; }
+/* A table inside a cell sets out lines of that cell, as a header on two lines in arXiv's papers: no padding, stripes,
+   rules or scrolling of its own (issue #290). */
+main :is(td, th) table { display: table; margin: 0; font-size: 1em; }
+main :is(td, th) table :is(th, td) { padding: 0; border: 0; }
 /* The frozen first column: never where a cell spans rows, which would freeze a cell of another column; never more
    than 35% of the screen, so the columns that scroll keep room; there a long word breaks with a hyphen. */
 @container scroll-state(scrollable: inline) {

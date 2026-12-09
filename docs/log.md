@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-09
+* **Added**: [Tables in the reading view](tables.md): five cases found on real pages, the sample page `test/tables.html` and `npm run tables`, which checks it in headless Chrome. design/SPEC.md 2.6 and DESIGN.md: numbers that never wrap, tables inside a cell, cells without a last margin, code with line numbers (#290).
 * **Update**: [Hard sites](hard-sites.md): a data table whose cells Readability scores stays whole, through the patch in `patches/` (#288).
 * **Update**: [Hard sites](hard-sites.md): an AMP page that names its regular page is left for that page in reading mode; `canonical` in `test/sites.json` (#283). design/SPEC.md: AMP pages, under Browser features.
 * **Update**: design/SPEC.md 2.6: tables in the reading view, readable on a phone: columns that keep their width and scroll, a bar to drag, the first column frozen, striped rows, numbers aligned (#282).

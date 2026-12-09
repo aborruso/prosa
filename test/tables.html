@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- Tables in the reading view: each case reduced from a real page (issue #290). scripts/tables.mjs reads this page
+     with the app's extraction, shows it in the app's reading view at phone size and checks the rules. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tables in the reading view</title>
+</head>
+<body>
+<article>
+<h1>Tables in the reading view</h1>
+<p>This page gathers tables found on real sites, each reduced to what matters, so that the reading view can be checked on all of them at once, at the size of a phone, and the same mistakes do not come back.</p>
+
+<h2>Numbers with spaces between thousands</h2>
+<p>Wikipedia in Italian writes large numbers with a space between thousands, as in the list of the most populated towns, where the last column gives the inhabitants.</p>
+<table>
+<thead><tr><th>№</th><th>Comune</th><th>Regione</th><th>Provincia / Città metropolitana</th><th>Abitanti</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>Roma</b></td><td>Lazio</td><td>Roma</td><td>2 744 528</td></tr>
+<tr><td>2</td><td><b>Milano</b></td><td>Lombardia</td><td>Milano</td><td>1 363 713</td></tr>
+<tr><td>3</td><td><b>Napoli</b></td><td>Campania</td><td>Napoli</td><td>903 998</td></tr>
+<tr><td>4</td><td><b>Torino</b></td><td>Piemonte</td><td>Torino</td><td>855 948</td></tr>
+</tbody>
+</table>
+
+<h2>A table inside a header cell</h2>
+<p>Papers converted from LaTeX to HTML, as on arXiv, write a header on two lines as a small table inside the header cell, with one line in each of its rows.</p>
+<figure class="ltx_table">
+<figcaption>Table 3: Overall performance on grouped academic benchmarks.</figcaption>
+<table>
+<tbody>
+<tr><td>Model</td><td>Size</td><td>Code</td><td><table><tbody><tr><td>Commonsense</td></tr><tr><td>Reasoning</td></tr></tbody></table></td><td><table><tbody><tr><td>World</td></tr><tr><td>Knowledge</td></tr></tbody></table></td></tr>
+<tr><td>MPT</td><td>7B</td><td>20.5</td><td>57.4</td><td>41.0</td></tr>
+<tr><td>Falcon</td><td>7B</td><td>5.6</td><td>56.1</td><td>42.8</td></tr>
+<tr><td>Falcon</td><td>40B</td><td>15.2</td><td>69.2</td><td>56.8</td></tr>
+<tr><td>Llama 1</td><td>7B</td><td>14.1</td><td>60.8</td><td>46.2</td></tr>
+<tr><td>Llama 1</td><td>13B</td><td>18.9</td><td>66.1</td><td>52.6</td></tr>
+<tr><td>Llama 1</td><td>33B</td><td>26.0</td><td>70.0</td><td>58.4</td></tr>
+<tr><td>Llama 1</td><td>65B</td><td>30.7</td><td>70.7</td><td>60.5</td></tr>
+<tr><td>MPT</td><td>30B</td><td>28.9</td><td>64.9</td><td>50.0</td></tr>
+<tr><td>Llama 2</td><td>7B</td><td>16.8</td><td>63.9</td><td>48.9</td></tr>
+<tr><td>Llama 2</td><td>13B</td><td>24.5</td><td>66.9</td><td>55.4</td></tr>
+<tr><td>Llama 2</td><td>34B</td><td>27.8</td><td>69.9</td><td>58.7</td></tr>
+<tr><td>Llama 2</td><td>70B</td><td>37.5</td><td>71.9</td><td>63.6</td></tr>
+</tbody>
+</table>
+</figure>
+
+<h2>Paragraphs inside cells</h2>
+<p>Documentation built with Sphinx, as Python’s, puts the text of each cell in a paragraph of its own, even when the cell holds a single line.</p>
+<table>
+<thead><tr><th><p>Operation</p></th><th><p>Result</p></th><th><p>Notes</p></th></tr></thead>
+<tbody>
+<tr><td><p><code>x + y</code></p></td><td><p>sum of <em>x</em> and <em>y</em></p></td><td></td></tr>
+<tr><td><p><code>x - y</code></p></td><td><p>difference of <em>x</em> and <em>y</em></p></td><td></td></tr>
+<tr><td><p><code>x // y</code></p></td><td><p>floored quotient of <em>x</em> and <em>y</em></p></td><td><p>(1)(2)</p></td></tr>
+</tbody>
+</table>
+
+<h2>A link to another site at the end of a wide table</h2>
+<p>A reference table, as on MDN, can end with a link to another site in its last column, well past the right edge of a phone’s screen.</p>
+<table>
+<thead><tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th><th>Implicit role</th></tr></thead>
+<tbody>
+<tr><td><code>accept</code></td><td>file</td><td>none</td><td>Hint for the types of files a file upload control accepts, by extension or by type.</td><td><a href="https://w3c.github.io/html-aria/#dfn-no-corresponding-role">no corresponding role</a></td></tr>
+<tr><td><code>alt</code></td><td>image</td><td>none</td><td>The alternative text of an image button, needed for its accessibility.</td><td><a href="https://w3c.github.io/html-aria/#dfn-no-corresponding-role">no corresponding role</a></td></tr>
+</tbody>
+</table>
+
+<h2>Code with line numbers</h2>
+<p>Many blog engines lay out a block of code as a table of one row, with the line numbers in its first cell and the code in the second, so that copying the code leaves the numbers out.</p>
+<div class="highlight"><div class="chroma"><table class="lntable"><tr><td class="lntd"><pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td><td class="lntd"><pre tabindex="0" class="chroma"><code class="language-sh"><span class="line"><span class="cl">pip install dataprof
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">python -m dataprof.check orders.csv --baseline accepted.json --min-rows 1 --max-row-drop 5
+</span></span></code></pre></td></tr></table></div></div>
+
+<h2>A table that needs nothing</h2>
+<p>A plain table with a header, a column of words and a column of numbers, that fits the screen: it stays as it is.</p>
+<table>
+<thead><tr><th>Drive model</th><th>Drive count</th></tr></thead>
+<tbody>
+<tr><td>ST8000NM000A</td><td>247</td></tr>
+<tr><td>ST14000NM000J</td><td>232</td></tr>
+<tr><td>ST24000NM002H</td><td>1,200</td></tr>
+</tbody>
+</table>
+<p>That is all: each of these cases comes from a page that was opened in the reading view while looking at how tables are shown, at the size of a phone.</p>
+</article>
+</body>
+</html>
