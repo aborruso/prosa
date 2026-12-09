@@ -165,4 +165,13 @@ class NavigationTest {
         assertEquals(PageView.ORIGINAL, nav.view)
         assertEquals(page("a"), nav.url)
     }
+
+    @Test
+    fun aFinishWhileALoadIsAwaitedCountsOnlyForTheAddressAskedFor() {
+        // Same page, another #part: the WebView only scrolls, with no onPageStarted (#284).
+        assertTrue(finishCounts(awaitingStart = true, finished = "${page("a")}#part", asked = "${page("a")}#part"))
+        // The previous page finishing after a new load was asked for.
+        assertFalse(finishCounts(awaitingStart = true, finished = page("a"), asked = page("b")))
+        assertTrue(finishCounts(awaitingStart = false, finished = page("a"), asked = page("a")))
+    }
 }

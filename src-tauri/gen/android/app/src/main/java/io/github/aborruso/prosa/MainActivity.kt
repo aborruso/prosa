@@ -2008,9 +2008,7 @@ class MainActivity : TauriActivity() {
         }
 
         override fun onPageFinished(view: WebView, url: String) {
-            // The previous page finished after a new load was requested. Not when it is the page asked for: an address
-            // that differs from the one on screen only after # just scrolls, with no onPageStarted (#284).
-            if (awaitingStart && url != nav.url) return
+            if (!finishCounts(awaitingStart, url, nav.url)) return // the previous page finished after a new load was requested
             awaitingStart = false
             pageLoaded = true
             // The page the user asked for (or a search), not the frames or redirects around it; before the extraction,
