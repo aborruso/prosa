@@ -282,6 +282,7 @@ export function extractArticle(page: Document) {
     if ((paragraph.textContent ?? '').trim().length >= PARAGRAPH_CHARS) paragraph.removeAttribute('class');
   }
   dropLinkBlocks(copy);
+  unwrapNumberedCode(copy);
   dropTitleTaglines(copy);
   const standfirst = titleStandfirst(copy);
   dropTitleHeadings(copy);
@@ -293,6 +294,18 @@ export function extractArticle(page: Document) {
     article.textContent = `${standfirst}\n${article.textContent}`;
   }
   return article;
+}
+
+/**
+ * Code laid out as a table by blog engines' highlighters: one row, the line numbers in the first cell, the code in a
+ * block in the second. Kept as the code block alone: the numbers would sit apart, with a scrollbar each (issue #290).
+ */
+function unwrapNumberedCode(page: Document) {
+  for (const table of page.querySelectorAll('table')) {
+    const cells = table.rows.length === 1 ? [...table.rows[0].cells] : [];
+    const code = cells[1]?.querySelector('pre');
+    if (cells.length === 2 && code && /^\s*\d[\d\s]*$/.test(cells[0].textContent ?? '')) table.replaceWith(code);
+  }
 }
 
 /**
@@ -353,6 +366,7 @@ const NUMBER = /^[-+−–]?[$€£¥]?\s?\d[\d.,'’\s]*(?:%|‰|\s?[$€£¥])
 function markTableColumns(fragment: DocumentFragment) {
   for (const table of fragment.querySelectorAll('table')) {
     if (table.querySelector('[colspan]:not([colspan="1"]), [rowspan]:not([rowspan="1"])')) continue;
+    if (table.parentElement?.closest('td, th')) continue; // lines of a cell, not columns (issue #290)
     const columns: HTMLTableCellElement[][] = [];
     for (const row of table.rows) [...row.cells].forEach((cell, i) => (columns[i] ??= []).push(cell));
     for (const cells of columns) {

@@ -327,9 +327,15 @@ Add tests in `test/browser.test.mjs`: same domain with different subdomains (no 
 
 A table must stay readable on a phone. Sources: NN/g's *Mobile tables*; Adobe Research, *Web Table Formatting Affects Readability on Mobile Devices* (WWW 2023); Enders on zebra stripes (A List Apart, 2008); Butterick's *Grids of numbers*. They are cited on the site's Readability page.
 
-**Columns.** `reader.ts` marks each column of a table after sanitising: `num` when every data cell (`td` with text) is a number (sign, currency, digits with their separators, `%`), `long` when a cell of the column, header included, has more than 20 characters. A table with a cell spanning rows or columns is left unmarked. A `long` column keeps a minimum width of 8em; every cell is at most 20em wide. `num` columns, header included, are aligned to the end.
+**Columns.** `reader.ts` marks each column of a table after sanitising: `num` when every data cell (`td` with text) is a number (sign, currency, digits with their separators, `%`), `long` when a cell of the column, header included, has more than 20 characters. A table with a cell spanning rows or columns is left unmarked, and so is a table inside a cell (#290). A `long` column keeps a minimum width of 8em; every cell is at most 20em wide. `num` columns, header included, are aligned to the end, and their numbers never wrap, also with spaces between thousands (`2 744 528`).
 
-**Type and rows.** Atkinson Hyperlegible Next at 0.9em, line height 1.45, `tabular-nums`, no hyphenation. Cells: padding 0.4rem 0.75rem, aligned to the top and to the start. Header cells weight 650; in `thead`, aligned to the bottom over a 2px Stone rule. Rows separated by a 1px Sand rule; even rows of `tbody` in Linen. The caption, in Stone at 0.85rem, sits above the table and stays in view while it scrolls.
+**Type and rows.** Atkinson Hyperlegible Next at 0.9em, line height 1.45, `tabular-nums`, no hyphenation. Cells: padding 0.4rem 0.75rem, aligned to the top and to the start. Header cells weight 650; in `thead`, aligned to the bottom over a 2px Stone rule. Rows separated by a 1px Sand rule; even rows of `tbody` in Linen. The caption, in Stone at 0.85rem, sits above the table and stays in view while it scrolls. The last element of a cell keeps no margin under it: sites that put each cell's text in a paragraph (Sphinx) would leave every row half empty.
+
+**A table inside a cell** sets out lines of that cell, as a header on two lines in arXiv's papers: it has no padding, rules, stripes or scrolling of its own (#290).
+
+**Code with line numbers.** Blog highlighters (Hugo's Chroma, Pygments) lay out a code block as a table of one row: the line numbers in the first cell, the code in a block in the second. The extraction keeps the code block alone (#290).
+
+**Inside the table.** The table is positioned (`position: relative`): what is positioned inside it, as the hidden "(other site)" of a link, stays inside the table that scrolls, instead of widening the page.
 
 **Wider than the column.** The table scrolls sideways, with the native scrollbar hidden. While it can scroll:
 - the first column stays in place (`position: sticky`), at most 10em and 35% of the screen wide, hyphenated, on the row's background; once the table has scrolled, a 1px Sand rule marks its edge. Not in a table with a cell spanning rows, where the first cell of a row may belong to another column;
@@ -344,6 +350,7 @@ On paper nothing scrolls: the table is laid out to the page's width and `long` c
 - [ ] A table that fits shows no bar; a table of short numbers fits without scrolling.
 - [ ] The bar can be dragged with a finger and a tap on its track jumps there; a vertical swipe starting on the bar scrolls the page.
 - [ ] The first column stays in place while scrolling, in light and dark theme, striped rows included.
+- [ ] `npm run tables`, after `npm run build`: every rule holds on `test/tables.html` (#290).
 
 ---
 

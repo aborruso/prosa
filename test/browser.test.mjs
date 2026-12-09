@@ -52,6 +52,15 @@ test('table columns of numbers are marked to align right, columns of wrapping te
   assert.equal(spans.querySelectorAll('[class]').length, 0, 'cells spanning columns leave the table as it is');
 });
 
+test('a table inside a cell sets out lines of that cell, not columns (issue #290)', () => {
+  // As arXiv writes a header on two lines.
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<table><tr><td>Model</td><td><table><tr><td>1990</td></tr><tr><td>2020</td></tr></table></td></tr>
+    <tr><td>MPT</td><td>57.4</td></tr><tr><td>Falcon</td><td>56.1</td></tr></table>`, 'https://example.test/a', target);
+  assert.equal(target.querySelectorAll('table table [class]').length, 0);
+});
+
 test('captions of images go with the images; captions of tables and code stay (issue #190)', () => {
   const { window } = new JSDOM('<article></article>');
   const target = window.document.querySelector('article');
@@ -488,4 +497,23 @@ test('a table whose cells Readability scores stays a whole table (issue #288)', 
   const ranked = new JSDOM(extractArticle(scores((i) => `<div><a href="/d/${i}">Device ${i}</a><div>Chip ${i}</div><div>Framework</div></div>`)).content).window.document;
   assert.equal(ranked.querySelectorAll('table tr').length, 4);
   assert.equal(ranked.querySelectorAll('td a').length, 3, 'the names and their links');
+});
+
+test('code laid out as a table, line numbers apart, is kept as the code alone (issue #290)', () => {
+  const lines = 'pip install dataprof, then python -m dataprof.check orders.csv with a baseline, as in the examples above.';
+  const page = (code) => new JSDOM(`<html><head><title>Try it</title></head><body><article><h1>Try it</h1>
+    <p>${'Dataprof is a Rust library with a prebuilt Python package, for Linux, macOS and Windows, with no dependencies. '.repeat(4)}</p>
+    ${code}<p>${'On the first run there is no accepted file, so only the absolute rules decide, and each pass saves the profile. '.repeat(3)}</p>
+    </article></body></html>`, { url: 'https://example.test/try' }).window.document;
+  // Hugo (Chroma), then Pygments.
+  for (const code of [
+    `<div class="highlight"><table class="lntable"><tr><td class="lntd"><pre><code><span class="lnt">1\n</span><span class="lnt">2\n</span></code></pre></td><td class="lntd"><pre><code>${lines}\nexit 0</code></pre></td></tr></table></div>`,
+    `<table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre>1\n2</pre></div></td><td class="code"><div class="highlight"><pre>${lines}\nexit 0</pre></div></td></tr></table>`,
+  ]) {
+    const content = new JSDOM(extractArticle(page(code)).content).window.document;
+    assert.equal(content.querySelector('table'), null, 'no table');
+    const pres = [...content.querySelectorAll('pre')];
+    assert.equal(pres.length, 1, 'one block of code');
+    assert.match(pres[0].textContent, /^pip install dataprof/, 'the code, without the line numbers');
+  }
 });

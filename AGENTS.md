@@ -15,6 +15,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 - `npm test`: the JavaScript tests, also run by the Test workflow on every pull request.
 - `npm run build`: type check, reading view, `extract.js`, and the licence texts of the dependencies (`scripts/licenses.mjs`, which needs `cargo`, `JAVA_HOME` and `ANDROID_HOME`).
 - `npm run sites`, after `npm run build`: runs the extraction on the pages of `test/sites.json` in headless Chrome. Live sites change; a failure the change does not touch is not a regression ([docs/hard-sites.md](docs/hard-sites.md)).
+- `npm run tables`, after `npm run build`: the reading view's tables on `test/tables.html`, in headless Chrome at phone size ([docs/tables.md](docs/tables.md)).
 - Kotlin unit tests: in `src-tauri/gen/android`, `./gradlew :app:testUniversalDebugUnitTest`, with `ANDROID_HOME` set to the Android SDK.
 - `node scripts/check-okf.mjs`: the documentation format, also run in CI.
 - Release build, signing and installing on a phone: [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md).

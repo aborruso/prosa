@@ -13,7 +13,8 @@
     "test": "node --test test/*.test.mjs",
     "sites": "node scripts/sites.mjs",
     "compare": "node scripts/compare.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "tables": "node scripts/tables.mjs"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
