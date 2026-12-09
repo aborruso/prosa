@@ -137,4 +137,7 @@ main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display
   :root, :root.dark, :root:not(.light) { --bg: #FFFFFF; --text: #22201C; --muted: #6B665D; --quote: #3D3A34;
     --code-bg: #F1EEE7; --border: #E2DDD3; --accent: #1E6A61; color-scheme: light; }
   .table-bar { display: none; }
+  /* On paper nothing scrolls: the table takes the page's width and its columns shrink to fit it. */
+  main table { display: table; }
+  main .long { min-width: 0; }
 }

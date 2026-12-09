@@ -333,7 +333,8 @@ function markOtherSite(link: Element, label: string) {
 const NUMBER = /^[-+−–]?[$€£¥]?\s?\d[\d.,'’\s]*(?:%|‰|\s?[$€£¥])?$/;
 
 // Marks the columns of each table for styles.css: "num" when every data cell is a number, to align them right;
-// "long" when a cell holds more than a few words, so the column keeps a readable width instead of one word per line.
+// "long" when a cell, header included, holds more than a few words, so the column keeps a readable width instead
+// of one word per line.
 // Tables with cells spanning rows or columns are left as they are: their columns cannot be told apart by position.
 function markTableColumns(fragment: DocumentFragment) {
   for (const table of fragment.querySelectorAll('table')) {
@@ -343,9 +344,12 @@ function markTableColumns(fragment: DocumentFragment) {
     for (const cells of columns) {
       const text = (cell: Element) => cell.textContent!.replace(/\s+/g, ' ').trim();
       const data = cells.filter((cell) => cell.tagName === 'TD' && text(cell));
-      const kind = data.length && data.every((cell) => NUMBER.test(text(cell))) ? 'num'
-        : cells.some((cell) => text(cell).length > 20) ? 'long' : '';
-      if (kind) for (const cell of cells) cell.classList.add(kind);
+      const num = data.length > 0 && data.every((cell) => NUMBER.test(text(cell)));
+      const long = cells.some((cell) => text(cell).length > 20);
+      for (const cell of cells) {
+        if (num) cell.classList.add('num');
+        if (long) cell.classList.add('long');
+      }
     }
   }
 }

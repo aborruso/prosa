@@ -53,6 +53,7 @@ function tableBars(article: HTMLElement) {
     const range = () => table.scrollWidth - table.clientWidth;
     let at = 0; // where the thumb starts, from the start of the bar
     const update = () => {
+      bar.dir = rtl() ? 'rtl' : 'ltr'; // the table's own direction, which may differ from the article's
       bar.hidden = range() < 1;
       if (bar.hidden) return;
       thumb.style.setProperty('width', `${(100 * table.clientWidth) / table.scrollWidth}%`);
