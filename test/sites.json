@@ -78,5 +78,10 @@
     "url": "https://www.larena.it/territorio-veronese/citta/cassetta-borgo-trento-chiude-amazon-1.13206065/amp",
     "expect": "canonical",
     "why": "An AMP page with only the start of the article (329 characters read); it declares <html AMP> and its regular page with rel=\"canonical\", which Prosa reads instead (issue #283)."
+  },
+  {
+    "url": "https://browser.geekbench.com/ai-benchmarks",
+    "expect": "not-article",
+    "why": "Three data tables of about 400 rows, one cell per row with several blocks: Readability took the table's rows, without the table, for the article, and the reading view showed loose numbers (issue #288, mozilla/readability#1048). A piece of a table is not an article: the original page."
   }
 ]

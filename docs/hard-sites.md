@@ -55,6 +55,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
 | An AMP page (`amp` or `⚡` on `<html>`) whose `rel="canonical"` names another page: often only the start of the article (larena.it, 329 characters) | In reading mode, the regular page is loaded and read; coming back to the AMP page with Back, it shows as it is | #283 |
+| Readability takes a piece of a data table for the article: its rows, or a single row, without the `<table>` around them, so only loose text would be left (browser.geekbench.com, about 400 rows, cells with several blocks; mozilla/readability#1048) | Rows or cells outside any table in what Readability gives back: not an article, the original page | #288 |
 
 # Schema
 
