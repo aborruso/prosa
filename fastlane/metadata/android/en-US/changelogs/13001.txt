@@ -1,0 +1,1 @@
+Fixed: in reading mode, a page made mostly of a table with long cells, such as a ranking of devices, no longer turns into a run of loose numbers. The whole table is shown, with its header, names and links.

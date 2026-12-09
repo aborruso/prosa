@@ -1,0 +1,1 @@
+Corretto: in lettura, una pagina fatta soprattutto di una tabella con celle lunghe, come una classifica di dispositivi, non diventa più una fila di numeri sparsi. La tabella si vede intera, con intestazione, nomi e link.
