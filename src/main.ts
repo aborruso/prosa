@@ -40,6 +40,51 @@ function style(prefs: Prefs) {
   root.classList.toggle('dark', prefs.theme === 'dark');
 }
 
+/** Under each table wider than the screen, a bar to drag with a finger, or to tap where to go. */
+function tableBars(article: HTMLElement) {
+  for (const table of article.querySelectorAll('table')) {
+    const bar = document.createElement('div');
+    bar.className = 'table-bar';
+    bar.setAttribute('aria-hidden', 'true'); // the table itself scrolls, with TalkBack too
+    const thumb = bar.appendChild(document.createElement('div'));
+    table.after(bar);
+    const rtl = () => getComputedStyle(table).direction === 'rtl';
+    const room = () => bar.clientWidth - thumb.offsetWidth;
+    const range = () => table.scrollWidth - table.clientWidth;
+    let at = 0; // where the thumb starts, from the start of the bar
+    const update = () => {
+      bar.dir = rtl() ? 'rtl' : 'ltr'; // the table's own direction, which may differ from the article's
+      bar.hidden = range() < 1;
+      if (bar.hidden) return;
+      thumb.style.setProperty('width', `${(100 * table.clientWidth) / table.scrollWidth}%`);
+      at = (Math.abs(table.scrollLeft) / range()) * room();
+      thumb.style.setProperty('inset-inline-start', `${at}px`);
+    };
+    // From the start of the bar, whichever side it is on.
+    const along = (event: PointerEvent) => {
+      const box = bar.getBoundingClientRect();
+      return rtl() ? box.right - event.clientX : event.clientX - box.left;
+    };
+    let grab = 0;
+    const drag = (event: PointerEvent) => {
+      const x = (Math.min(Math.max(along(event) - grab, 0), room()) / room()) * range();
+      table.scrollLeft = rtl() ? -x : x;
+    };
+    bar.addEventListener('pointerdown', (event) => {
+      const x = along(event);
+      // On the thumb it moves with the finger; elsewhere on the track it jumps there, centred.
+      grab = x >= at && x <= at + thumb.offsetWidth ? x - at : thumb.offsetWidth / 2;
+      bar.setPointerCapture(event.pointerId);
+      drag(event);
+    });
+    bar.addEventListener('pointermove', (event) => {
+      if (bar.hasPointerCapture(event.pointerId)) drag(event);
+    });
+    table.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(table);
+  }
+}
+
 const lettura = {
   style,
   show(article: Article, prefs: Prefs, scrollY = 0) {
@@ -80,6 +125,7 @@ const lettura = {
     ].filter(Boolean).join(' · ');
     main.classList.remove('start');
     main.replaceChildren(title, meta, body);
+    tableBars(body);
     document.title = article.title;
     scrollTo(0, scrollY); // where the reader left it, when coming back
   },

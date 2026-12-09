@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-08
+timestamp: 2026-12-09
 ---
 
 # Prosa — interface design specification
@@ -322,6 +322,28 @@ Add tests in `test/browser.test.mjs`: same domain with different subdomains (no 
 - [ ] The light/dark theme of the reading view follows the bar's (phase 1.3).
 - [ ] Links to other sites have the ↗ arrow; internal ones, even on subdomains of the same site, do not. TalkBack reads "(other site)".
 - [ ] The existing tests pass.
+
+### 2.6 Tables (#282)
+
+A table must stay readable on a phone. Sources: NN/g's *Mobile tables*; Adobe Research, *Web Table Formatting Affects Readability on Mobile Devices* (WWW 2023); Enders on zebra stripes (A List Apart, 2008); Butterick's *Grids of numbers*. They are cited on the site's Readability page.
+
+**Columns.** `reader.ts` marks each column of a table after sanitising: `num` when every data cell (`td` with text) is a number (sign, currency, digits with their separators, `%`), `long` when a cell of the column, header included, has more than 20 characters. A table with a cell spanning rows or columns is left unmarked. A `long` column keeps a minimum width of 8em; every cell is at most 20em wide. `num` columns, header included, are aligned to the end.
+
+**Type and rows.** Atkinson Hyperlegible Next at 0.9em, line height 1.45, `tabular-nums`, no hyphenation. Cells: padding 0.4rem 0.75rem, aligned to the top and to the start. Header cells weight 650; in `thead`, aligned to the bottom over a 2px Stone rule. Rows separated by a 1px Sand rule; even rows of `tbody` in Linen. The caption, in Stone at 0.85rem, sits above the table and stays in view while it scrolls.
+
+**Wider than the column.** The table scrolls sideways, with the native scrollbar hidden. While it can scroll:
+- the first column stays in place (`position: sticky`), at most 10em and 35% of the screen wide, hyphenated, on the row's background; once the table has scrolled, a 1px Sand rule marks its edge. Not in a table with a cell spanning rows, where the first cell of a row may belong to another column;
+- no fade at the edge: the cut last column and the bar say there is more, and a fade would make the last column hard to read;
+- under the table, `main.ts` shows a bar: a 40px touch area, a 6px Sand track, a Stone thumb as wide as the visible share of the table and at least 48px. Dragging the thumb scrolls the table; a tap on the track brings the thumb there, centred. Vertical swipes on the bar still scroll the page (`touch-action: pan-y`). The bar is hidden for screen readers, which scroll the table itself, and when printing. Right-to-left tables work the same way, mirrored.
+
+The sticky column and its rule use scroll-state container queries; where they are missing, the column scrolls with the rest.
+
+On paper nothing scrolls: the table is laid out to the page's width and `long` columns lose their minimum width. A column of numbers too wide for the page cannot wrap, and is cut at the edge, as before.
+
+- [ ] On a phone, a three-column table of text scrolls sideways instead of squeezing its columns to a word per line.
+- [ ] A table that fits shows no bar; a table of short numbers fits without scrolling.
+- [ ] The bar can be dragged with a finger and a tap on its track jumps there; a vertical swipe starting on the bar scrolls the page.
+- [ ] The first column stays in place while scrolling, in light and dark theme, striped rows included.
 
 ---
 

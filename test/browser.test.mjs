@@ -38,6 +38,20 @@ test('list items left empty by sanitising are dropped, with lists that end up em
   assert.deepEqual([...target.querySelectorAll('li')].map((li) => li.textContent), ['uno', 'due']);
 });
 
+test('table columns of numbers are marked to align right, columns of wrapping text to keep a readable width', () => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(`<table><thead><tr><th>Città</th><th>Abitanti all'ultimo censimento</th><th>Variazione</th><th>Nota</th></tr></thead><tbody>
+    <tr><td>Palermo</td><td>630.167</td><td>−2,1%</td><td>Capoluogo di regione dal 1946</td></tr>
+    <tr><td><a href="https://other.test/bz">Bolzano</a></td><td><a href="https://other.test/n">107 436</a></td><td></td><td>n.d.</td></tr></tbody></table>
+    <table><tr><td colspan="2">1</td></tr><tr><td>2</td><td>3</td></tr></table><p>testo</p>`, 'https://example.test/a', target);
+  const [cities, spans] = target.querySelectorAll('table');
+  const classes = (row) => [...cities.rows[row].cells].map((cell) => cell.className);
+  assert.deepEqual(classes(0), ['', 'num long', 'num', 'long']);
+  assert.deepEqual(classes(2), ['', 'num long', 'num', 'long']);
+  assert.equal(spans.querySelectorAll('[class]').length, 0, 'cells spanning columns leave the table as it is');
+});
+
 test('captions of images go with the images; captions of tables and code stay (issue #190)', () => {
   const { window } = new JSDOM('<article></article>');
   const target = window.document.querySelector('article');

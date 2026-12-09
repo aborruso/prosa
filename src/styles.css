@@ -72,8 +72,49 @@ main pre {
   line-height: 1.55;
 }
 main :not(pre) > code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
-main table { display: block; overflow-x: auto; border-collapse: collapse; font-family: var(--font-ui); font-size: 0.9em; }
-main th, main td { border-bottom: 1px solid var(--border); padding: 0.4rem 0.75rem; text-align: left; }
+/* Tables: columns never squeezed below a readable width; past the screen they scroll sideways, with the first column
+   frozen, and a bar under them (main.ts). Striped rows; numbers in figures of one width, right-aligned when the whole
+   column is numbers. reader.ts marks the columns: "num" for numbers, "long" for text that wraps. */
+main table {
+  display: block; overflow-x: auto; scrollbar-width: none; max-width: max-content;
+  margin: 0 0 1.1rem;
+  border-collapse: separate; border-spacing: 0;
+  font-family: var(--font-ui); font-size: 0.9em; line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  hyphens: manual;
+  container-type: scroll-state;
+}
+main caption { display: block; position: sticky; inset-inline-start: 0; width: fit-content; max-width: 100%; text-align: start; padding: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+main th, main td {
+  max-width: 20em;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start; vertical-align: top;
+}
+main th { font-weight: 650; }
+main thead th { vertical-align: bottom; border-bottom: 2px solid var(--muted); }
+main tbody tr:nth-child(even) > * { background: var(--code-bg); }
+main .long { min-width: 8em; }
+main .num { text-align: end; }
+/* The frozen first column: never where a cell spans rows, which would freeze a cell of another column; never more
+   than 35% of the screen, so the columns that scroll keep room; there a long word breaks with a hyphen. */
+@container scroll-state(scrollable: inline) {
+  main table:not(:has([rowspan]:not([rowspan="1"]))) tr > :first-child {
+    position: sticky; inset-inline-start: 0; z-index: 1; min-width: 0; max-width: min(10em, 35vw); hyphens: auto; background: var(--bg);
+  }
+  main table:not(:has([rowspan]:not([rowspan="1"]))) tbody tr:nth-child(even) > :first-child { background: var(--code-bg); }
+}
+@container scroll-state(scrollable: inline-start) {
+  main table:not(:has([rowspan]:not([rowspan="1"]))) tr > :first-child { box-shadow: inset -1px 0 var(--border); }
+  main table:not(:has([rowspan]:not([rowspan="1"]))) tr > :first-child:dir(rtl) { box-shadow: inset 1px 0 var(--border); }
+}
+/* The bar under a table that scrolls (main.ts): Android shows its own only while the finger moves, and too thin to
+   grab. A 40px touch area, a 6px track, a thumb at least 48px wide to drag, or tap the track to jump. */
+main table:has(+ .table-bar:not([hidden])) { margin-bottom: 0; }
+.table-bar { position: relative; height: 40px; margin: -0.25rem 0 0.6rem; touch-action: pan-y; }
+.table-bar::before, .table-bar > div { content: ""; position: absolute; top: 50%; height: 6px; translate: 0 -50%; border-radius: 3px; }
+.table-bar::before { inset-inline: 0; background: var(--border); }
+.table-bar > div { min-width: 48px; background: var(--muted); }
 main hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 
 .meta { font-family: var(--font-ui); font-size: 0.7368em; color: var(--muted); margin: 0 0 1.5rem; }
@@ -95,4 +136,8 @@ main.start { max-width: none; min-height: 100vh; box-sizing: border-box; display
 @media print {
   :root, :root.dark, :root:not(.light) { --bg: #FFFFFF; --text: #22201C; --muted: #6B665D; --quote: #3D3A34;
     --code-bg: #F1EEE7; --border: #E2DDD3; --accent: #1E6A61; color-scheme: light; }
+  .table-bar { display: none; }
+  /* On paper nothing scrolls: the table takes the page's width and its columns shrink to fit it. */
+  main table { display: table; }
+  main .long { min-width: 0; }
 }

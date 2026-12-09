@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-09
+* **Update**: design/SPEC.md 2.6: tables in the reading view, readable on a phone: columns that keep their width and scroll, a bar to drag, the first column frozen, striped rows, numbers aligned (#282).
+
 ## 2026-12-08
 * **Update**: [Hard sites](hard-sites.md): the rules the code applied with no row (whole title, double-escaped title, standfirst, the two exceptions to hidden text, the consent wall and its answer, articles without paragraphs), row #81 as the code does it, BlogPosting, and the tests in `test/browser.test.mjs` (#246).
 * **Update**: [Workflow](workflow.md): APKs up to 0.12.1 verify with `--owner aborruso`; `-R aborruso/prosa` gives 404 since the move to onData.

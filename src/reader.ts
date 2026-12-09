@@ -329,6 +329,31 @@ function markOtherSite(link: Element, label: string) {
   link.append(hidden);
 }
 
+// A number in a table cell: sign, currency, digits with their separators, percent.
+const NUMBER = /^[-+−–]?[$€£¥]?\s?\d[\d.,'’\s]*(?:%|‰|\s?[$€£¥])?$/;
+
+// Marks the columns of each table for styles.css: "num" when every data cell is a number, to align them right;
+// "long" when a cell, header included, holds more than a few words, so the column keeps a readable width instead
+// of one word per line.
+// Tables with cells spanning rows or columns are left as they are: their columns cannot be told apart by position.
+function markTableColumns(fragment: DocumentFragment) {
+  for (const table of fragment.querySelectorAll('table')) {
+    if (table.querySelector('[colspan]:not([colspan="1"]), [rowspan]:not([rowspan="1"])')) continue;
+    const columns: HTMLTableCellElement[][] = [];
+    for (const row of table.rows) [...row.cells].forEach((cell, i) => (columns[i] ??= []).push(cell));
+    for (const cells of columns) {
+      const text = (cell: Element) => cell.textContent!.replace(/\s+/g, ' ').trim();
+      const data = cells.filter((cell) => cell.tagName === 'TD' && text(cell));
+      const num = data.length > 0 && data.every((cell) => NUMBER.test(text(cell)));
+      const long = cells.some((cell) => text(cell).length > 20);
+      for (const cell of cells) {
+        if (num) cell.classList.add('num');
+        if (long) cell.classList.add('long');
+      }
+    }
+  }
+}
+
 // `images`: the image addresses the native side allowed, when images are shown (issue #189); without it, no image.
 // `lead`: the page's Open Graph image, put first when images are shown (issue #201).
 export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)', images?: string[], lead?: Lead) {
@@ -343,6 +368,8 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     ALLOW_ARIA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   });
+  // Before the links get their hidden "(other site)", which is not part of the cell's text.
+  markTableColumns(fragment);
 
   const page = webUrl(pageUrl);
   for (const link of fragment.querySelectorAll('a[href]')) {
