@@ -48,6 +48,7 @@ The lists that block trackers and ads ship inside the app (issues #186, #193). T
 
 - No code that gets around paywalls or logins.
 - The signing key and its password never enter the repository.
+- GitHub Actions are pinned by commit SHA, with the version in a comment (`actions/checkout@<sha> # v7.0.1`): a tag can be moved, a SHA cannot. To update one, take the SHA of the new version's tag (`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`) and change both. Every workflow states its `permissions`, the fewest it needs.
 - Every page of the site meets WCAG 2.2 level AA. Before merging a change to `site/`, check at least:
   - `lang` on the page, and on any passage in another language;
   - one `h1`, and headings in order without skipping levels;
