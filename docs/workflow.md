@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/ondata/prosa
 tags: [github, release]
-timestamp: 2026-12-08
+timestamp: 2026-12-09
 ---
 
 # Steps
@@ -39,7 +39,7 @@ timestamp: 2026-12-08
 
 The lists that block trackers and ads ship inside the app (issues #186, #193). To refresh them, on a branch from `main`:
 
-1. `npm run filter-lists`: downloads EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists (from the latest commit of uAssets, with the files they include), saves them unmodified in `src-tauri/gen/android/app/src/main/assets/adblock/`, rewrites `SOURCES` and prints a table of rules added and removed per list. It stops, writing nothing, if a download fails or a list's licence line changed: then read the new licence before going on.
+1. `npm run filter-lists`: downloads EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists (from the latest commit of uAssets, with the files they include), saves them unmodified in `src-tauri/gen/android/app/src/main/assets/adblock/`, rewrites `SOURCES` and prints a table of rules added and removed per list. It stops, writing nothing, if a download fails, if a list's licence line changed (then read the new licence before going on), or if a list includes anything but a bare `.txt` file name, which would be written outside the folder.
 2. `cargo test` in `src-tauri`: the lists still block known trackers and ads and let a site's own files through.
 3. On a phone, with a release build: two or three news pages, in the Reading view and on the Original page.
 4. A pull request "Filter lists: refresh", with the script's table in its description. It can be merged between releases too.

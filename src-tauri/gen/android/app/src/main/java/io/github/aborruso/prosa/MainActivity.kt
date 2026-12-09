@@ -1711,11 +1711,13 @@ class MainActivity : TauriActivity() {
                 return@evaluateJavascript
             }
             // An AMP page whose regular page is elsewhere (issue #283): read that one. Coming back to the AMP page, it
-            // shows as it is, or Back would always lead to the regular page again.
+            // shows as it is, or Back would always lead to the regular page again. The address comes from the page's own
+            // scripts, which can fake the check in extract.js: only a web address is followed, as from any other source.
             val canonical = json?.takeIf { it.startsWith("{\"canonical\"") }?.let { JSONObject(it).optString("canonical") }
+            val regular = webUrl(canonical)
             val amp = nav.url
-            if (canonical != null && nav.revision == revision && amp != null && ampLeft.add(amp)) {
-                load(secure(canonical), Origin.INTERNAL) // https, as for any address opened
+            if (regular != null && nav.revision == revision && amp != null && ampLeft.add(amp)) {
+                load(secure(regular), Origin.INTERNAL) // https, as for any address opened
                 return@evaluateJavascript
             }
             val found = canonical == null && json != null && json.startsWith("{")
