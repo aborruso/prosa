@@ -285,16 +285,7 @@ export function extractArticle(page: Document) {
   dropTitleTaglines(copy);
   const standfirst = titleStandfirst(copy);
   dropTitleHeadings(copy);
-  // Rows or cells outside any table: Readability took a piece of a table for the article (issue #288,
-  // mozilla/readability#1048). Shown, they would be loose text; the page is better as it is.
-  let tablePiece = false;
-  const serializer = (node: Node) => {
-    const content = node as Element;
-    tablePiece = [...content.querySelectorAll('tr, td, th')].some((part) => !part.closest('table'));
-    return content.innerHTML;
-  };
-  const article = new Readability(copy, { maxElemsToParse: 30_000, serializer }).parse();
-  if (tablePiece) return null;
+  const article = new Readability(copy, { maxElemsToParse: 30_000 }).parse();
   if (article?.content && standfirst && !article.textContent?.replace(/\s+/g, ' ').includes(standfirst)) {
     const lead = copy.createElement('p');
     lead.textContent = standfirst;

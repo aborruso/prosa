@@ -81,7 +81,7 @@
   },
   {
     "url": "https://browser.geekbench.com/ai-benchmarks",
-    "expect": "not-article",
-    "why": "Three data tables of about 400 rows, one cell per row with several blocks: Readability took the table's rows, without the table, for the article, and the reading view showed loose numbers (issue #288, mozilla/readability#1048). A piece of a table is not an article: the original page."
+    "expect": "reader",
+    "why": "Three data tables of about 400 rows, cells of 25 characters or more: Readability scored them like paragraphs and took the table's rows, without the table, for the article, so the reading view showed loose numbers (issue #288, mozilla/readability#1048). Patched in patches/: the whole table of the open tab."
   }
 ]

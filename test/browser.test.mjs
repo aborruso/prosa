@@ -473,12 +473,19 @@ test('an AMP page names its regular page, to be read instead (issue #283)', () =
   assert.equal(ampCanonical(doc('<html amp><head><base href="https://news.test/articles/"><link rel="canonical" href="story"></head></html>', 'https://news.test/amp/story')), 'https://news.test/articles/story');
 });
 
-test('a piece of a table, its rows without the table, is not an article (issue #288)', () => {
-  // Readability takes a row for the article when cells hold several blocks, from 11 rows (mozilla/readability#1048).
-  const scores = (rows) => new JSDOM(`<html><head><title>Scores</title></head><body><h1>Scores</h1><table>
-    <thead><tr><th>Device</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${Array.from({ length: rows }, (_, i) =>
-    `<tr><td><div>Device ${i}</div><div>Chip ${i}</div><div>Framework</div></td><td>${9000 - i}</td><td>${8000 - i}</td><td>${7000 - i}</td></tr>`).join('')}
-    </tbody></table></body></html>`, { url: 'https://example.test/scores' }).window.document;
-  assert.match(extractArticle(scores(10)).content, /<table>/, 'the whole table: an article');
-  assert.equal(extractArticle(scores(11)), null, 'a row without its table: the original page');
+test('a table whose cells Readability scores stays a whole table (issue #288)', () => {
+  // A cell of 25 characters or more is scored like a paragraph; Readability took its row, or the table's body, for the
+  // article, without the <table> around it (mozilla/readability#1048). Patched in patches/: the whole table.
+  const scores = (cell) => new JSDOM(`<html><head><title>Scores</title></head><body><h1>Scores</h1><table>
+    <thead><tr><th>Device</th><th>A</th><th>B</th></tr></thead><tbody>${Array.from({ length: 3 }, (_, i) =>
+    `<tr><td>${cell(i)}</td><td>${9000 - i}</td><td>${8000 - i}</td></tr>`).join('')}</tbody></table></body></html>`,
+    { url: 'https://example.test/scores' }).window.document;
+  const table = new JSDOM(extractArticle(scores((i) => `Device ${i}, a name long enough`)).content).window.document.querySelector('table');
+  assert.ok(table, 'the table is there');
+  assert.equal(table.rows.length, 4, 'the header and the three rows');
+  assert.match(table.rows[1].cells[0].textContent, /Device 0, a name long enough/);
+  // Cells with several blocks (benchmark rankings): the name with its link and the details under it stay.
+  const ranked = new JSDOM(extractArticle(scores((i) => `<div><a href="/d/${i}">Device ${i}</a><div>Chip ${i}</div><div>Framework</div></div>`)).content).window.document;
+  assert.equal(ranked.querySelectorAll('table tr').length, 4);
+  assert.equal(ranked.querySelectorAll('td a').length, 3, 'the names and their links');
 });

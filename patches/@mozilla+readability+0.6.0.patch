@@ -1,5 +1,5 @@
 diff --git a/node_modules/@mozilla/readability/Readability.js b/node_modules/@mozilla/readability/Readability.js
-index ad32a65..2e8747d 100644
+index ad32a65..059e2ca 100644
 --- a/node_modules/@mozilla/readability/Readability.js
 +++ b/node_modules/@mozilla/readability/Readability.js
 @@ -1041,6 +1041,9 @@ Readability.prototype = {
@@ -12,7 +12,24 @@ index ad32a65..2e8747d 100644
  
      while (true) {
        this.log("Starting grabArticle loop");
-@@ -1545,8 +1548,18 @@ Readability.prototype = {
+@@ -1407,6 +1410,16 @@ Readability.prototype = {
+           topCandidate = parentOfTopCandidate;
+           parentOfTopCandidate = topCandidate.parentNode;
+         }
++        // A table's rows or body cannot stand without the table, and the
++        // candidate becomes a DIV: use a DIV that holds the whole table.
++        if (["TR", "TBODY", "THEAD", "TFOOT"].includes(topCandidate.tagName)) {
++          var table = topCandidate.closest("table");
++          if (table) {
++            topCandidate = doc.createElement("DIV");
++            table.parentNode.replaceChild(topCandidate, table);
++            topCandidate.appendChild(table);
++          }
++        }
+         if (!topCandidate.readability) {
+           this._initializeNode(topCandidate);
+         }
+@@ -1545,8 +1558,18 @@ Readability.prototype = {
        var textLength = this._getInnerText(articleContent, true).length;
        if (textLength < this._charThreshold) {
          parseSuccessful = false;
@@ -33,7 +50,7 @@ index ad32a65..2e8747d 100644
  
          this._attempts.push({
            articleContent,
-@@ -1924,8 +1937,13 @@ Readability.prototype = {
+@@ -1924,8 +1947,13 @@ Readability.prototype = {
        // document contents, so doing this should be safe.
        // (Also we heavily discourage people from allowing script to
        // run at all in this document...)
