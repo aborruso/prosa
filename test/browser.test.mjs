@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
@@ -458,4 +458,15 @@ test('a page that declares itself an article is not a list, however many linked 
   assert.equal(mayBeArticle(doc('<meta property="og:type" content="article">')), true, 'og:type article');
   assert.equal(mayBeArticle(doc('<script type="application/ld+json">{"@type":"NewsArticle"}</script>')), true, 'a JSON-LD article');
   assert.equal(mayBeArticle(doc('<meta property="og:type" content="website">')), false, 'a website with 43 linked headings is still a list');
+});
+
+test('an AMP page names its regular page, to be read instead (issue #283)', () => {
+  const doc = (html, url) => new JSDOM(html, { url }).window.document;
+  const amp = 'https://news.test/city/story-1.13206065/amp';
+  const regular = 'https://news.test/city/story-1.13206065';
+  assert.equal(ampCanonical(doc(`<html AMP><head><link rel="canonical" href="${regular}"></head><body></body></html>`, amp)), regular);
+  assert.equal(ampCanonical(doc('<html ⚡><head><link rel="canonical" href="/city/story-1.13206065"></head></html>', amp)), regular);
+  assert.equal(ampCanonical(doc(`<html><head><link rel="canonical" href="${regular}"></head></html>`, amp)), null, 'not AMP');
+  assert.equal(ampCanonical(doc(`<html amp><head><link rel="canonical" href="${amp}#top"></head></html>`, amp)), null, 'the AMP page is the only one');
+  assert.equal(ampCanonical(doc('<html amp><head><link rel="canonical" href="javascript:alert(1)"></head></html>', amp)), null);
 });

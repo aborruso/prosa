@@ -15,6 +15,7 @@ const bundle = readFileSync(new URL('../src-tauri/gen/android/app/src/main/asset
 // What the app does with the page: reading, or the original page and the reason why.
 const probe = `(function(){${bundle}
 const article = LetturaExtract.extract();
+if (article?.canonical) return 'canonical';
 if (article && !LetturaExtract.wall()) return 'reader:' + article.content.replace(/<[^>]+>/g, '').length;
 if (LetturaExtract.paywall()) return 'paywall';
 return LetturaExtract.wall() ? 'consent-wall' : 'not-article';

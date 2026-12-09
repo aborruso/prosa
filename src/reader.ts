@@ -13,6 +13,20 @@ export function webUrl(value: string, base?: string): URL | null {
   }
 }
 
+/**
+ * An AMP page (issue #283) says so on <html> (amp or ⚡) and must name its regular page with rel="canonical": often
+ * a shorter version, which Prosa leaves for the regular page. null when the page is not AMP, or is the only version.
+ */
+export function ampCanonical(page: Document): string | null {
+  const root = page.documentElement;
+  if (!root.hasAttribute('amp') && !root.hasAttribute('⚡')) return null;
+  const href = page.querySelector('link[rel~="canonical" i][href]')?.getAttribute('href');
+  const url = href ? webUrl(href, page.URL) : null;
+  if (!url) return null;
+  url.hash = '';
+  return url.href === page.URL.split('#')[0] ? null : url.href;
+}
+
 /** A link to an app (tel:, mailto:, geo:, intent:...): Prosa hands it to Android. Never page code, files or inline data. */
 export function appLink(value: string): string | null {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.trim())?.[1].toLowerCase();
