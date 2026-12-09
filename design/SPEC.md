@@ -801,7 +801,7 @@ Remember the last chosen format and theme (`SharedPreferences`). Default values:
 ### 4.6 Share and save
 
 - **Share:**
-  - save the PNG in `cacheDir/cartoline/cartolina-<timestamp>.png`. `file_paths.xml` already has `cache-path` on `.`, so the `FileProvider` (`${applicationId}.fileprovider`) covers it;
+  - save the PNG in `cacheDir/cartoline/cartolina-<timestamp>.png`. `file_paths.xml` shares only `cache/cartoline/` and `cache/camera/` (the photo taken for a form) through the `FileProvider` (`${applicationId}.fileprovider`), never the rest of the app's files (#307);
   - compose an `ACTION_SEND` with `type = "image/png"`, `EXTRA_STREAM` = the provider URI, `ClipData` with the same URI and `FLAG_GRANT_READ_URI_PERMISSION`;
   - if there is a source, `EXTRA_TEXT` = `"<title> — <url>"`;
   - open with `Intent.createChooser`;
@@ -876,7 +876,7 @@ Alerts, confirmations and questions from a page are shown as dialogs, headed "<s
 
 - **Location:** "<site> wants to know your location", **Allow** / **Block**, remembered per site; History › Forget site permissions clears the answers (#175).
 - **Camera and microphone:** not given to sites; a snackbar says so (#174).
-- **Files for forms:** the file chooser, with the camera to take a photo or a video (#168).
+- **Files for forms:** the file chooser, with the camera to take a photo or a video (#168). The page gets only `content:` files from the app picked and the photo just taken, never Prosa's own files or a `file:` path (#307).
 
 ### AMP pages (#283)
 
