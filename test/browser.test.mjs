@@ -469,4 +469,6 @@ test('an AMP page names its regular page, to be read instead (issue #283)', () =
   assert.equal(ampCanonical(doc(`<html><head><link rel="canonical" href="${regular}"></head></html>`, amp)), null, 'not AMP');
   assert.equal(ampCanonical(doc(`<html amp><head><link rel="canonical" href="${amp}#top"></head></html>`, amp)), null, 'the AMP page is the only one');
   assert.equal(ampCanonical(doc('<html amp><head><link rel="canonical" href="javascript:alert(1)"></head></html>', amp)), null);
+  // A relative canonical is resolved against the page's <base>, as the browser would.
+  assert.equal(ampCanonical(doc('<html amp><head><base href="https://news.test/articles/"><link rel="canonical" href="story"></head></html>', 'https://news.test/amp/story')), 'https://news.test/articles/story');
 });

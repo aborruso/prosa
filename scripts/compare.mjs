@@ -28,6 +28,8 @@ const start = performance.now();
 const article = LetturaExtract.extract();
 const ms = Math.round(performance.now() - start);
 if (!article || typeof article !== 'object') return { text: null, ms };
+// An AMP page: the app reads the regular page instead (issue #283), a result of its own, not lost text.
+if (article.canonical) return { text: 'canonical: ' + article.canonical, ms };
 const box = document.createElement('div');
 box.innerHTML = article.content;
 const text = [...box.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, figcaption, td, pre')]

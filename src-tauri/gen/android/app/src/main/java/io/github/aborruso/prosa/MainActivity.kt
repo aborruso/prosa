@@ -1715,7 +1715,7 @@ class MainActivity : TauriActivity() {
             val canonical = json?.takeIf { it.startsWith("{\"canonical\"") }?.let { JSONObject(it).optString("canonical") }
             val amp = nav.url
             if (canonical != null && nav.revision == revision && amp != null && ampLeft.add(amp)) {
-                load(canonical, Origin.INTERNAL)
+                load(secure(canonical), Origin.INTERNAL) // https, as for any address opened
                 return@evaluateJavascript
             }
             val found = canonical == null && json != null && json.startsWith("{")

@@ -21,7 +21,7 @@ export function ampCanonical(page: Document): string | null {
   const root = page.documentElement;
   if (!root.hasAttribute('amp') && !root.hasAttribute('⚡')) return null;
   const href = page.querySelector('link[rel~="canonical" i][href]')?.getAttribute('href');
-  const url = href ? webUrl(href, page.URL) : null;
+  const url = href ? webUrl(href, page.baseURI) : null; // a relative address follows the page's <base>
   if (!url) return null;
   url.hash = '';
   return url.href === page.URL.split('#')[0] ? null : url.href;
