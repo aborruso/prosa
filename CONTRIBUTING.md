@@ -22,6 +22,7 @@ The rest of the workflow, releases included, is in [docs/workflow.md](docs/workf
 
 - No code that gets around paywalls or logins.
 - Never commit signing keys, passwords or other secrets.
+- Treat a web page, and anything computed inside it, as untrusted: the native side checks again every address, file or name it gets from a page or from another app before using it. The security rules a review checks are in [REVIEW.md](REVIEW.md#security).
 - [`DESIGN.md`](DESIGN.md) is the design system: the palette, the typefaces and their sizes, spacing, corners and the components with their states, in the [DESIGN.md format](https://github.com/google-labs-code/design.md), a YAML block of tokens with prose that explains them. Use only the values it defines; a change that adds or changes a colour, a size, a corner or a component state updates it in the same pull request. CI checks its format (`npx -y @google/design.md@0.4.0 lint DESIGN.md`). What each screen does is in [`design/SPEC.md`](design/SPEC.md), which is also kept up to date with the app.
 - Documentation follows [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 (Open Knowledge Format): in `docs/`, `GLOSSARY.md` and `design/SPEC.md`, every file starts with a YAML frontmatter that has at least `type` (and preferably `title`, `description`, `tags`, `timestamp`); `index.md` lists the files, `log.md` records changes under `## YYYY-MM-DD` headings. Check with `node scripts/check-okf.mjs`; CI runs it on pull requests that touch those files.
 
