@@ -27,7 +27,7 @@ The palette is two mirrored sets of warm neutrals with one accent each. Token na
 - **Paper (#FAF8F4, dark #141417):** the reading background, warmer and softer than pure white or black.
 - **Graphite (#3D3A34, dark #CFCBC2):** quotations and the tagline, one step softer than ink.
 - **Stone (#6B665D, dark #A29E95):** secondary text, metadata, the path in the address, secondary icons. 5.4:1 on paper (6.9:1 in dark).
-- **Linen (#F1EEE7, dark #26262C):** the "pill" surface: address field, chips, code blocks, secondary buttons.
+- **Linen (#F1EEE7, dark #26262C):** the "pill" surface: address field, chips, code blocks, secondary buttons, and every other row of a table.
 - **Sand (#E2DDD3, dark #2C2C33):** hairlines and borders.
 - **Bar (#FFFFFF, dark #1B1B20):** the bottom bar and the menu sheet, lifted slightly above the paper.
 - **Card screen (#0E0E10):** the background of the quote card screen, which is always dark, whatever the theme, like a photo viewer; its text and secondary text are Ink and Stone of the dark palette. It is the one exception to the two mirrored sets.
@@ -247,6 +247,7 @@ The main building blocks of the interface. Sizes and states are detailed in [des
 - **States:** a small accent check at the top end of the reading button when the site has a preferred view; the book's icon at 60% opacity while the page loads; the images button, and the reading button with no page, at 40% opacity when not available; a 2dp accent ring around the address field while typing.
 - **Find in page:** a bar that takes the address field's place, with the count "N of M" and arrows.
 - **Fast scroll handle:** in long articles, an 8dp Stone bar with 4dp corners on the right edge, in a 40×64dp touch area.
+- **Tables:** in Atkinson Hyperlegible Next at 0.9em, tabular figures, no hyphenation. Header in weight 650 over a 2px Stone rule, rows separated by Sand hairlines and striped in Linen, cells aligned to the top, columns of numbers aligned to the end. A table wider than the column scrolls sideways: its first column, at most 35% of the screen, stays in place, with a Sand rule once content passes under it. Under it, a bar to drag: a 6px Sand track with 3px corners and a Stone thumb at least 48px wide, in a 40px touch area.
 - **Menu header:** a grab handle, then the current page (initial, title, site, what was blocked) and the switch that lets ads through on the site.
 - **Snackbars:** Android's standard snackbars, anchored above the bar.
 - **Secondary button:** no fill, a 2dp accent outline and accent text, as Save on the quote card screen, where it sits on the card screen background with the dark accent.
