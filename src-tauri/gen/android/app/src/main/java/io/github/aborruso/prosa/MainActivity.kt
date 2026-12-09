@@ -180,7 +180,8 @@ class MainActivity : TauriActivity() {
             else data?.clipData?.let { clip -> Array(clip.itemCount) { clip.getItemAt(it).uri } }
                 ?: data?.data?.let { arrayOf(it) }
                 ?: taken?.let { arrayOf(it) }
-        fileChosen?.onReceiveValue(picked)
+        val allowed = picked?.let { uris -> chosenFiles(uris.map { it.toString() }, "$packageName.fileprovider", taken?.toString()) }
+        fileChosen?.onReceiveValue(allowed?.takeIf { it.isNotEmpty() }?.map(Uri::parse)?.toTypedArray())
         fileChosen = null
         photo = null
     }
