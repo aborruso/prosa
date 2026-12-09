@@ -2008,7 +2008,8 @@ class MainActivity : TauriActivity() {
         }
 
         override fun onPageFinished(view: WebView, url: String) {
-            if (awaitingStart) return // the previous page finished after a new load was requested
+            if (!finishCounts(awaitingStart, url, nav.url)) return // the previous page finished after a new load was requested
+            awaitingStart = false
             pageLoaded = true
             // The page the user asked for (or a search), not the frames or redirects around it; before the extraction,
             // whose title replaces this one.

@@ -5,6 +5,13 @@ enum class PageView { LOADING, READER, ORIGINAL }
 enum class Origin { EXTERNAL, INTERNAL }
 
 /**
+ * Whether a page that finished loading is the one asked for. While a load is awaited ([awaitingStart]), a finish is
+ * the previous page's, unless it is for the address asked for: one that differs from the page on screen only after #
+ * just scrolls, and the WebView sends no onPageStarted for it (#284).
+ */
+fun finishCounts(awaitingStart: Boolean, finished: String, asked: String?) = !awaitingStart || finished == asked
+
+/**
  * [preferred] gives the preferred view of a URL's site, if the user chose one. It decides that page's [mode] and
  * does not carry over to other sites, which follow the mode the user last chose with the book.
  */
