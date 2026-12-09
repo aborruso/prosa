@@ -29,7 +29,8 @@ while (todo.length) {
   if (files.has(`ubo/${name}`)) continue;
   const text = await get(`${raw}/filters/${name}`);
   files.set(`ubo/${name}`, text);
-  for (const [, included] of text.matchAll(/^!#include (\S+)/gm)) {
+  for (const [, rest] of text.matchAll(/^!#include (.*)/gm)) {
+    const included = rest.trim(); // the whole rest of the line, as the app reads it (src-tauri/src/lib.rs)
     // A bare file name: it becomes both the address and the path written, so nothing may lead elsewhere.
     if (!/^[\w.-]+\.txt$/.test(included)) throw new Error(`ubo/${name}: unexpected include "${included}". Nothing written.`);
     todo.push(included);

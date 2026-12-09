@@ -24,8 +24,8 @@ globalThis.fetch = async (url) => {
   return { cwd, run };
 }
 
-test('an included name that leaves the uBlock Origin folder stops the refresh, writing nothing', () => {
-  for (const include of ['p.txt#/../../../../../../../../../../escaped.txt', 'p.txt?/../../../../../../../../../../escaped.txt', '../escaped.txt']) {
+test('anything but a bare .txt file name after !#include stops the refresh, writing nothing', () => {
+  for (const include of ['p.txt#/../../../../../../../../../../escaped.txt', 'p.txt?/../../../../../../../../../../escaped.txt', '../escaped.txt', 'filters-2026.txt extra.txt']) {
     const { cwd, run } = refresh(include);
     try {
       assert.notEqual(run.status, 0, include);
