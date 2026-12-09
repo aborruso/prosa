@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-09
+* **Update**: [Workflow](workflow.md): the filter-list refresh also stops on an `!#include` that is not a bare `.txt` file name.
 * **Added**: [Tables in the reading view](tables.md): five cases found on real pages, the sample page `test/tables.html` and `npm run tables`, which checks it in headless Chrome. design/SPEC.md 2.6 and DESIGN.md: numbers that never wrap, tables inside a cell, cells without a last margin, code with line numbers (#290).
 * **Update**: [Hard sites](hard-sites.md): a data table whose cells Readability scores stays whole, through the patch in `patches/` (#288).
 * **Update**: [Hard sites](hard-sites.md): an AMP page that names its regular page is left for that page in reading mode; `canonical` in `test/sites.json` (#283). design/SPEC.md: AMP pages, under Browser features.
