@@ -304,7 +304,11 @@ function unwrapNumberedCode(page: Document) {
   for (const table of page.querySelectorAll('table')) {
     const cells = table.rows.length === 1 ? [...table.rows[0].cells] : [];
     const code = cells[1]?.querySelector('pre');
-    if (cells.length === 2 && code && /^\s*\d[\d\s]*$/.test(cells[0].textContent ?? '')) table.replaceWith(code);
+    // Only the code in its cell, and the other cell numbering its lines, from 1: an ID next to a code example is data.
+    if (cells.length !== 2 || !code || cells[1].textContent!.trim() !== code.textContent!.trim()) continue;
+    const numbers = cells[0].textContent!.trim().split(/\s+/);
+    const lines = code.textContent!.replace(/\n$/, '').split('\n').length;
+    if (numbers.length === lines && numbers.every((number, i) => number === String(i + 1))) table.replaceWith(code);
   }
 }
 

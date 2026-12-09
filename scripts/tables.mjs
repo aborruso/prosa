@@ -40,6 +40,8 @@ const rules = `(() => {
   const checks = [];
   const rule = (name, fail) => checks.push([name, fail || '']);
 
+  const link = after('A link to another site');
+  rule('the table with a link to another site is there', !link?.querySelector('.sr-only') && 'not found');
   rule('the page does not scroll sideways', html.scrollWidth > html.clientWidth && 'page ' + html.scrollWidth + 'px wide in ' + html.clientWidth);
 
   const spaced = after('Numbers with spaces');
@@ -55,7 +57,9 @@ const rules = `(() => {
   rule('a table inside a cell has no padding, stripes, rules or minimum width', styled.length && styled.map((c) => c.textContent).join(', '));
 
   const paragraphs = after('Paragraphs inside cells');
-  const spaced2 = paragraphs ? [...paragraphs.querySelectorAll('td > p:last-child, th > p:last-child')].filter((p) => getComputedStyle(p).marginBottom !== '0px') : [];
+  const last = paragraphs ? [...paragraphs.querySelectorAll('td > p:last-child, th > p:last-child')] : [];
+  rule('the cells with paragraphs are there', !last.length && 'not found');
+  const spaced2 = last.filter((p) => getComputedStyle(p).marginBottom !== '0px');
   rule('the last paragraph in a cell has no margin under it', spaced2.length && spaced2.map((p) => p.textContent).join(', '));
 
   const code = after('Code with line numbers');
@@ -71,22 +75,21 @@ const rules = `(() => {
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-tables-'));
 const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank']);
-const port = await new Promise((resolve) => chrome.stderr.on('data', (d) => {
-  const m = /ws:\/\/[^:]+:(\d+)\//.exec(d.toString());
-  if (m) resolve(m[1]);
-}));
-const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
-const ws = new WebSocket(webSocketDebuggerUrl);
-await new Promise((resolve) => ws.addEventListener('open', resolve));
+// Chrome may fail to start, or stop before it is ready: then the check says so instead of waiting for ever.
+const port = new Promise((resolve, reject) => {
+  chrome.stderr.on('data', (d) => {
+    const m = /ws:\/\/[^:]+:(\d+)\//.exec(d.toString());
+    if (m) resolve(m[1]);
+  });
+  chrome.on('error', reject);
+  chrome.on('exit', (code) => reject(new Error(`Chrome stopped (${code}) before it was ready`)));
+  setTimeout(() => reject(new Error('Chrome not ready after 20 seconds')), 20_000).unref();
+});
+let ws;
 
 let next = 0;
 const pending = new Map();
 const listeners = new Set();
-ws.addEventListener('message', ({ data }) => {
-  const msg = JSON.parse(data);
-  if (msg.id) pending.get(msg.id)?.(msg);
-  else listeners.forEach((listen) => listen(msg));
-});
 const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
   const id = ++next;
   pending.set(id, (msg) => (msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result)));
@@ -110,6 +113,14 @@ const evaluate = async (sessionId, expression) => {
 
 let failures = 1;
 try {
+  const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${await port}/json/version`)).json();
+  ws = new WebSocket(webSocketDebuggerUrl);
+  await new Promise((resolve) => ws.addEventListener('open', resolve));
+  ws.addEventListener('message', ({ data }) => {
+    const msg = JSON.parse(data);
+    if (msg.id) pending.get(msg.id)?.(msg);
+    else listeners.forEach((listen) => listen(msg));
+  });
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, sessionId);
@@ -125,11 +136,11 @@ try {
   console.log(`\n${checks.length - failures}/${checks.length} rules hold`);
 } catch (e) {
   console.log(`error: ${e.message}`);
+} finally {
+  ws?.close();
+  chrome.kill();
+  server.close();
 }
-
-ws.close();
-chrome.kill();
-server.close();
 await sleep(500);
 rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 process.exit(failures ? 1 : 0);

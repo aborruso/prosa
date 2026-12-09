@@ -516,4 +516,14 @@ test('code laid out as a table, line numbers apart, is kept as the code alone (i
     assert.equal(pres.length, 1, 'one block of code');
     assert.match(pres[0].textContent, /^pip install dataprof/, 'the code, without the line numbers');
   }
+  // A table that is not line numbers next to their code stays as it is: a number that is an ID, numbers that are not
+  // one per line of code, or a cell with more than the code.
+  for (const table of [
+    `<table><tr><td>42</td><td><pre>${lines}</pre></td></tr></table>`,
+    `<table><tr><td>1\n2\n3</td><td><pre>${lines}\nexit 0</pre></td></tr></table>`,
+    `<table><tr><td>1\n2</td><td><p>Run it from the folder of the project, with Python 3.11 or later:</p><pre>${lines}\nexit 0</pre></td></tr></table>`,
+  ]) {
+    const content = new JSDOM(extractArticle(page(table)).content).window.document;
+    assert.ok(content.querySelector('table'), `kept: ${table.slice(0, 40)}`);
+  }
 });
