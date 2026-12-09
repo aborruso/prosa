@@ -1,0 +1,1 @@
+Gestione più sicura delle pagine AMP e dei file scelti per un modulo. Cronologia, impostazioni e dati dei siti non entrano più nel backup di Google né passano a un nuovo telefono: restano su questo telefono, e gli aggiornamenti li conservano come prima.

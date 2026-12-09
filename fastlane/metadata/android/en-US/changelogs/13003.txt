@@ -1,0 +1,1 @@
+Safer handling of AMP pages and of the files you pick for a form. History, settings and site data no longer go into Google's backup or to a new phone: they stay on this phone, and updates keep them as before.
