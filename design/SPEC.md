@@ -876,6 +876,7 @@ Alerts, confirmations and questions from a page are shown as dialogs, headed "<s
 
 - **Location:** "<site> wants to know your location", **Allow** / **Block**, remembered per site; History › Forget site permissions clears the answers (#175).
 - **Camera and microphone:** not given to sites; a snackbar says so (#174).
+- **Backup:** none. `allowBackup="false"` and `data_extraction_rules.xml` keep history, settings and site data out of Google backup and of device-to-device transfer; a new phone starts empty (#312).
 - **Files for forms:** the file chooser, with the camera to take a photo or a video (#168). The page gets only `content:` files from the app picked and the photo just taken, never Prosa's own files or a `file:` path (#307).
 
 ### AMP pages (#283)

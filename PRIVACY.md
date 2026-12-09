@@ -10,6 +10,8 @@ Prosa is an Android browser that shows web pages in reading mode. It has no acco
 - **Saved articles**: *Save as Markdown* writes the article as a Markdown file in the folder you choose with Android's folder picker. Prosa can write only in that folder, and you can change it after any save.
 - **Site data**: like any browser, Android's WebView keeps cookies, cache and data of the sites you visit.
 
+History, preferences and site data do not go into Google's backup of your phone, nor to a new phone when you move your apps there: a new phone, or Prosa installed again, starts empty. Quote cards and articles you save are ordinary files in Pictures › Prosa and in the folder you chose: they follow the backup or sync settings of those places.
+
 Articles are extracted on the phone, with Mozilla's [Readability](https://github.com/mozilla/readability): the text of the pages is not sent to any outside service.
 
 ## Trackers and ads
@@ -25,7 +27,6 @@ By default the reading view downloads nothing from the network. If you turn on i
 - **The sites you open** receive the browser's requests, as with any other browser, and can use their own tracking tools on the original page, beyond what the filter lists block.
 - **Searches** typed in the address bar, and text you select and search with *Web search*, go to [DuckDuckGo](https://duckduckgo.com/privacy).
 - **Google Safe Browsing**: Android's WebView keeps it on and Prosa does not turn it off. It checks addresses against a list of dangerous sites.
-- **Android backup**: if Google backup is on for your phone, Prosa's history and preferences may be included in it, like the data of other apps.
 - **Sharing**: when you share a page or a quote card, the app and the people you choose receive it.
 
 ## Permissions
