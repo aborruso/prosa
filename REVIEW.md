@@ -22,6 +22,14 @@ Important is a change that breaks what a person sees or keeps: a page that no lo
 - Long work stays off the main thread (`io.execute`): a long article takes seconds to convert; a quote that is too long once ran out of memory (#84).
 - Every new user-visible string exists in both `res/values/strings.xml` and `res/values-it/strings.xml`.
 
+### Security
+
+- A web page is untrusted, and so is anything computed inside it: `extract.js` runs in the page's own JavaScript, so its checks protect nothing on their own. Before the native side loads an address from it or hands it to Android, it checks it again (`webUrl` for the site view); it never makes a file name, a path or an intent from it unchecked. A value from the page that reaches one of these without a native check is Important (#303).
+- What another app returns (a picked file, an intent, an activity result) is checked on the native side too: only what was asked for, never Prosa's own files or a `file:` path (#307).
+- `res/xml/file_paths.xml` shares only the folders Prosa shares, each named (`cache/camera/`, `cache/cartoline/`); never `.` (#307).
+- A script that downloads (`scripts/filter-lists.mjs`) never turns a downloaded value into a path, an address or a command without checking it first (#303).
+- In `.github/workflows/`, every action is pinned by commit SHA with its version in a comment, and every workflow states the fewest `permissions` it needs ([docs/workflow.md](docs/workflow.md#rules), #305).
+
 ### Privacy and blocking
 
 - Trackers are never loaded, on any page or view, with no exception per site; the main frame is never blocked.
