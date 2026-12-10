@@ -246,6 +246,24 @@ test('a long text that covers the declared text is whole, even without the part 
   assert.equal(isSubscriberPreview(declared(words(64)), words(64)), true, 'short: the declared text may be the preview itself');
 });
 
+test('the declared text of another article on the page does not make a preview whole (issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const gated = { '@type': 'NewsArticle', isAccessibleForFree: false, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.reserved' } };
+  const declared = (...articles) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify(articles)}</script></head><body></body></html>`).window.document;
+  const related = { '@type': 'NewsArticle', articleBody: words(100) };
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, related), words(500)), true, 'this article declares a longer text');
+  assert.equal(isSubscriberPreview(declared(gated, related), words(500)), true, 'this article declares no text');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, { ...gated, articleBody: words(100) }), words(500)), true, 'the other one is for subscribers too');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, related), words(1250)), false, 'this article is whole');
+});
+
+test('a short text stays a preview when only the free part it declares is on the page (issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const data = { '@type': 'NewsArticle', isAccessibleForFree: false, articleBody: words(64), hasPart: [{ isAccessibleForFree: true, cssSelector: '.free' }, { isAccessibleForFree: false, cssSelector: '.reserved' }] };
+  const page = new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify(data)}</script></head><body><div class="free">${words(64)}</div></body></html>`).window.document;
+  assert.equal(isSubscriberPreview(page, words(64)), true);
+});
+
 test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {
   const card = (n) => `<a href="/altro-${n}"><div><strong>Un altro articolo, numero ${n}, con un titolo lungo come quelli veri</strong> Il patrimonio del fondatore ammonta a circa 135 miliardi, ma la cosa più interessante, per tutti, sta in ciò che questo sorpasso significa per l’industria.</div></a>`;
   const prose = '<p>Il nuovo sito permette di trovare il proprio gemello musicale, e in pochi giorni centomila persone si sono iscritte per conoscerlo, raccontando la loro esperienza, i loro ascolti, le loro attese. <a href="https://example.test/fonte">La fonte</a> lo racconta.</p>'.repeat(4);

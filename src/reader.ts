@@ -109,15 +109,18 @@ const WHOLE_SHARE = 0.9;
 export function isSubscriberPreview(page: Document, text: string) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
   if (!isPaywalled(page)) return false;
-  const gated = declared(page, 'hasPart').flatMap((object) => [object.hasPart].flat())
+  const gatedParts = (object: Record<string, unknown>) => [object.hasPart].flat()
     .filter((part) => /^false$/i.test(String((part as { isAccessibleForFree?: unknown } | null)?.isAccessibleForFree))
       && typeof (part as { cssSelector?: unknown }).cssSelector === 'string');
-  const covered = declared(page, 'articleBody').filter((article) => {
+  const covers = (article: Record<string, unknown>) => {
     const body = typeof article.articleBody === 'string' ? words(article.articleBody) : 0;
     return body > 0 && words(text) >= WHOLE_SHARE * body;
-  });
-  if (words(text) >= PREVIEW_WORDS) return gated.length > 0 && !showsGatedPart(page, gated) && !covered.length;
-  return !covered.some((article) => showsGatedPart(page, article.hasPart));
+  };
+  const gated = declared(page, 'hasPart').filter((object) => gatedParts(object).length);
+  const missing = gated.length > 0 && !showsGatedPart(page, gated.flatMap(gatedParts));
+  // The text declared with the subscribers' part itself: another article on the page may declare a shorter one.
+  if (words(text) >= PREVIEW_WORDS) return missing && !gated.every(covers);
+  return missing || !declared(page, 'articleBody').some((article) => covers(article) && showsGatedPart(page, article.hasPart));
 }
 
 /** The objects of the page's structured data that declare the given key. */
