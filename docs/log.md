@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-10
+* **Update**: design/SPEC.md, reading/original button: switching view keeps the place in each of the two.
+
 ## 2026-12-09
 * **Update**: design/SPEC.md, browser features: no backup, history, settings and site data stay on the phone (#312).
 * **Update**: [Workflow](workflow.md): GitHub Actions pinned by commit SHA, and how to update them; every workflow states its permissions (#305).

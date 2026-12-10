@@ -20,16 +20,15 @@ main.querySelector('.limits')!.textContent = text.limits;
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
 let shown: { article: Article; prefs: Prefs } | null = null; // the article on screen
+let kept: { url: string; block: number; top: number } | null = null; // where the reader was, for the next show() of that article
+const blocks = () => [...main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')];
 
 /** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */
 function style(prefs: Prefs) {
   // Images turned on or off: the article is drawn again, at the same paragraph (issue #189).
   if (shown && shown.prefs.images !== prefs.images) {
-    const blocks = [...main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')];
-    const at = blocks.findIndex((block) => block.getBoundingClientRect().bottom > 0);
+    lettura.keep();
     lettura.show(shown.article, prefs);
-    const again = main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')[at];
-    if (at > 0 && again) scrollTo(0, scrollY + again.getBoundingClientRect().top);
     return;
   }
   if (shown) shown.prefs = prefs;
@@ -87,6 +86,12 @@ function tableBars(article: HTMLElement) {
 
 const lettura = {
   style,
+  /** Remembers the paragraph at the top of the screen, not the pixels: images still to load would move those. */
+  keep() {
+    const all = blocks();
+    const block = all.findIndex((element) => element.getBoundingClientRect().bottom > 0);
+    kept = shown && block >= 0 ? { url: shown.article.url, block, top: all[block].getBoundingClientRect().top } : null;
+  },
   show(article: Article, prefs: Prefs, scrollY = 0) {
     shown = null;
     style(prefs);
@@ -128,6 +133,9 @@ const lettura = {
     tableBars(body);
     document.title = article.title;
     scrollTo(0, scrollY); // where the reader left it, when coming back
+    const again = kept?.url === article.url ? blocks()[kept.block] : undefined;
+    if (kept && again) scrollTo(0, window.scrollY + again.getBoundingClientRect().top - kept.top);
+    kept = null;
   },
   loading() {
     shown = null;
