@@ -1,0 +1,1 @@
+Passando dalla lettura alla pagina originale e viceversa, ognuna si riapre nel punto in cui l'avevi lasciata. Corretto: alcuni articoli interi di siti con abbonamento, come su gazzetta.it, erano presi per anteprime e mostrati come pagina originale; ora si aprono in lettura. Se il sito prima ti chiede di accettare o abbonarti, rispondi lì, sulla pagina originale.

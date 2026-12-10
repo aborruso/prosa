@@ -1,0 +1,1 @@
+Switching between reading mode and the original page, each one opens again where you left it. Fixed: some whole articles on sites with subscriptions, as on gazzetta.it, were taken for previews and shown as the original page; now they open in reading mode. If the site first asks you to accept or subscribe, you answer there, on the original page.
