@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-09
+timestamp: 2026-12-10
 ---
 
 # What it is
@@ -35,6 +35,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page declares itself for subscribers and shows fewer than 400 words | A preview: the original page, with a message | #67 |
 | …but it says which part is for subscribers (`hasPart` with a `cssSelector`), shows that part, and the text covers 90% of its declared `articleBody` | A whole short article: the reading view (ilfattoquotidiano.it) | #99 |
 | The page declares itself for subscribers, names the subscribers' part with a `cssSelector`, and that part is missing, empty or hidden | A preview, however many words (lemonde.fr, 439): the original page, with a message | #237 |
+| …but the text has at least 400 words and covers 90% of the `articleBody` declared with that part (not another article's) | A whole article: the reading view (gazzetta.it, 1,081 words for 1,017 declared) | #315 |
+| A consent wall, accept or subscribe, made by the publisher itself (`.privacy-cp-wall`, gazzetta.it) | A consent wall like the others: the original page until the person answers, then the reading view | #315 |
 | Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |
 | …but the hidden block comes right after its heading (Wikipedia's collapsed sections on phones) | Read | #97 |
 | …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |

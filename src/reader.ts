@@ -35,8 +35,8 @@ export function appLink(value: string): string | null {
 const UNSAFE_SCHEMES = ['javascript', 'vbscript', 'file', 'content', 'data', 'about', 'blob'];
 
 // Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
-// Sourcepoint, Quantcast, Usercentrics, Cookiebot.
-const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp';
+// Sourcepoint, Quantcast, Usercentrics, Cookiebot, Pubtech, RCS MediaGroup's own.
+const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp, .privacy-cp-wall';
 // Text-to-speech players that sites put inside the article body: their labels ("You can now listen to…",
 // the duration) would open the reading view. BeyondWords.
 const AUDIO_PLAYER_SELECTOR = '.beyondwords-wrapper, .beyondwords-player';
@@ -101,22 +101,26 @@ const PREVIEW_WORDS = 400;
  * text covers the article's declared text (articleBody). The declared text is only a yardstick, never shown. A
  * preview without that declaration stays a preview, even when its articleBody is the preview itself (repubblica.it).
  * The other way round, a page that names its subscribers' part with a cssSelector and does not show it sends a
- * preview, however long (lemonde.fr, 439 words, issue #237).
+ * preview, however long (lemonde.fr, 439 words, issue #237), unless the text is past the preview's length and covers
+ * the declared text: then nothing is missing (gazzetta.it, 1,081 words for 1,017 declared, issue #315).
  */
 const WHOLE_SHARE = 0.9;
 
 export function isSubscriberPreview(page: Document, text: string) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
   if (!isPaywalled(page)) return false;
-  const gated = declared(page, 'hasPart').flatMap((object) => [object.hasPart].flat())
+  const gatedParts = (object: Record<string, unknown>) => [object.hasPart].flat()
     .filter((part) => /^false$/i.test(String((part as { isAccessibleForFree?: unknown } | null)?.isAccessibleForFree))
       && typeof (part as { cssSelector?: unknown }).cssSelector === 'string');
-  if (gated.length && !showsGatedPart(page, gated)) return true;
-  if (words(text) >= PREVIEW_WORDS) return false;
-  return !declared(page, 'articleBody').some((article) => {
+  const covers = (article: Record<string, unknown>) => {
     const body = typeof article.articleBody === 'string' ? words(article.articleBody) : 0;
-    return body > 0 && words(text) >= WHOLE_SHARE * body && showsGatedPart(page, article.hasPart);
-  });
+    return body > 0 && words(text) >= WHOLE_SHARE * body;
+  };
+  const gated = declared(page, 'hasPart').filter((object) => gatedParts(object).length);
+  const missing = gated.length > 0 && !showsGatedPart(page, gated.flatMap(gatedParts));
+  // The text declared with the subscribers' part itself: another article on the page may declare a shorter one.
+  if (words(text) >= PREVIEW_WORDS) return missing && !gated.every(covers);
+  return missing || !declared(page, 'articleBody').some((article) => covers(article) && showsGatedPart(page, article.hasPart));
 }
 
 /** The objects of the page's structured data that declare the given key. */

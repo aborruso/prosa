@@ -152,6 +152,12 @@ test('a consent wall that asks to subscribe is recognised', () => {
   assert.equal(isConsentWall(doc), true);
 });
 
+test('the consent wall of gazzetta.it is recognised (issue #315)', () => {
+  const wall = (style) => page(`<div class="privacy-cp-wall"${style}>${CONSENT_TEXT}<a href="/login">Accedi</a><button>accetta e continua</button><button>Rifiuta e abbonati</button><a>Preferenze</a></div>`);
+  assert.equal(isConsentWall(wall('')), true);
+  assert.equal(isConsentWall(wall(' style="display: none"')), false);
+});
+
 test('a consent box that also lets you continue without accepting is not a wall (repubblica.it, issue #5)', () => {
   const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<button>Continua senza accettare</button><button>Rifiuta e abbonati</button><button>Accetta</button></div>`);
   assert.equal(isConsentWall(doc), false);
@@ -230,6 +236,32 @@ test('a preview longer than the word limit is a preview when the part declared f
   assert.equal(isSubscriberPreview(declared(`<article>${words(439)}</article>`), words(439)), true, 'the declared part is missing');
   assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content"></div></article>`), words(439)), true, 'the declared part is empty');
   assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content">${words(1200)}</div></article>`), words(1400)), false, 'the declared part is on the page: the article is whole');
+});
+
+test('a long text that covers the declared text is whole, even without the part declared for subscribers (gazzetta.it, issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const declared = (articleBody) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, articleBody, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: 'False', cssSelector: '.bck-freemium__wall' } })}</script></head><body></body></html>`).window.document;
+  assert.equal(isSubscriberPreview(declared(words(1017)), words(1081)), false, 'the whole declared text');
+  assert.equal(isSubscriberPreview(declared(words(1017)), words(500)), true, 'half of the declared text');
+  assert.equal(isSubscriberPreview(declared(words(64)), words(64)), true, 'short: the declared text may be the preview itself');
+});
+
+test('the declared text of another article on the page does not make a preview whole (issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const gated = { '@type': 'NewsArticle', isAccessibleForFree: false, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.reserved' } };
+  const declared = (...articles) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify(articles)}</script></head><body></body></html>`).window.document;
+  const related = { '@type': 'NewsArticle', articleBody: words(100) };
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, related), words(500)), true, 'this article declares a longer text');
+  assert.equal(isSubscriberPreview(declared(gated, related), words(500)), true, 'this article declares no text');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, { ...gated, articleBody: words(100) }), words(500)), true, 'the other one is for subscribers too');
+  assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, related), words(1250)), false, 'this article is whole');
+});
+
+test('a short text stays a preview when only the free part it declares is on the page (issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const data = { '@type': 'NewsArticle', isAccessibleForFree: false, articleBody: words(64), hasPart: [{ isAccessibleForFree: true, cssSelector: '.free' }, { isAccessibleForFree: false, cssSelector: '.reserved' }] };
+  const page = new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify(data)}</script></head><body><div class="free">${words(64)}</div></body></html>`).window.document;
+  assert.equal(isSubscriberPreview(page, words(64)), true);
 });
 
 test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {

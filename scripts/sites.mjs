@@ -17,8 +17,8 @@ const probe = `(function(){${bundle}
 const article = LetturaExtract.extract();
 if (article?.canonical) return 'canonical';
 if (article && !LetturaExtract.wall()) return 'reader:' + article.content.replace(/<[^>]+>/g, '').length;
-if (LetturaExtract.paywall()) return 'paywall';
-return LetturaExtract.wall() ? 'consent-wall' : 'not-article';
+if (LetturaExtract.wall()) return 'consent-wall';
+return LetturaExtract.paywall() ? 'paywall' : 'not-article';
 })()`;
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-sites-'));
