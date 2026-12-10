@@ -27,8 +27,10 @@ const blocks = () => [...main.querySelectorAll('h1, h2, h3, h4, p, li, pre, tabl
 function style(prefs: Prefs) {
   // Images turned on or off: the article is drawn again, at the same paragraph (issue #189).
   if (shown && shown.prefs.images !== prefs.images) {
+    const place = kept; // from the original page's menu: still to be used, when the person comes back to reading
     lettura.keep();
     lettura.show(shown.article, prefs);
+    kept = place;
     return;
   }
   if (shown) shown.prefs = prefs;
