@@ -152,6 +152,12 @@ test('a consent wall that asks to subscribe is recognised', () => {
   assert.equal(isConsentWall(doc), true);
 });
 
+test('the consent wall of gazzetta.it is recognised (issue #315)', () => {
+  const wall = (style) => page(`<div class="privacy-cp-wall"${style}>${CONSENT_TEXT}<a href="/login">Accedi</a><button>accetta e continua</button><button>Rifiuta e abbonati</button><a>Preferenze</a></div>`);
+  assert.equal(isConsentWall(wall('')), true);
+  assert.equal(isConsentWall(wall(' style="display: none"')), false);
+});
+
 test('a consent box that also lets you continue without accepting is not a wall (repubblica.it, issue #5)', () => {
   const doc = page(`<div id="iubenda-cs-banner">${CONSENT_TEXT}<button>Continua senza accettare</button><button>Rifiuta e abbonati</button><button>Accetta</button></div>`);
   assert.equal(isConsentWall(doc), false);
@@ -230,6 +236,14 @@ test('a preview longer than the word limit is a preview when the part declared f
   assert.equal(isSubscriberPreview(declared(`<article>${words(439)}</article>`), words(439)), true, 'the declared part is missing');
   assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content"></div></article>`), words(439)), true, 'the declared part is empty');
   assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content">${words(1200)}</div></article>`), words(1400)), false, 'the declared part is on the page: the article is whole');
+});
+
+test('a long text that covers the declared text is whole, even without the part declared for subscribers (gazzetta.it, issue #315)', () => {
+  const words = (n) => 'parola '.repeat(n).trim();
+  const declared = (articleBody) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, articleBody, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: 'False', cssSelector: '.bck-freemium__wall' } })}</script></head><body></body></html>`).window.document;
+  assert.equal(isSubscriberPreview(declared(words(1017)), words(1081)), false, 'the whole declared text');
+  assert.equal(isSubscriberPreview(declared(words(1017)), words(500)), true, 'half of the declared text');
+  assert.equal(isSubscriberPreview(declared(words(64)), words(64)), true, 'short: the declared text may be the preview itself');
 });
 
 test('a block of links to other articles is left out of the article (rivistastudio.com, issue #69)', () => {

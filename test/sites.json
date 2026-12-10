@@ -83,5 +83,10 @@
     "url": "https://browser.geekbench.com/ai-benchmarks",
     "expect": "reader",
     "why": "Three data tables of about 400 rows, cells of 25 characters or more: Readability scored them like paragraphs and took the table's rows, without the table, for the article, so the reading view showed loose numbers (issue #288, mozilla/readability#1048). Patched in patches/: the whole table of the open tab."
+  },
+  {
+    "url": "https://www.gazzetta.it/Calcio/Serie-B/09-12-2026/serie-b-risultati-2-2-tra-palermo-e-cremonese-vincono-catanzaro-e-verona.shtml",
+    "expect": "consent-wall",
+    "why": "\"Accept or subscribe\" wall of the publisher's own (.privacy-cp-wall). Once answered, a whole article, though the page names a subscribers' part (.bck-freemium__wall) that is not there: the text covers the declared articleBody (issue #315)."
   }
 ]
