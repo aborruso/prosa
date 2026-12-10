@@ -334,6 +334,8 @@ class MainActivity : TauriActivity() {
                 // Reading already failed on this page: look again, since its text may have arrived since, and say why if not.
                 if (nav.view == PageView.ORIGINAL && nav.mode == Mode.READER) readAgainOrExplain()
                 else {
+                    // Back in reading, the article is drawn again: at the same paragraph. The original page stays as it is.
+                    if (nav.view == PageView.READER) reader?.evaluateJavascript("lettura.keep()", null)
                     nav.switchMode(if (nav.view == PageView.ORIGINAL) Mode.READER else Mode.ORIGINAL)
                     update()
                 }

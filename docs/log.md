@@ -2,6 +2,7 @@
 
 ## 2026-12-10
 * **Update**: [Hard sites](hard-sites.md): a text that covers the declared `articleBody` is whole even without the part named for subscribers, and the consent wall of gazzetta.it (#315).
+* **Update**: design/SPEC.md, reading/original button: switching view keeps the place in each of the two.
 
 ## 2026-12-09
 * **Update**: design/SPEC.md, browser features: no backup, history, settings and site data stay on the phone (#312).
