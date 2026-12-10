@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-09
+timestamp: 2026-12-10
 ---
 
 # Prosa — interface design specification
@@ -79,6 +79,8 @@ The insets listener stays. With the bar at the bottom, the padding for `ime()` l
 Also set the `selected`/`activated` state for accessibility services (equivalent to `aria-pressed`). Remove the comment about the "faces" in `update()`.
 
 **Tap when reading is not available** (#206): the extraction runs again on the page already loaded, without reloading it, because some pages add their text after reporting themselves loaded. If it finds the article, the reading view opens; otherwise a snackbar says why: a consent wall to answer on the page (`reader_consent_wall`), an article for subscribers (`reader_paywalled`), or a page that is not an article (`reader_not_article`).
+
+**Switching view keeps the place.** Each view opens again where it was left: the original page stays loaded underneath, and the reading view, drawn again, returns to the paragraph that was at the top of the screen (`lettura.keep()` in `main.ts`), not to a pixel position, which images still to load would move. The two views do not follow each other: the place in one is not looked for in the other.
 
 **Touch and hold: preferred view for the site** (#96). It sets, or removes, the view the site always opens in: reading or original page. While a site has one, a small `accent` check sits on the button and its `contentDescription` ends with "View chosen for this site; touch and hold to remove it" (`preferred_view_chosen`). The same choice is in level 2 of the menu (phase 3).
 
