@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-10
+timestamp: 2026-12-11
 ---
 
 # Prosa — interface design specification
@@ -197,6 +197,7 @@ The fonts are files committed in `src/assets/fonts/`, each with its `OFL-*.txt` 
 | Headings, body text, quotes | `Literata.woff2`, `Literata-Italic.woff2` (variable: weight and optical size) | `"Literata"` |
 | Metadata, UI in the view | `AtkinsonHyperlegibleNext.woff2` | `"Atkinson Hyperlegible Next"` |
 | Code | `AtkinsonHyperlegibleMono.woff2` | `"Atkinson Hyperlegible Mono"` |
+| Formulas (2.7) | `STIXTwoMath.woff2` | `"STIX Two Math"` |
 
 The `.ttf` files next to them are for the quote card (4.4). For other scripts, CJK and Arabic included, the system font is used: for Arabic, on Android, that is already Noto Naskh Arabic, so no Arabic font is bundled (#250).
 
@@ -353,6 +354,22 @@ On paper nothing scrolls: the table is laid out to the page's width and `long` c
 - [ ] The bar can be dragged with a finger and a tap on its track jumps there; a vertical swipe starting on the bar scrolls the page.
 - [ ] The first column stays in place while scrolling, in light and dark theme, striped rows included.
 - [ ] `npm run tables`, after `npm run build`: every rule holds on `test/tables.html` (#290).
+
+### 2.7 Formulas (#320)
+
+Formulas are shown as MathML, which the WebView draws by itself: no library. Most sites give each formula as MathML too, often hidden and for screen readers, next to the one they draw (MathJax, KaTeX, Wikipedia). `formulas.ts` takes the MathML out of its hidden box and drops the drawn copy; a formula in a part of the page that is hidden as a whole stays out, as any hidden text.
+
+- **What passes:** the elements of MathML Core and the attributes that change the layout, never colours, links, styles or scripts.
+- **Typeface:** STIX Two Math, with both reading faces: Android has no font for formulas, and without one brackets and roots do not grow with what they hold. Size and colour are those of the text around.
+- **Wider than the column:** the formula scrolls sideways, on its own line or inside a sentence. It is never broken over two lines.
+- **On several lines:** the columns keep the alignment the page gives them, usually at the "=".
+- **Tables that only set out equations**, as in arXiv's papers (cells with formulas alone, or a number such as "(1)"): no stripes, rules or wide padding.
+- **Share text and Save as Markdown:** TeX between dollars (`$…$`, `$$…$$` on its own line) when the page gives the source, otherwise the MathML itself, which Markdown allows.
+
+Not covered: formulas that are only pictures, which show with images on, and pages where MathJax gives no MathML.
+
+- [ ] On `en.wikipedia.org/wiki/Quadratic_formula` every formula shows, in the sentences and on its own line, in light and dark theme.
+- [ ] A formula wider than the screen scrolls sideways; the page does not.
 
 ---
 

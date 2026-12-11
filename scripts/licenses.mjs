@@ -99,7 +99,7 @@ add('EasyList, EasyPrivacy, EasyList Italy (The EasyList authors, https://easyli
 add('uBlock Origin filters: uBlock filters, Privacy, Unbreak (https://github.com/uBlockOrigin/uAssets)', 'GPL-3.0', [`${lists}/ubo/LICENSE`]);
 
 // Fonts (SIL Open Font License 1.1), with the files that come with them.
-for (const [name, file] of [['Literata', 'OFL-Literata.txt'], ['Atkinson Hyperlegible Next', 'OFL-AtkinsonHyperlegibleNext.txt'], ['Atkinson Hyperlegible Mono', 'OFL-AtkinsonHyperlegibleMono.txt']]) {
+for (const [name, file] of [['Literata', 'OFL-Literata.txt'], ['Atkinson Hyperlegible Next', 'OFL-AtkinsonHyperlegibleNext.txt'], ['Atkinson Hyperlegible Mono', 'OFL-AtkinsonHyperlegibleMono.txt'], ['STIX Two Math', 'OFL-STIXTwoMath.txt']]) {
   add(name, 'OFL-1.1', [`src/assets/fonts/${file}`]);
 }
 

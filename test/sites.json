@@ -88,5 +88,10 @@
     "url": "https://www.gazzetta.it/Calcio/Serie-B/09-12-2026/serie-b-risultati-2-2-tra-palermo-e-cremonese-vincono-catanzaro-e-verona.shtml",
     "expect": "consent-wall",
     "why": "\"Accept or subscribe\" wall of the publisher's own (.privacy-cp-wall). Once answered, a whole article, though the page names a subscribers' part (.bck-freemium__wall) that is not there: the text covers the declared articleBody (issue #315)."
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Quadratic_formula",
+    "expect": "reader",
+    "why": "Over 200 formulas, each given as MathML in a hidden box next to the drawn one: both were dropped, and the sentences had holes (issue #320)."
   }
 ]

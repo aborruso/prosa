@@ -8,5 +8,16 @@ export function toMarkdown(html: string) {
   // A rule, not remove(): Turndown's own image rule comes before removals.
   service.addRule('media', { filter: ['img', 'picture', 'video', 'audio', 'iframe', 'script', 'style'], replacement: () => '' });
   service.addRule('imageCaption', { filter: (node) => isImageCaption(node), replacement: () => '' });
+  // A formula as TeX between dollars, as notes apps read it; as MathML, which Markdown allows, when the page gives no TeX.
+  service.addRule('formula', {
+    filter: (node) => node.nodeName.toLowerCase() === 'math',
+    replacement: (_, node) => {
+      const math = node as Element;
+      const tex = math.getAttribute('alttext');
+      const block = math.getAttribute('display') === 'block';
+      if (!tex) return math.outerHTML;
+      return block ? `\n\n$$\n${tex}\n$$\n\n` : `$${tex}$`;
+    },
+  });
   return service.turndown(html);
 }

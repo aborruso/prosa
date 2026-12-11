@@ -1,6 +1,7 @@
 import { isProbablyReaderable, Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
+import { keepFormulas, MATH_ATTRS, MATH_TAGS, setsOutEquations } from './formulas.ts';
 import { addLeadImage, keepAllowedImages, type Lead } from './images.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
@@ -267,6 +268,8 @@ export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
   const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
+  // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one.
+  keepFormulas(copy);
   hidden.forEach((index) => elements[index].remove());
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
@@ -373,6 +376,10 @@ const NUMBER = /^[-+−–]?[$€£¥]?\s?\d[\d.,'’\s]*(?:%|‰|\s?[$€£¥])
 // Tables with cells spanning rows or columns are left as they are: their columns cannot be told apart by position.
 function markTableColumns(fragment: DocumentFragment) {
   for (const table of fragment.querySelectorAll('table')) {
+    if (setsOutEquations(table)) {
+      table.classList.add('equations');
+      continue;
+    }
     if (table.querySelector('[colspan]:not([colspan="1"]), [rowspan]:not([rowspan="1"])')) continue;
     if (table.parentElement?.closest('td, th')) continue; // lines of a cell, not columns (issue #290)
     const columns: HTMLTableCellElement[][] = [];
@@ -396,14 +403,16 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   const pictures = images ? ['img', 'picture', 'source'] : [];
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
-    ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...pictures],
-    ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan', ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt', 'width', 'height'] : [])],
+    ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...MATH_TAGS, ...pictures],
+    ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt', 'height'] : []), 'width'],
     // Any address but page code, files and inline data: links to apps (geo:, intent:...) stay.
     ALLOWED_URI_REGEXP: new RegExp(`^(?!(?:${UNSAFE_SCHEMES.join('|')}):)`, 'i'),
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   });
+  // A width is only for a space inside a formula and for an image, never for a table or its columns.
+  fragment.querySelectorAll('[width]:not(mspace, mpadded, img, source)').forEach((element) => element.removeAttribute('width'));
   // Before the links get their hidden "(other site)", which is not part of the cell's text.
   markTableColumns(fragment);
 

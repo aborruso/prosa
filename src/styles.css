@@ -3,6 +3,8 @@
 @font-face { font-family: "Literata"; src: url("./assets/fonts/Literata-Italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("./assets/fonts/AtkinsonHyperlegibleNext.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("./assets/fonts/AtkinsonHyperlegibleMono.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+/* Android has no font for formulas: without one, brackets and roots do not grow with what they hold. */
+@font-face { font-family: "STIX Two Math"; src: url("./assets/fonts/STIXTwoMath.woff2") format("woff2"); font-display: swap; }
 
 :root {
   color-scheme: light dark;
@@ -72,6 +74,17 @@ main pre {
   line-height: 1.55;
 }
 main :not(pre) > code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
+/* Formulas (MathML, formulas.ts). One wider than the column scrolls sideways: broken over two lines, it would be hard
+   to read. The padding keeps tall signs and the scrollbar apart; in a sentence, the margin gives its room back. */
+main math { font-family: "STIX Two Math", math; max-width: 100%; overflow: auto hidden; padding: 0.5rem 0; margin: -0.5rem 0; }
+main math[display="block"] { margin: 0.6rem 0; }
+main mtd[columnalign="left"] { text-align: left; }
+main mtd[columnalign="right"] { text-align: right; }
+/* A table that only sets out equations (arXiv's papers): no stripes, rules or room between its cells. */
+main table.equations :is(td, tr:nth-child(even) > td) { padding: 0.2rem 0.1rem; border: 0; background: none; max-width: none; vertical-align: middle; }
+/* MathML Core draws only the "normal" variant: bold letters, as vectors, are done here, upright unless "bold-italic". */
+main math :is([mathvariant="bold"], [mathvariant="bold-italic"]) { font-weight: 700; }
+main math [mathvariant="bold"] { text-transform: none; }
 /* Tables: columns never squeezed below a readable width; past the screen they scroll sideways, with the first column
    frozen, and a bar under them (main.ts). Striped rows; numbers in figures of one width, right-aligned when the whole
    column is numbers. reader.ts marks the columns: "num" for numbers, "long" for text that wraps. */

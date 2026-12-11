@@ -8,6 +8,17 @@ import { imageUrls, openGraphImage } from '../src/images.ts';
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
 const CONSENT_TEXT = '<p>Noi e terze parti selezionate utilizziamo cookie o tecnologie simili per finalità tecniche e, con il tuo consenso, anche per altre finalità di misurazione, pubblicità e personalizzazione dei contenuti.</p>'.repeat(6);
 const page = (banner) => new JSDOM(`<html><head><title>La cena dei piloti</title></head><body>${banner}${ARTICLE}</body></html>`, { url: 'https://example.test/sport/cena' }).window.document;
+// jsdom throws when asked for the style of MathML elements; a browser answers, and what they inherit is the visibility.
+const pageWithFormulas = (text) => {
+  const doc = page(text);
+  const view = doc.defaultView;
+  const { getComputedStyle } = view;
+  view.getComputedStyle = (element) => {
+    const box = element.closest('math')?.parentElement;
+    return box ? { display: 'inline', visibility: getComputedStyle.call(view, box).visibility } : getComputedStyle.call(view, element);
+  };
+  return doc;
+};
 
 test('a page that requires Trusted Types still gives its article (issue #200)', () => {
   // As on lemonde.fr: a string assigned to innerHTML throws. A short article makes Readability try again, and a
@@ -558,4 +569,55 @@ test('code laid out as a table, line numbers apart, is kept as the code alone (i
     const content = new JSDOM(extractArticle(page(table)).content).window.document;
     assert.ok(content.querySelector('table'), `kept: ${table.slice(0, 40)}`);
   }
+});
+
+test('a formula stays as its MathML, out of the hidden box of MathJax, KaTeX or Wikipedia (issue #320)', () => {
+  const math = '<math xmlns="http://www.w3.org/1998/Math/MathML" class="x" data-mw="{}"><semantics><msup><mi>x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">x^2</annotation></semantics></math>';
+  const boxes = {
+    mathjax: `<mjx-container class="MathJax"><mjx-math aria-hidden="true"></mjx-math><mjx-assistive-mml style="display: none">${math}</mjx-assistive-mml></mjx-container>`,
+    katex: `<span class="katex"><span class="katex-mathml">${math}</span><span class="katex-html" aria-hidden="true">drawnx2</span></span>`,
+    wikipedia: `<span class="mwe-math-element"><span class="mwe-math-mathml-inline mwe-math-mathml-a11y" style="display: none">${math}</span><img alt="x^2" src="https://example.test/x.svg"></span>`,
+    plain: math,
+  };
+  for (const [name, box] of Object.entries(boxes)) {
+    const article = extractArticle(pageWithFormulas(`<p>${'La velocità della luce al quadrato compare in una formula molto nota della fisica. '.repeat(3)}Vale ${box} per tutti.</p>`));
+    const target = new JSDOM('').window.document.createElement('article');
+    renderArticle(article.content, 'https://example.test/a', target);
+    const formulas = target.querySelectorAll('math');
+    assert.equal(formulas.length, 1, name);
+    assert.equal(formulas[0].textContent, 'x2', `${name}: no TeX source in the text`);
+    assert.equal(formulas[0].getAttribute('alttext'), 'x^2', name);
+    assert.equal(formulas[0].hasAttribute('class'), false, name);
+    assert.doesNotMatch(target.textContent, /drawn/, name);
+    assert.match(target.textContent, /Vale\s+x2\s+per tutti/, name);
+  }
+});
+
+test('a formula in a hidden part of the page stays out (issue #320)', () => {
+  const article = extractArticle(pageWithFormulas('<div style="display: none"><p>Passo due del quiz: <math><mi>segreto</mi></math></p></div>'));
+  assert.doesNotMatch(article.textContent, /segreto/);
+});
+
+test('a formula carries no code, links or styles into the reading view (issue #320)', () => {
+  const target = new JSDOM('').window.document.createElement('article');
+  renderArticle('<p><math href="javascript:alert(1)" style="position:fixed" onclick="alert(1)"><mtext><img src="x" onerror="alert(1)"><script>alert(1)</scr' + 'ipt></mtext><maction actiontype="toggle"><mi>x</mi></maction><mi>y</mi></math></p>', 'https://example.test/a', target);
+  assert.doesNotMatch(target.innerHTML, /script|alert|style|onerror|maction|<img/);
+  assert.match(target.querySelector('math').textContent, /y/);
+});
+
+test('equations on several lines keep the alignment of their columns (issue #320)', () => {
+  const article = extractArticle(pageWithFormulas(`<p>${'Il calcolo procede per passi, uno sotto l’altro, allineati al segno di uguale. '.repeat(3)}</p><math display="block"><mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd><mtd><mi>c</mi></mtd></mtr></mtable></math>`));
+  const target = new JSDOM('').window.document.createElement('article');
+  renderArticle(article.content, 'https://example.test/a', target);
+  assert.deepEqual([...target.querySelectorAll('mtd')].map((cell) => cell.getAttribute('columnalign')), ['right', 'left', 'left']);
+});
+
+test('a table that only sets out equations is not laid out as data (arxiv.org, issue #320)', () => {
+  const target = new JSDOM('').window.document.createElement('article');
+  const row = (a, b) => `<tr><td></td><td>${a}</td><td>${b}</td></tr>`;
+  const kind = (html) => { renderArticle(html, 'https://example.test/a', target); return target.querySelector('table').classList.contains('equations'); };
+  assert.equal(kind(`<table>${row('<math><mi>x</mi></math>', '(1)')}</table>`), true);
+  assert.equal(kind(`<table>${row('<math><mi>x</mi></math>', 'la velocità')}</table>`), false, 'a legend of symbols');
+  assert.equal(kind(`<table>${row('<math><mi>x</mi></math>', '12')}</table>`), false, 'a symbol and its value');
+  assert.equal(kind(`<table>${row('1', '2')}</table>`), false, 'no formula');
 });
