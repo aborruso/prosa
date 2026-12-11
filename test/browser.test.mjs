@@ -275,6 +275,16 @@ test('the start of an article whose whole text is only in the structured data is
   assert.equal(isSubscriberPreview(declared(whole, '<p>Another short story.</p>'), 'Another short story.'), false, 'the declared text is another article');
   assert.equal(isSubscriberPreview(declared(sentences(0, 8), `<p>${start}</p>`), start), false, 'a short article, whole');
   assert.equal(isSubscriberPreview(declared(whole, ''), ''), false, 'nothing was read');
+
+  // Letters the structured data encodes, at the start and at the end.
+  const encoded = `Perch&eacute; la citt&#224; di notte? ${sentences(0, 100)} Cos&#xEC; la citt&agrave; dorm&igrave; pi&ugrave; tranquilla.`;
+  const opening = `Perché la città di notte? ${start}`;
+  assert.equal(isSubscriberPreview(declared(encoded, `<p>${opening}</p>`), opening), true, 'encoded letters at the start');
+  assert.equal(isSubscriberPreview(declared(encoded, `<p>${opening}</p><div>${sentences(8, 100)} Così la città dormì più tranquilla.</div>`), opening), false, 'encoded letters at the end: the extraction missed the rest');
+  // A page that allows only Trusted Types refuses to parse a string (lemonde.fr, issue #200).
+  const strict = declared(encoded, `<p>${opening}</p>`);
+  strict.defaultView.DOMParser.prototype.parseFromString = () => { throw new TypeError("This document requires 'TrustedHTML' assignment."); };
+  assert.equal(isSubscriberPreview(strict, opening), false, 'no error, and the article is read');
 });
 
 test('a short text stays a preview when only the free part it declares is on the page (issue #315)', () => {

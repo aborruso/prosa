@@ -128,13 +128,20 @@ export function isSubscriberPreview(page: Document, text: string) {
  * all of it (finainews.com). The text is cut short when it begins like the declared one, has less than half of its
  * words, and the declared end is nowhere on the page: if it is there, the extraction missed it, not the site.
  * The declared text is only a yardstick here too, never shown.
+ * The start and the end are compared on 60 letters and digits. Measured on 11 December 2026 on 29 texts of 100 words or
+ * more declared by articles of nine publishers: the first 60 were on their own page for all 29 and on another page for
+ * none, while the first 30 were also on other pages; with 80 or more, one start no longer matched its own page.
  */
 const CUT_SHARE = 0.5;
 const EDGE_CHARS = 60;
 
 function isCutShort(page: Document, text: string) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
-  const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&[#\w]+;/g, ' ');
+  const plain = (html: string) => {
+    const text = html.replace(/<[^>]*>/g, ' ');
+    // A page that allows only Trusted Types refuses to parse a string: there the encoded letters stay as they are.
+    try { return new page.defaultView!.DOMParser().parseFromString(text, 'text/html').documentElement.textContent ?? text; } catch { return text; }
+  };
   const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
   const shown = key(text);
   const longer = declared(page, 'articleBody').map((article) => article.articleBody)
