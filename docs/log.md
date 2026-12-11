@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 * **Update**: [Hard sites](hard-sites.md): a page that shows only the start of its declared `articleBody` gives a preview, even when it does not declare itself for subscribers (finainews.com); the cookie banner of HubSpot, read in place of the article, is left out.
+* **Update**: design/SPEC.md, fast scroll handle: it takes the place of the WebView's scrollbar on long articles (#317).
 
 ## 2026-12-10
 * **Update**: [Hard sites](hard-sites.md): a text that covers the declared `articleBody` is whole even without the part named for subscribers, and the consent wall of gazzetta.it (#315).
