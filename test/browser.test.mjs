@@ -268,6 +268,36 @@ test('the declared text of another article on the page does not make a preview w
   assert.equal(isSubscriberPreview(declared({ ...gated, articleBody: words(1200) }, related), words(1250)), false, 'this article is whole');
 });
 
+test('the HubSpot cookie banner is left out of the article (finainews.com)', () => {
+  const doc = page(`<div id="hs-banner-parent"><div id="hs-eu-cookie-confirmation">${CONSENT_TEXT}<button>Accept</button><button>Decline</button></div></div>`);
+  assert.equal(isConsentWall(doc), false);
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /banchetto di fine stagione/);
+  assert.doesNotMatch(article.textContent, /terze parti/);
+});
+
+test('the start of an article whose whole text is only in the structured data is a preview, even when the page does not say so (finainews.com)', () => {
+  const sentences = (from, to) => Array.from({ length: to - from }, (_, i) => `Sentence number ${from + i} of this story.`).join(' ');
+  const declared = (articleBody, body) => new JSDOM(`<html><head></head><body>${body}<script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', articleBody })}</script></body></html>`).window.document;
+  const whole = `<span class="a">${sentences(0, 50)}</span>\r\n\r\n<b>${sentences(50, 100)}</b>&nbsp;`;
+  const start = sentences(0, 8);
+  assert.equal(isSubscriberPreview(declared(whole, `<p>${start} […]</p>`), `${start} […]`), true, 'only the start is on the page');
+  assert.equal(isSubscriberPreview(declared(whole, `<p>${start}</p><div>${sentences(8, 100)}</div>`), start), false, 'the rest is on the page: the extraction missed it');
+  assert.equal(isSubscriberPreview(declared(whole, '<p>Another short story.</p>'), 'Another short story.'), false, 'the declared text is another article');
+  assert.equal(isSubscriberPreview(declared(sentences(0, 8), `<p>${start}</p>`), start), false, 'a short article, whole');
+  assert.equal(isSubscriberPreview(declared(whole, ''), ''), false, 'nothing was read');
+
+  // Letters the structured data encodes, at the start and at the end.
+  const encoded = `Perch&eacute; la citt&#224; di notte? ${sentences(0, 100)} Cos&#xEC; la citt&agrave; dorm&igrave; pi&ugrave; tranquilla.`;
+  const opening = `Perché la città di notte? ${start}`;
+  assert.equal(isSubscriberPreview(declared(encoded, `<p>${opening}</p>`), opening), true, 'encoded letters at the start');
+  assert.equal(isSubscriberPreview(declared(encoded, `<p>${opening}</p><div>${sentences(8, 100)} Così la città dormì più tranquilla.</div>`), opening), false, 'encoded letters at the end: the extraction missed the rest');
+  // A page that allows only Trusted Types refuses to parse a string (lemonde.fr, issue #200).
+  const strict = declared(encoded, `<p>${opening}</p>`);
+  strict.defaultView.DOMParser.prototype.parseFromString = () => { throw new TypeError("This document requires 'TrustedHTML' assignment."); };
+  assert.equal(isSubscriberPreview(strict, opening), false, 'no error, and the article is read');
+});
+
 test('a short text stays a preview when only the free part it declares is on the page (issue #315)', () => {
   const words = (n) => 'parola '.repeat(n).trim();
   const data = { '@type': 'NewsArticle', isAccessibleForFree: false, articleBody: words(64), hasPart: [{ isAccessibleForFree: true, cssSelector: '.free' }, { isAccessibleForFree: false, cssSelector: '.reserved' }] };
