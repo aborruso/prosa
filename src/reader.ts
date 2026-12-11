@@ -295,6 +295,13 @@ export function mayBeArticle(page: Document) {
   return isProbablyReaderable(page);
 }
 
+/** Text clipped to a pixel or moved off screen ("visually-hidden", "sr-only"): there for screen readers, not shown. */
+function forScreenReaders(style: CSSStyleDeclaration) {
+  if (style.position !== 'absolute' && style.position !== 'fixed') return false;
+  return /rect\(\s*0/.test(style.clip) || /inset\(\s*50%/.test(style.clipPath) || parseFloat(style.width) <= 1 ||
+    parseFloat(style.left) < -999 || parseFloat(style.top) < -999;
+}
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
@@ -322,6 +329,16 @@ export function extractArticle(page: Document) {
   for (const paragraph of copy.querySelectorAll('p[class]')) {
     if ((paragraph.textContent ?? '').trim().length >= PARAGRAPH_CHARS) paragraph.removeAttribute('class');
   }
+  // Readability drops a block whose class has "hidden" in it as hidden. What the page hides with display or visibility
+  // is gone by now, asked of the page itself; text for screen readers only is not, so there the name stays. Elsewhere it
+  // says nothing: with Tailwind, overflow-hidden only clips a box's rounded corners.
+  const view = page.defaultView;
+  (page.body ? [...page.body.querySelectorAll('*')] : []).forEach((live, index) => {
+    if (!/hidden/i.test(live.getAttribute('class') ?? '') || !view || forScreenReaders(view.getComputedStyle(live))) return;
+    // A long paragraph has lost its class already, above.
+    const names = elements[index].getAttribute('class');
+    if (names) elements[index].setAttribute('class', names.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
+  });
   dropLinkBlocks(copy);
   unwrapNumberedCode(copy);
   dropTitleTaglines(copy);

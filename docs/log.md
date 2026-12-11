@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-11
+* **Update**: [Hard sites](hard-sites.md): a block the page shows stays, even with `hidden` in its class name, as Tailwind's `overflow-hidden` (#326).
 * **Added**: [Related tools](related-tools.md): what was learned from Defuddle, Obsidian Web Clipper and the libraries that draw formulas, also when Prosa does not use them.
 * **Update**: design/SPEC.md 2.7, new: formulas in the reading view, drawn from the page's MathML; 2.1 and DESIGN.md: STIX Two Math, the typeface for formulas (#320).
 * **Update**: [Hard sites](hard-sites.md): formulas given as hidden MathML (#320).

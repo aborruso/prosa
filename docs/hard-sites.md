@@ -42,6 +42,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |
 | …but the hidden block comes right after its heading (Wikipedia's collapsed sections on phones) | Read | #97 |
 | …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |
+| …and a class with `hidden` in its name, on a block the page shows (Tailwind's `overflow-hidden` on a note box, claude.com) | Read: the name is removed before Readability, which drops such blocks as hidden; it stays on text the page clips to a pixel or moves off screen, for screen readers only | #326 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
 | …and the MathML of a formula, hidden next to the drawn one (MathJax, KaTeX, Wikipedia) | Read, in place of the drawn one: `formulas.ts` takes it out of its box | #320 |
 | A table whose cells hold only formulas and their numbers (arxiv.org) | Shown without the look of a data table | #320 |
