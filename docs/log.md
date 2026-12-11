@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-11
+* **Update**: design/SPEC.md, fast scroll handle: it takes the place of the WebView's scrollbar on long articles (#317).
+
 ## 2026-12-10
 * **Update**: [Hard sites](hard-sites.md): a text that covers the declared `articleBody` is whole even without the part named for subscribers, and the consent wall of gazzetta.it (#315).
 * **Update**: design/SPEC.md, reading/original button: switching view keeps the place in each of the two.
