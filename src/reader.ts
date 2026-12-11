@@ -35,8 +35,8 @@ export function appLink(value: string): string | null {
 const UNSAFE_SCHEMES = ['javascript', 'vbscript', 'file', 'content', 'data', 'about', 'blob'];
 
 // Containers of the consent managers seen on news sites: iubenda, OneTrust, Didomi, Google Funding Choices,
-// Sourcepoint, Quantcast, Usercentrics, Cookiebot, Pubtech, RCS MediaGroup's own.
-const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp, .privacy-cp-wall';
+// Sourcepoint, Quantcast, Usercentrics, Cookiebot, Pubtech, HubSpot, RCS MediaGroup's own.
+const CONSENT_SELECTOR = '#iubenda-cs-banner, #onetrust-consent-sdk, #didomi-host, .fc-consent-root, [id^="sp_message_container"], #qc-cmp2-container, #usercentrics-root, #CybotCookiebotDialog, #pubtech-cmp, #hs-eu-cookie-confirmation, .privacy-cp-wall';
 // Text-to-speech players that sites put inside the article body: their labels ("You can now listen to…",
 // the duration) would open the reading view. BeyondWords.
 const AUDIO_PLAYER_SELECTOR = '.beyondwords-wrapper, .beyondwords-player';
@@ -108,7 +108,7 @@ const WHOLE_SHARE = 0.9;
 
 export function isSubscriberPreview(page: Document, text: string) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
-  if (!isPaywalled(page)) return false;
+  if (!isPaywalled(page)) return words(text) < PREVIEW_WORDS && isCutShort(page, text);
   const gatedParts = (object: Record<string, unknown>) => [object.hasPart].flat()
     .filter((part) => /^false$/i.test(String((part as { isAccessibleForFree?: unknown } | null)?.isAccessibleForFree))
       && typeof (part as { cssSelector?: unknown }).cssSelector === 'string');
@@ -121,6 +121,37 @@ export function isSubscriberPreview(page: Document, text: string) {
   // The text declared with the subscribers' part itself: another article on the page may declare a shorter one.
   if (words(text) >= PREVIEW_WORDS) return missing && !gated.every(covers);
   return missing || !declared(page, 'articleBody').some((article) => covers(article) && showsGatedPart(page, article.hasPart));
+}
+
+/**
+ * Some sites do not say that an article is for subscribers, but show only its start while their structured data holds
+ * all of it (finainews.com). The text is cut short when it begins like the declared one, has less than half of its
+ * words, and the declared end is nowhere on the page: if it is there, the extraction missed it, not the site.
+ * The declared text is only a yardstick here too, never shown.
+ * The start and the end are compared on 60 letters and digits. Measured on 11 December 2026 on 29 texts of 100 words or
+ * more declared by articles of nine publishers: the first 60 were on their own page for all 29 and on another page for
+ * none, while the first 30 were also on other pages; with 80 or more, one start no longer matched its own page.
+ */
+const CUT_SHARE = 0.5;
+const EDGE_CHARS = 60;
+
+function isCutShort(page: Document, text: string) {
+  const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
+  const plain = (html: string) => {
+    const text = html.replace(/<[^>]*>/g, ' ');
+    // A page that allows only Trusted Types refuses to parse a string: there the encoded letters stay as they are.
+    try { return new page.defaultView!.DOMParser().parseFromString(text, 'text/html').documentElement.textContent ?? text; } catch { return text; }
+  };
+  const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
+  const shown = key(text);
+  const longer = declared(page, 'articleBody').map((article) => article.articleBody)
+    .filter((body): body is string => typeof body === 'string').map(plain)
+    .filter((body) => words(text) < CUT_SHARE * words(body) && shown.includes(key(body).slice(0, EDGE_CHARS)));
+  if (!longer.length) return false;
+  const copy = page.cloneNode(true) as Document;
+  copy.querySelectorAll('script, style').forEach((code) => code.remove());
+  const all = key(copy.body.textContent ?? '');
+  return longer.some((body) => !all.includes(key(body).slice(-EDGE_CHARS)));
 }
 
 /** The objects of the page's structured data that declare the given key. */
