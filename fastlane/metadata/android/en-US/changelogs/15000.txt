@@ -1,0 +1,1 @@
+Mathematical formulas now show in reading mode, as on Wikipedia, arXiv and many science blogs: before, sentences had gaps. A formula wider than the screen scrolls sideways. Fixed: long articles no longer show two scrollbars together, only the large one you can drag. The start of some subscribers' articles is no longer taken for the whole article: Prosa shows the original page.
