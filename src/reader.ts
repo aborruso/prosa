@@ -1,7 +1,7 @@
 import { isProbablyReaderable, Readability } from '@mozilla/readability';
 import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
-import { keepFormulas, MATH_ATTRS, MATH_TAGS, setsOutEquations } from './formulas.ts';
+import { keepFormulas, MATH_ATTRS, MATH_SIZES, MATH_SPACES, MATH_TAGS, setsOutEquations } from './formulas.ts';
 import { addLeadImage, keepAllowedImages, type Lead } from './images.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
@@ -299,9 +299,12 @@ export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
   const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
-  // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one.
-  keepFormulas(copy);
-  hidden.forEach((index) => elements[index].remove());
+  // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
+  // left out whole: what is hidden inside it, as mphantom, holds a space.
+  const formulas = keepFormulas(copy);
+  for (const element of hidden.map((index) => elements[index])) {
+    if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
+  }
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
@@ -435,15 +438,17 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
     ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...MATH_TAGS, ...pictures],
-    ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt', 'height'] : []), 'width'],
+    ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...MATH_SIZES, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt'] : [])],
     // Any address but page code, files and inline data: links to apps (geo:, intent:...) stay.
     ALLOWED_URI_REGEXP: new RegExp(`^(?!(?:${UNSAFE_SCHEMES.join('|')}):)`, 'i'),
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   });
-  // A width is only for a space inside a formula and for an image, never for a table or its columns.
-  fragment.querySelectorAll('[width]:not(mspace, mpadded, img, source)').forEach((element) => element.removeAttribute('width'));
+  // Sizes are only for spaces inside a formula and for images, never for a table or its columns.
+  for (const element of fragment.querySelectorAll(`:is(${MATH_SIZES.map((name) => `[${name}]`)}):not(${MATH_SPACES}, img, source)`)) {
+    MATH_SIZES.forEach((name) => element.removeAttribute(name));
+  }
   // Before the links get their hidden "(other site)", which is not part of the cell's text.
   markTableColumns(fragment);
 

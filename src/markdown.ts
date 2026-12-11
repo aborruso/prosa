@@ -13,7 +13,7 @@ export function toMarkdown(html: string) {
     filter: (node) => node.nodeName.toLowerCase() === 'math',
     replacement: (_, node) => {
       const math = node as Element;
-      const tex = math.getAttribute('alttext');
+      const tex = math.getAttribute('data-tex');
       const block = math.getAttribute('display') === 'block';
       if (!tex) return math.outerHTML;
       return block ? `\n\n$$\n${tex}\n$$\n\n` : `$${tex}$`;

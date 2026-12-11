@@ -3,19 +3,20 @@ import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
+import { toMarkdown } from '../src/markdown.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
 const CONSENT_TEXT = '<p>Noi e terze parti selezionate utilizziamo cookie o tecnologie simili per finalità tecniche e, con il tuo consenso, anche per altre finalità di misurazione, pubblicità e personalizzazione dei contenuti.</p>'.repeat(6);
 const page = (banner) => new JSDOM(`<html><head><title>La cena dei piloti</title></head><body>${banner}${ARTICLE}</body></html>`, { url: 'https://example.test/sport/cena' }).window.document;
-// jsdom throws when asked for the style of MathML elements; a browser answers, and what they inherit is the visibility.
+// jsdom throws when asked for the style of MathML elements; a browser answers: they inherit the visibility, and mphantom is hidden.
 const pageWithFormulas = (text) => {
   const doc = page(text);
   const view = doc.defaultView;
   const { getComputedStyle } = view;
   view.getComputedStyle = (element) => {
     const box = element.closest('math')?.parentElement;
-    return box ? { display: 'inline', visibility: getComputedStyle.call(view, box).visibility } : getComputedStyle.call(view, element);
+    return box ? { display: 'inline', visibility: element.closest('mphantom') ? 'hidden' : getComputedStyle.call(view, box).visibility } : getComputedStyle.call(view, element);
   };
   return doc;
 };
@@ -607,6 +608,7 @@ test('a formula stays as its MathML, out of the hidden box of MathJax, KaTeX or 
     mathjax: `<mjx-container class="MathJax"><mjx-math aria-hidden="true"></mjx-math><mjx-assistive-mml style="display: none">${math}</mjx-assistive-mml></mjx-container>`,
     katex: `<span class="katex"><span class="katex-mathml">${math}</span><span class="katex-html" aria-hidden="true">drawnx2</span></span>`,
     wikipedia: `<span class="mwe-math-element"><span class="mwe-math-mathml-inline mwe-math-mathml-a11y" style="display: none">${math}</span><img alt="x^2" src="https://example.test/x.svg"></span>`,
+    invisible: `<span class="katex"><span class="katex-mathml" style="visibility: hidden">${math}</span><span class="katex-html">drawnx2</span></span>`,
     plain: math,
   };
   for (const [name, box] of Object.entries(boxes)) {
@@ -616,16 +618,36 @@ test('a formula stays as its MathML, out of the hidden box of MathJax, KaTeX or 
     const formulas = target.querySelectorAll('math');
     assert.equal(formulas.length, 1, name);
     assert.equal(formulas[0].textContent, 'x2', `${name}: no TeX source in the text`);
-    assert.equal(formulas[0].getAttribute('alttext'), 'x^2', name);
+    assert.match(toMarkdown(article.content), /Vale\s+\$x\^2\$\s+per tutti/, name);
     assert.equal(formulas[0].hasAttribute('class'), false, name);
     assert.doesNotMatch(target.textContent, /drawn/, name);
     assert.match(target.textContent, /Vale\s+x2\s+per tutti/, name);
   }
 });
 
+test('a box with more than one formula keeps them all (issue #320)', () => {
+  const article = extractArticle(pageWithFormulas(`<p class="MathJax">${'Due grandezze legate fra loro compaiono spesso nella stessa frase di un articolo. '.repeat(3)}<math><mi>x</mi></math> e <math><mi>y</mi></math>.</p>`));
+  assert.match(article.textContent, /Due grandezze[^]*x\s+e\s+y/);
+});
+
 test('a formula in a hidden part of the page stays out (issue #320)', () => {
   const article = extractArticle(pageWithFormulas('<div style="display: none"><p>Passo due del quiz: <math><mi>segreto</mi></math></p></div>'));
   assert.doesNotMatch(article.textContent, /segreto/);
+  const invisible = extractArticle(pageWithFormulas('<div style="visibility: hidden"><p>Passo due del quiz: <span class="katex"><math><mi>segreto</mi></math></span></p></div>'));
+  assert.doesNotMatch(invisible.textContent, /segreto/);
+});
+
+test('a formula keeps its spaces: empty, around a part, or as wide as an invisible part (issue #320)', () => {
+  const article = extractArticle(pageWithFormulas(`<p>${'La spaziatura di una formula dice quali segni vanno letti insieme, come in una frase. '.repeat(3)}<math><mi>a</mi><mspace width="1em" height="2em" depth="1em"></mspace><mpadded height="0" depth="0" voffset="2px"><mi>b</mi></mpadded><mphantom><mi>c</mi></mphantom></math></p>`));
+  for (const images of [[], undefined]) {
+    const target = new JSDOM('').window.document.createElement('article');
+    renderArticle(article.content + '<table width="900" height="900"><tbody><tr><td height="300">uno</td><td>due</td></tr></tbody></table>', 'https://example.test/a', target, undefined, images);
+    const attributes = (name) => Object.fromEntries([...target.querySelector(name).attributes].map((a) => [a.name, a.value]));
+    assert.deepEqual(attributes('mspace'), { width: '1em', height: '2em', depth: '1em' });
+    assert.deepEqual(attributes('mpadded'), { height: '0', depth: '0', voffset: '2px' });
+    assert.equal(target.querySelector('mphantom').textContent, 'c');
+    assert.equal(target.querySelector('table[width], table[height], td[height]'), null);
+  }
 });
 
 test('a formula carries no code, links or styles into the reading view (issue #320)', () => {
@@ -640,6 +662,11 @@ test('equations on several lines keep the alignment of their columns (issue #320
   const target = new JSDOM('').window.document.createElement('article');
   renderArticle(article.content, 'https://example.test/a', target);
   assert.deepEqual([...target.querySelectorAll('mtd')].map((cell) => cell.getAttribute('columnalign')), ['right', 'left', 'left']);
+
+  // A cell's own alignment comes first, then its row's, then the table's.
+  const own = extractArticle(pageWithFormulas(`<p>${'Il calcolo procede per passi, uno sotto l’altro, allineati al segno di uguale. '.repeat(3)}</p><math display="block"><mtable columnalign="right left"><mtr><mtd columnalign="center"><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr columnalign="left right"><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable></math>`));
+  renderArticle(own.content, 'https://example.test/a', target);
+  assert.deepEqual([...target.querySelectorAll('mtd')].map((cell) => cell.getAttribute('columnalign')), ['center', 'left', 'left', 'right']);
 });
 
 test('a table that only sets out equations is not laid out as data (arxiv.org, issue #320)', () => {
