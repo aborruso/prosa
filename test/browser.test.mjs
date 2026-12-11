@@ -382,6 +382,12 @@ test('a box whose class says "hidden" stays when the page shows it, and goes whe
   assert.doesNotMatch(article.textContent, /large screens only/);
 });
 
+test('a long paragraph with "hidden" in its class is read, not an error', () => {
+  const prose = (n) => `<p>Paragraph ${n} of the guide explains how an administrator adds the connector for the whole organization, step by step.</p>`;
+  const page = new JSDOM(`<html><head><title>Set up</title></head><body><article><h1>Set up</h1><p class="overflow-hidden">The connector reaches mail, files and chats, and an administrator decides which of them Claude can change before anyone in the organization connects.</p>${[1, 2, 3, 4].map(prose).join('')}</article></body></html>`, { url: 'https://example.test/setup' }).window.document;
+  assert.match(extractArticle(page).textContent, /an administrator decides/);
+});
+
 test('a heading only for screen readers, clipped by a "visually-hidden" class, stays out of the text', () => {
   const prose = (n) => `<p>Paragraph ${n} of the story tells what the council decided on Monday, and why the families of the district were not asked first.</p>`;
   const style = '.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }';

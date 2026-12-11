@@ -335,8 +335,9 @@ export function extractArticle(page: Document) {
   const view = page.defaultView;
   (page.body ? [...page.body.querySelectorAll('*')] : []).forEach((live, index) => {
     if (!/hidden/i.test(live.getAttribute('class') ?? '') || !view || forScreenReaders(view.getComputedStyle(live))) return;
-    const element = elements[index];
-    element.setAttribute('class', element.getAttribute('class')!.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
+    // A long paragraph has lost its class already, above.
+    const names = elements[index].getAttribute('class');
+    if (names) elements[index].setAttribute('class', names.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
   });
   dropLinkBlocks(copy);
   unwrapNumberedCode(copy);
