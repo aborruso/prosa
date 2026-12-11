@@ -322,6 +322,11 @@ export function extractArticle(page: Document) {
   for (const paragraph of copy.querySelectorAll('p[class]')) {
     if ((paragraph.textContent ?? '').trim().length >= PARAGRAPH_CHARS) paragraph.removeAttribute('class');
   }
+  // What the page hides is gone by now, asked of the page itself. A class with "hidden" in it says nothing more, and
+  // Readability drops such blocks as hidden: with Tailwind, overflow-hidden only clips a box's rounded corners.
+  for (const element of copy.querySelectorAll('[class*="hidden" i]')) {
+    element.setAttribute('class', element.getAttribute('class')!.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
+  }
   dropLinkBlocks(copy);
   unwrapNumberedCode(copy);
   dropTitleTaglines(copy);

@@ -372,6 +372,16 @@ test('a paragraph an ad script has marked stays in the article (collider.com, is
   assert.match(extractArticle(page).textContent, /first full weekend of December/);
 });
 
+test('a box whose class says "hidden" stays when the page shows it, and goes when the page hides it (claude.com)', () => {
+  // As with Tailwind: overflow-hidden only clips the rounded corners of a note; a class "hidden" hides for real.
+  // The article is long enough for Readability's first pass, the one that weighs class names.
+  const prose = (n) => `<p>Paragraph ${n} of the guide explains how an administrator adds the connector for the whole organization, step by step.</p>`;
+  const page = new JSDOM(`<html><head><title>Set up</title><style>.hidden { display: none; }</style></head><body><article><h1>Set up</h1>${prose(1)}<div role="note" class="callout my-4 overflow-hidden rounded-2xl"><div class="w-4"><svg aria-hidden="true" width="18" height="18"></svg></div><div class="text-sm prose"><span>Approval applies to your tenant, not only to your organization.</span></div></div>${[2, 3, 4, 5].map(prose).join('')}<div class="hidden">Text for large screens only.</div>${[6, 7, 8].map(prose).join('')}</article></body></html>`, { url: 'https://example.test/setup' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /Approval applies to your tenant/);
+  assert.doesNotMatch(article.textContent, /large screens only/);
+});
+
 test('a heading that repeats the title is left out of the text (ansa.it, issue #85)', () => {
   const prose = '<p>The parish priest said the village would not take the money, and the families agreed with him at the meeting held on Sunday evening.</p>'.repeat(4);
   const page = new JSDOM(`<html><head><title>The priest refuses the money - Latest news - Ansa.it</title><meta property="og:title" content="The priest refuses the money - Latest news - Ansa.it"></head><body><header><h1>ANSA.it</h1></header><article><h1>The priest refuses the money</h1><h2>The church was burnt in the summer</h2>${prose}</article></body></html>`, { url: 'https://example.test/priest' }).window.document;
