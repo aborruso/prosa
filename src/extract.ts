@@ -51,5 +51,5 @@ export function note(input: NoteInput) {
 
 // Asked when reading is unavailable and the person taps the book: why, in one line.
 export function paywall() {
-  return isPaywalled(document);
+  return isPaywalled(document) || isSubscriberPreview(document, extractArticle(document)?.textContent ?? '');
 }
