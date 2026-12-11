@@ -382,6 +382,13 @@ test('a box whose class says "hidden" stays when the page shows it, and goes whe
   assert.doesNotMatch(article.textContent, /large screens only/);
 });
 
+test('a heading only for screen readers, clipped by a "visually-hidden" class, stays out of the text', () => {
+  const prose = (n) => `<p>Paragraph ${n} of the story tells what the council decided on Monday, and why the families of the district were not asked first.</p>`;
+  const style = '.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }';
+  const page = new JSDOM(`<html><head><title>Council</title><style>${style}</style></head><body><article><h1>Council</h1>${[1, 2, 3, 4].map(prose).join('')}<h2 class="visually-hidden">More on this story</h2>${[5, 6, 7, 8].map(prose).join('')}</article></body></html>`, { url: 'https://example.test/council' }).window.document;
+  assert.doesNotMatch(extractArticle(page).textContent, /More on this story/);
+});
+
 test('a heading that repeats the title is left out of the text (ansa.it, issue #85)', () => {
   const prose = '<p>The parish priest said the village would not take the money, and the families agreed with him at the meeting held on Sunday evening.</p>'.repeat(4);
   const page = new JSDOM(`<html><head><title>The priest refuses the money - Latest news - Ansa.it</title><meta property="og:title" content="The priest refuses the money - Latest news - Ansa.it"></head><body><header><h1>ANSA.it</h1></header><article><h1>The priest refuses the money</h1><h2>The church was burnt in the summer</h2>${prose}</article></body></html>`, { url: 'https://example.test/priest' }).window.document;
