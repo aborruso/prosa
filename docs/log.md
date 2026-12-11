@@ -4,6 +4,7 @@
 * **Update**: design/SPEC.md 2.7, new: formulas in the reading view, drawn from the page's MathML; 2.1 and DESIGN.md: STIX Two Math, the typeface for formulas (#320).
 * **Update**: [Hard sites](hard-sites.md): formulas given as hidden MathML (#320).
 * **Update**: [Workflow](workflow.md): release notes show a visible change with a screenshot before and one after.
+* **Update**: design/SPEC.md, fast scroll handle: it takes the place of the WebView's scrollbar on long articles (#317).
 
 ## 2026-12-10
 * **Update**: [Hard sites](hard-sites.md): a text that covers the declared `articleBody` is whole even without the part named for subscribers, and the consent wall of gazzetta.it (#315).
