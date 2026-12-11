@@ -43,6 +43,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | …but the hidden block comes right after its heading (Wikipedia's collapsed sections on phones) | Read | #97 |
 | …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
+| …and the MathML of a formula, hidden next to the drawn one (MathJax, KaTeX, Wikipedia) | Read, in place of the drawn one: `formulas.ts` takes it out of its box | #320 |
+| A table whose cells hold only formulas and their numbers (arxiv.org) | Shown without the look of a data table | #320 |
 | A block of 200+ characters, 90% of it inside links | Left out: other stories' cards, menus | #69 |
 | `nav` and `[role="navigation"]`, however short | Left out | #80 |
 | An in-page link whose target holds the `h1` ("skip to content") | Left out | #80 |

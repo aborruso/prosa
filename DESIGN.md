@@ -70,11 +70,12 @@ colors:
 
 ## Typography
 
-Three families from two type designs, all under the SIL Open Font License and bundled with the app.
+Four families from three type designs, all under the SIL Open Font License and bundled with the app.
 
 - **Literata** (variable, with optical sizes) is the reading face: article text, headings, quotations, the wordmark and quote cards. Designed for long reading on screens, it keeps its warmth at small sizes and gains contrast at large ones.
 - **Atkinson Hyperlegible Next** is the face of the text around the article, in the reading view (metadata, captions, tables) and on the About screen. Its letters are designed to be told apart (I, l and 1; O and 0), which makes it the alternative reading face too: the reader can set the whole article in it from the Text appearance menu.
 - **Atkinson Hyperlegible Mono** sets code.
+- **STIX Two Math** sets mathematical formulas, and nothing else: Android has no font for them.
 - **The system font** (on a Pixel, Google's) sets the native controls: the bar, the menus, the chips, History and the quote card screen, as in other Android apps. The `label-*` and `title` tokens below are in it.
 
 Reading text starts at 19px with a 1.6 line height, on a column of at most 38rem, about 66 characters per line. The reader can change the size from 16 to 24px; headings and metadata scale with it, since their sizes are in em of the body (at 19px: 24, 20 and 17.6px headings, 14px metadata). Headings stay modest, close to the body size, so the article reads as prose and not as a poster.

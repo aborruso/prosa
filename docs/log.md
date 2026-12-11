@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-11
+* **Added**: [Related tools](related-tools.md): what was learned from Defuddle, Obsidian Web Clipper and the libraries that draw formulas, also when Prosa does not use them.
+* **Update**: design/SPEC.md 2.7, new: formulas in the reading view, drawn from the page's MathML; 2.1 and DESIGN.md: STIX Two Math, the typeface for formulas (#320).
+* **Update**: [Hard sites](hard-sites.md): formulas given as hidden MathML (#320).
+* **Update**: [Workflow](workflow.md): release notes show a visible change with a screenshot before and one after.
 * **Update**: [Hard sites](hard-sites.md): a page that shows only the start of its declared `articleBody` gives a preview, even when it does not declare itself for subscribers (finainews.com); the cookie banner of HubSpot, read in place of the article, is left out.
 * **Update**: design/SPEC.md, fast scroll handle: it takes the place of the WebView's scrollbar on long articles (#317).
 

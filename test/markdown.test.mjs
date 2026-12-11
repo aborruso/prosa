@@ -18,3 +18,10 @@ test('captions of images go with the images; captions of tables and code stay (i
   assert.match(md, /Tabella dei fari/);
   assert.match(md, /Codice di esempio/);
 });
+
+test('a formula becomes TeX between dollars, or stays MathML when the page gives no TeX (issue #320)', () => {
+  const md = toMarkdown('<p>Vale <math data-tex="x^2"><msup><mi>x</mi><mn>2</mn></msup></math> sempre.</p><math display="block" data-tex="a_1 = b"><mi>a</mi></math><p>E <math alttext="y squared"><msup><mi>y</mi><mn>2</mn></msup></math>.</p>');
+  assert.match(md, /Vale \$x\^2\$ sempre/);
+  assert.match(md, /\n\n\$\$\na_1 = b\n\$\$\n\n/);
+  assert.match(md, /E <math alttext="y squared"><msup><mi>y<\/mi><mn>2<\/mn><\/msup><\/math>\./);
+});

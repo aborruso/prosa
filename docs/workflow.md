@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/ondata/prosa
 tags: [github, release]
-timestamp: 2026-12-09
+timestamp: 2026-12-11
 ---
 
 # Steps
@@ -24,7 +24,7 @@ timestamp: 2026-12-09
 2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
 3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes. If it fails while Gradle downloads plugins with "429 Too Many Requests" from Maven Central, run it again (`gh run rerun <id>`): it happened with 0.8.0, and the rerun passed.
 4. Replace the generated notes (`gh release edit v<version> --notes-file ...`) with a text for the people who use Prosa, not for developers: plain words, what changes for them.
-   - **What's new**: the new features, each in a short paragraph.
+   - **What's new**: the new features, each in a short paragraph. Where the change can be seen, two screenshots side by side, before and after, on the same page at the same point: take the first one before installing the new version.
    - **Fixes**: what works better now, as the reader sees it.
    - **How to update**: download the APK and open it; history and settings stay.
    - **Filter lists**, one line, only when they changed since the previous release: "Elenchi dei filtri aggiornati al <data>" / "Filter lists updated to <date>", also in the F-Droid changelog.
