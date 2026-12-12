@@ -31,6 +31,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -144,18 +145,36 @@ class InfoActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityHeading(this, true)
         })
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        content.addView(TextView(this).apply {
+        val tagline = TextView(this).apply {
             text = getString(R.string.tagline_version, version)
             textSize = 15f
             setTextColor(getColor(R.color.textMuted))
-        })
-        // Below the version, with no scrolling: only on request, and not where a store does the updates (issue #325).
-        if (installer() !in STORES) {
-            content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
-            lateinit var updates: LinearLayout
-            updates = row(getString(R.string.about_updates), null) { checkForUpdates(updates, version) }
-            if (update != -1L) updateStatus = statusLine(updates).apply { setText(R.string.update_downloading) }
-            divider()
+        }
+        // Beside the version, a round button as the one that writes to the author: it checks for updates, only on
+        // request, and not where a store does the updates (issue #325). The answer goes in a line below.
+        if (installer() in STORES) content.addView(tagline)
+        else {
+            val status = TextView(this).apply {
+                textSize = 14f
+                setTextColor(getColor(R.color.textMuted))
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                visibility = View.GONE
+            }
+            val check = ImageButton(this).apply {
+                setImageResource(R.drawable.ic_refresh)
+                imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.pill)) }
+                contentDescription = getString(R.string.about_updates)
+                TooltipCompat.setTooltipText(this, contentDescription)
+            }
+            check.setOnClickListener { checkForUpdates(check, status, version) }
+            content.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(tagline, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(check, dp(48), dp(48))
+            })
+            content.addView(status)
+            if (update != -1L) updateStatus = status.apply { setText(R.string.update_downloading); visibility = View.VISIBLE }
         }
         val body = literata(400, 18)
         for (paragraph in listOf(R.string.about_reading, R.string.about_original, R.string.about_limits, R.string.about_private)) {
@@ -257,24 +276,16 @@ class InfoActivity : AppCompatActivity() {
         return Release(json.getString("tag_name"), apk?.getString("browser_download_url"), apk?.optLong("size") ?: 0, notes)
     }
 
-    /** The answer goes in a second line of the row: up to date, failed, or a new version, which is offered. */
-    private fun statusLine(row: LinearLayout): TextView = row.tag as? TextView ?: TextView(this).apply {
-        textSize = 14f
-        setTextColor(getColor(R.color.textMuted))
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        row.addView(this)
-        row.tag = this
-    }
-
-    private fun checkForUpdates(row: LinearLayout, installed: String) {
-        val status = statusLine(row)
+    /** The answer goes in the line below the version: up to date, failed, or a new version, which is offered. */
+    private fun checkForUpdates(button: ImageButton, status: TextView, installed: String) {
+        status.visibility = View.VISIBLE
         status.setText(R.string.update_checking)
-        row.isEnabled = false
+        button.isEnabled = false
         io.execute {
             val release = runCatching { latestRelease() }.getOrNull()
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
-                row.isEnabled = true
+                button.isEnabled = true
                 val newer = release?.let { isNewer(it.tag, installed) }
                 when {
                     release == null || newer == null -> status.setText(R.string.update_failed)
@@ -390,11 +401,11 @@ class InfoActivity : AppCompatActivity() {
     }
 
     /** A 52dp row (taller when it has a second line), with a line above it. */
-    private fun row(label: String, detail: String?, onClick: () -> Unit): LinearLayout {
+    private fun row(label: String, detail: String?, onClick: () -> Unit) {
         divider()
         val ripple = TypedValue()
         theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
-        val row = LinearLayout(this).apply {
+        content.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(52)
@@ -412,8 +423,6 @@ class InfoActivity : AppCompatActivity() {
                 textSize = 14f
                 setTextColor(getColor(R.color.textMuted))
             })
-        }
-        content.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        return row
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 }
