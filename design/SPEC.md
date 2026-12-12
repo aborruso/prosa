@@ -373,6 +373,12 @@ Not covered: formulas that are only pictures, which show with images on, and pag
 
 ---
 
+### 2.8 Notes kept hidden next to their marker (#322)
+
+Some pages keep each note hidden in the running text, right after its marker, and open it with a tap: a number such as `[1]` with the note beside it (what-if.xkcd.com), or a label with a hidden checkbox and the note after it (Tufte CSS side notes on phones). `reader.ts` recognises them by this shape, not by site: a hidden element, in a paragraph or list item that shows, right after a visible marker (a number or letter of up to three characters, maybe in brackets, or `*`, `†`, `‡`, `§`) or after the label that opens it. It puts these notes, in order, in a numbered list at the end of the text that holds them. A label, which has no text of its own, becomes the note's number, `[1]`. A note whose text the article already shows, for example in a list of notes of its own, is not added again. Other hidden text stays out.
+
+Links between a number and its note do not work in the reading view, for these notes or for any other: the view does not keep `id` attributes.
+
 ## Phase 3 — Menu as a bottom sheet (to be done together with phases 5 and 6)
 
 Reference: in the canvas, the screens "Tap on ⋮ · base menu" and "Menu › Text appearance" (they are linked: try it with Play from "Reading · dark").

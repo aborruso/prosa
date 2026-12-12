@@ -701,3 +701,36 @@ test('a table that only sets out equations is not laid out as data (arxiv.org, i
   assert.equal(kind(`<table>${row('<math><mi>x</mi></math>', '12')}</table>`), false, 'a symbol and its value');
   assert.equal(kind(`<table>${row('1', '2')}</table>`), false, 'no formula');
 });
+
+// Notes a page keeps hidden next to their marker, opened with a tap (issue #322).
+const notesPage = (body, style = '') => new JSDOM(`<html><head><title>The pole</title><style>${style}</style></head><body><article><h1>The pole</h1>${body}</article></body></html>`, { url: 'https://example.test/pole' }).window.document;
+const sentence = (n) => `Paragraph ${n} goes on about the pole between the Earth and the Moon, with enough words to read as text.`;
+
+test('a note hidden next to its number comes back in a list at the end of the article (what-if.xkcd.com, issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} We cannot build it.<span class="ref"><span class="refnum">[1]</span><span class="refbody">Someone at NASA would yell at us.</span></span> It would break.</p>
+    <p>${sentence(2)} One more problem.<span class="ref"><span class="refnum">[2]</span><span class="refbody">That is a lie: there are hundreds.</span></span></p><p>${sentence(3)}</p>`, '.refbody { display: none }');
+  const article = extractArticle(page);
+  const notes = [...new JSDOM(article.content).window.document.querySelectorAll('ol > li')].map((item) => item.textContent.trim());
+  assert.deepEqual(notes, ['Someone at NASA would yell at us.', 'That is a lie: there are hundreds.']);
+  assert.match(article.textContent, /build it\.\[1\] It would break/);
+  assert.ok(article.textContent.indexOf('Someone at NASA') > article.textContent.indexOf('Paragraph 3'), 'the notes come after the text');
+});
+
+test('a side note behind a toggle comes back, numbered where it was (Tufte CSS, issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} See the book.<label for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote">Beautiful Evidence, page 46.</span> And more.</p><p>${sentence(2)}</p><p>${sentence(3)}</p>`,
+    'input.margin-toggle { display: none } .sidenote { display: none }');
+  const article = extractArticle(page);
+  assert.match(article.textContent, /See the book\.\[1\] And more/);
+  assert.equal(new JSDOM(article.content).window.document.querySelector('ol > li')?.textContent.trim(), 'Beautiful Evidence, page 46.');
+});
+
+test('a hidden copy of a note the page also lists is not added twice (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} A claim.<a href="#fn1">1</a><span class="footnote-text">Under UK law, this is fair dealing.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>
+    <ol class="footnotes"><li id="fn1">Under UK law, this is fair dealing. <a href="#ref1">↩</a></li></ol>`, '.footnote-text { display: none }');
+  assert.equal(extractArticle(page).textContent.split('Under UK law').length - 1, 1);
+});
+
+test('hidden text that is not next to a marker stays out (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} Subscribe today.<span class="offer">Two months free, offer withdrawn.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.offer { display: none }');
+  assert.doesNotMatch(extractArticle(page).textContent, /Two months free/);
+});

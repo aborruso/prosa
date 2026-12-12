@@ -302,16 +302,75 @@ function forScreenReaders(style: CSSStyleDeclaration) {
     parseFloat(style.left) < -999 || parseFloat(style.top) < -999;
 }
 
+/** A note's marker as the page writes it: a short number or letter, maybe in brackets, or a sign as * and †. */
+const NOTE_MARKER = /^[[(]?(\d{1,3}|[a-z])[\])]?$|^[*†‡§]{1,3}$/i;
+
+/**
+ * Notes some pages keep hidden next to their marker, in the running text, and open with a tap (what-if.xkcd.com,
+ * Tufte CSS's side notes on phones; issue #322): the hidden element right after a visible marker, or after the label
+ * that opens it, in a paragraph or list item that shows. Found on the live page, which knows what shows; the copy's
+ * elements, in the same order, are the ones returned, each with the label to put in place of its marker, if any.
+ */
+function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
+  const view = page.defaultView;
+  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  const shows = (element: Element) => view?.getComputedStyle(element).display !== 'none';
+  const notes: { note: Element; label?: Element }[] = [];
+  for (const index of hidden) {
+    const element = live[index];
+    const block = element.parentElement?.closest('p, li');
+    if (!view || !block || !shows(element.parentElement!) || !/\p{L}/u.test(element.textContent ?? '')) continue;
+    // The toggle's checkbox is hidden too: the marker is before it.
+    let marker = element.previousElementSibling;
+    while (marker?.matches('input') && !shows(marker)) marker = marker.previousElementSibling;
+    if (!marker || !shows(marker)) continue;
+    const isLabel = marker.matches('label');
+    if (!isLabel && !NOTE_MARKER.test(marker.textContent?.trim() ?? '')) continue;
+    notes.push({ note: elements[index], label: isLabel ? elements[live.indexOf(marker)] : undefined });
+  }
+  return notes;
+}
+
+/**
+ * The hidden notes go in a numbered list at the end of the text, as notes at the end of an article are usually set;
+ * a label that opened one becomes its number. A note whose text the article already shows, as in a list
+ * of notes of its own, is not added again.
+ */
+function listHiddenNotes(copy: Document, notes: { note: Element; text: string; label?: Element; block: Element }[]) {
+  if (!notes.length) return;
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const shown = plain(copy.body?.textContent ?? '');
+  const kept = notes.filter(({ text }) => !shown.includes(plain(text)));
+  if (!kept.length) return;
+  const list = copy.createElement('ol');
+  kept.forEach(({ note, label }, i) => {
+    const item = list.appendChild(copy.createElement('li'));
+    item.append(...note.childNodes);
+    if (label) {
+      const number = copy.createElement('sup');
+      number.textContent = `[${i + 1}]`;
+      label.replaceWith(number);
+    }
+  });
+  // At the end of what holds the text with the notes: a list's item is held by its list.
+  const block = kept[kept.length - 1].block;
+  (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(list);
+}
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
   const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
+  // Notes hidden next to their marker are taken out before the hidden text goes, with where they were.
+  const notes = hiddenNotes(page, hidden, elements).map(({ note, label }) =>
+    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', label, block: note.parentElement!.closest('p, li')! }));
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
   const formulas = keepFormulas(copy);
   for (const element of hidden.map((index) => elements[index])) {
     if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
   }
+  listHiddenNotes(copy, notes);
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
