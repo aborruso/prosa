@@ -1,7 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-12
-* **Update**: design/SPEC.md 2.8, new: notes a page keeps hidden next to their marker are read, in a list at the end; [Hard sites](hard-sites.md): the same (#322).
+* **Update**: design/SPEC.md 2.8, new: notes a page keeps hidden next to their marker are read, at the end, each after its marker; [Hard sites](hard-sites.md): the same (#322).
 * **Update**: design/SPEC.md, files and downloads: an APK has a notification only while it downloads, and installs from Downloads (#329).
 * **Update**: design/SPEC.md 6.3, About screen: Check for updates, only on tap, hidden when a store installed Prosa; the last paragraph also names GitHub; the downloaded APK opens from Downloads, not from a notification, which on Android 10-13 would not install it (#325, #328).
 

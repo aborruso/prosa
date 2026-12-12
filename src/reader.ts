@@ -309,64 +309,80 @@ const NOTE_MARKER = /^[[(]?(\d{1,3}|[a-z])[\])]?$|^[*†‡§]{1,3}$/i;
  * Notes some pages keep hidden next to their marker, in the running text, and open with a tap (what-if.xkcd.com,
  * Tufte CSS's side notes on phones; issue #322): the hidden element right after a visible marker, or after the label
  * that opens it, in a paragraph or list item that shows. Found on the live page, which knows what shows; the copy's
- * elements, in the same order, are the ones returned, each with the label to put in place of its marker, if any.
+ * elements, in the same order, are the ones returned, each with its marker's text or the label that stands for it.
  */
 function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
   const view = page.defaultView;
   const live = page.body ? [...page.body.querySelectorAll('*')] : [];
-  const shows = (element: Element) => view?.getComputedStyle(element).display !== 'none';
-  const notes: { note: Element; label?: Element }[] = [];
+  // Shown, and in no part of the page hidden as a whole, as a later step of a quiz (#75).
+  const shows = (element: Element) => {
+    if (view!.getComputedStyle(element).visibility === 'hidden') return false;
+    for (let up: Element | null = element; up; up = up.parentElement) if (view!.getComputedStyle(up).display === 'none') return false;
+    return true;
+  };
+  const notes: { note: Element; marker: string; label?: Element }[] = [];
   for (const index of hidden) {
     const element = live[index];
     const block = element.parentElement?.closest('p, li');
-    if (!view || !block || !shows(element.parentElement!) || !/\p{L}/u.test(element.textContent ?? '')) continue;
+    if (!view || !block || !/\p{L}/u.test(element.textContent ?? '')) continue;
     // The toggle's checkbox is hidden too: the marker is before it.
     let marker = element.previousElementSibling;
-    while (marker?.matches('input') && !shows(marker)) marker = marker.previousElementSibling;
-    if (!marker || !shows(marker)) continue;
-    const isLabel = marker.matches('label');
-    if (!isLabel && !NOTE_MARKER.test(marker.textContent?.trim() ?? '')) continue;
-    notes.push({ note: elements[index], label: isLabel ? elements[live.indexOf(marker)] : undefined });
+    while (marker?.matches('input') && view.getComputedStyle(marker).display === 'none') marker = marker.previousElementSibling;
+    const text = marker?.textContent?.trim() ?? '';
+    const isLabel = !!marker?.matches('label');
+    if (!marker || (!isLabel && !NOTE_MARKER.test(text)) || !shows(marker) || !shows(block)) continue;
+    notes.push({ note: elements[index], marker: isLabel ? '' : text, label: isLabel ? elements[live.indexOf(marker)] : undefined });
   }
   return notes;
 }
 
+type HiddenNote = { note: Element; text: string; marker: string; label?: Element; block: Element };
+
 /**
- * The hidden notes go in a numbered list at the end of the text, as notes at the end of an article are usually set;
- * a label that opened one becomes its number. A note whose text the article already shows, as in a list
- * of notes of its own, is not added again.
+ * The hidden notes go at the end of the text, as notes at the end of an article are usually set, each after its
+ * marker as the page writes it, so that each still matches its marker. A label that opened one has no text: it becomes
+ * the note's number in brackets. A note whose text the article may already show, as in a list of notes of its own,
+ * is not added again: what scripts, styles and menus hold is not text the article shows.
  */
-function listHiddenNotes(copy: Document, notes: { note: Element; text: string; label?: Element; block: Element }[]) {
-  if (!notes.length) return;
+function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
+  if (!notes.length || !copy.body) return;
   const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
-  const shown = plain(copy.body?.textContent ?? '');
+  const walker = copy.createTreeWalker(copy.body, 4 /* NodeFilter.SHOW_TEXT */);
+  let shown = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.parentElement?.closest('script, style, noscript, template, nav, [role="navigation"]')) shown += node.textContent;
+  }
+  shown = plain(shown);
   const kept = notes.filter(({ text }) => !shown.includes(plain(text)));
   if (!kept.length) return;
-  const list = copy.createElement('ol');
-  kept.forEach(({ note, label }, i) => {
-    const item = list.appendChild(copy.createElement('li'));
-    item.append(...note.childNodes);
+  const box = copy.createElement('div');
+  let labels = 0;
+  for (const { note, marker, label } of kept) {
+    const mark = marker || `[${++labels}]`;
     if (label) {
       const number = copy.createElement('sup');
-      number.textContent = `[${i + 1}]`;
+      number.textContent = mark;
       label.replaceWith(number);
     }
-  });
+    const item = box.appendChild(copy.createElement('p'));
+    item.append(`${mark} `, ...note.childNodes);
+  }
   // At the end of what holds the text with the notes: a list's item is held by its list.
   const block = kept[kept.length - 1].block;
-  (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(list);
+  (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(box);
 }
 
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
   const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
-  // Notes hidden next to their marker are taken out before the hidden text goes, with where they were.
-  const notes = hiddenNotes(page, hidden, elements).map(({ note, label }) =>
-    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', label, block: note.parentElement!.closest('p, li')! }));
+  const found = hiddenNotes(page, hidden, elements);
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
   const formulas = keepFormulas(copy);
+  // Notes hidden next to their marker are taken out before the hidden text goes, with their formulas set as any.
+  const notes = found.map(({ note, marker, label }) =>
+    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
   for (const element of hidden.map((index) => elements[index])) {
     if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
   }

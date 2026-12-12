@@ -706,12 +706,11 @@ test('a table that only sets out equations is not laid out as data (arxiv.org, i
 const notesPage = (body, style = '') => new JSDOM(`<html><head><title>The pole</title><style>${style}</style></head><body><article><h1>The pole</h1>${body}</article></body></html>`, { url: 'https://example.test/pole' }).window.document;
 const sentence = (n) => `Paragraph ${n} goes on about the pole between the Earth and the Moon, with enough words to read as text.`;
 
-test('a note hidden next to its number comes back in a list at the end of the article (what-if.xkcd.com, issue #322)', () => {
+test('a note hidden next to its number comes back at the end of the article, after its number (what-if.xkcd.com, issue #322)', () => {
   const page = notesPage(`<p>${sentence(1)} We cannot build it.<span class="ref"><span class="refnum">[1]</span><span class="refbody">Someone at NASA would yell at us.</span></span> It would break.</p>
     <p>${sentence(2)} One more problem.<span class="ref"><span class="refnum">[2]</span><span class="refbody">That is a lie: there are hundreds.</span></span></p><p>${sentence(3)}</p>`, '.refbody { display: none }');
   const article = extractArticle(page);
-  const notes = [...new JSDOM(article.content).window.document.querySelectorAll('ol > li')].map((item) => item.textContent.trim());
-  assert.deepEqual(notes, ['Someone at NASA would yell at us.', 'That is a lie: there are hundreds.']);
+  assert.match(article.textContent, /\[1\] Someone at NASA would yell at us\.\s*\[2\] That is a lie: there are hundreds\./);
   assert.match(article.textContent, /build it\.\[1\] It would break/);
   assert.ok(article.textContent.indexOf('Someone at NASA') > article.textContent.indexOf('Paragraph 3'), 'the notes come after the text');
 });
@@ -721,7 +720,7 @@ test('a side note behind a toggle comes back, numbered where it was (Tufte CSS, 
     'input.margin-toggle { display: none } .sidenote { display: none }');
   const article = extractArticle(page);
   assert.match(article.textContent, /See the book\.\[1\] And more/);
-  assert.equal(new JSDOM(article.content).window.document.querySelector('ol > li')?.textContent.trim(), 'Beautiful Evidence, page 46.');
+  assert.match(article.textContent, /\[1\] Beautiful Evidence, page 46\./);
 });
 
 test('a hidden copy of a note the page also lists is not added twice (issue #322)', () => {
@@ -733,4 +732,37 @@ test('a hidden copy of a note the page also lists is not added twice (issue #322
 test('hidden text that is not next to a marker stays out (issue #322)', () => {
   const page = notesPage(`<p>${sentence(1)} Subscribe today.<span class="offer">Two months free, offer withdrawn.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.offer { display: none }');
   assert.doesNotMatch(extractArticle(page).textContent, /Two months free/);
+});
+
+test('a note keeps its own marker, also when another note is already shown (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} First.<a href="#fn1">1</a><span class="pop">Shown below as well.</span> Second.<span><span>†</span><span class="pop">Only here, behind a dagger.</span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>
+    <ol><li id="fn1">Shown below as well.</li></ol>`, '.pop { display: none }');
+  const text = extractArticle(page).textContent;
+  assert.match(text, /† Only here, behind a dagger\./);
+  assert.equal(text.split('Shown below as well').length - 1, 1);
+});
+
+test('a note whose text is also in a script or a menu still comes back (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} A claim.<span><span>[1]</span><span class="pop">The source of the claim.</span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>
+    <script type="application/ld+json">{"description": "The source of the claim."}</script><nav>The source of the claim.</nav>`, '.pop { display: none }');
+  assert.match(extractArticle(page).textContent, /\[1\] The source of the claim\./);
+});
+
+test('a note in a part of the page hidden as a whole stays out (issue #322, #75)', () => {
+  const page = notesPage(`<p>${sentence(1)} A claim.<span><span>[1]</span><span class="pop">A real note.</span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>
+    <div class="step" style="display: none"><p>Step two of the quiz.<span><span>[2]</span><span class="pop">The secret answer.</span></span></p></div>
+    <div style="visibility: hidden"><p>Step three.<span><span>[3]</span><span class="pop">Another secret.</span></span></p></div>`, '.pop { display: none }');
+  const text = extractArticle(page).textContent;
+  assert.match(text, /A real note/);
+  assert.doesNotMatch(text, /secret/i);
+});
+
+test('a formula in a hidden note is kept once, with its TeX (issue #322)', () => {
+  const doc = notesPage(`<p>${sentence(1)} A formula.<span><span>[1]</span><span class="pop">Where <span class="katex"><math><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math><span class="katex-html" aria-hidden="true">x</span></span> is the distance.</span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.pop { display: none }');
+  const view = doc.defaultView;
+  const { getComputedStyle } = view;
+  view.getComputedStyle = (element) => element.closest('math') ? { display: 'inline', visibility: 'visible' } : getComputedStyle.call(view, element);
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /\[1\] Where\s*x\s*is the distance/);
+  assert.match(article.content, /data-tex="x"/);
 });
