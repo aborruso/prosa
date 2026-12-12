@@ -326,10 +326,10 @@ function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
     const block = element.parentElement?.closest('p, li');
     // Inside a formula, a hidden part is the formula's own, as its TeX after an <mi>: never a note.
     if (!view || !block || element.closest('math') || !/\p{L}/u.test(element.textContent ?? '')) continue;
-    // Right after its marker: only spaces between them, or the toggle's checkbox, which is hidden too.
+    // Right after its marker: only spaces or comments between them, or the toggle's checkbox, which is hidden too.
     let before = element.previousSibling;
-    while (before && (before.nodeType === 3 ? !before.textContent?.trim()
-      : (before as Element).matches('input') && view.getComputedStyle(before as Element).display === 'none')) before = before.previousSibling;
+    while (before && (before.nodeType === 8 || (before.nodeType === 3 && !before.textContent?.trim()) || (before.nodeType === 1 &&
+      (before as Element).matches('input') && view.getComputedStyle(before as Element).display === 'none'))) before = before.previousSibling;
     const marker = before?.nodeType === 1 ? before as Element : null;
     const text = marker?.textContent?.trim() ?? '';
     const isLabel = !!marker?.matches('label');
@@ -387,8 +387,21 @@ export function extractArticle(page: Document) {
   // and with their formulas set as any; one that setting the formulas took out of the page was part of a formula's box.
   const kept = found.filter(({ note }) => note.isConnected);
   const isNote = new Set(kept.map(({ note }) => note));
-  for (const element of hidden.map((index) => elements[index])) {
-    if (!isNote.has(element) && !formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
+  const inNote = (element: Element) => {
+    for (let up = element.parentElement; up; up = up.parentElement) if (isNote.has(up)) return true;
+    return false;
+  };
+  // In a note hidden by its visibility, its words inherit it: only what the page hides on its own goes.
+  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  const hiddenOnItsOwn = (index: number) => {
+    const style = (element: Element) => page.defaultView!.getComputedStyle(element);
+    return style(live[index]).display === 'none' || style(live[index].parentElement!).visibility !== 'hidden';
+  };
+  for (const index of hidden) {
+    const element = elements[index];
+    if (isNote.has(element) || formulas.has(element) || element.parentElement?.closest('math')) continue;
+    if (inNote(element) && !hiddenOnItsOwn(index)) continue;
+    element.remove();
   }
   const notes = kept.map(({ note, marker, label }) =>
     ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));

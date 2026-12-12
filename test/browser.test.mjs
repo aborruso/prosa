@@ -788,3 +788,17 @@ test('hidden text with words between it and a number is not a note (issue #322)'
   const page = notesPage(`<p>${sentence(1)} Plan <span>1</span> costs ten euros a month. <span class="withdrawn">Old offer: two months free.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.withdrawn { display: none }');
   assert.doesNotMatch(extractArticle(page).textContent, /Old offer/);
 });
+
+test('a comment before hidden text does not stop the extraction, nor hide a note (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} Text<!-- a comment --><span class="old">Old text.</span> A claim.<span>[1]</span><!-- note --><span class="pop">The source.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.old, .pop { display: none }');
+  const text = extractArticle(page).textContent;
+  assert.doesNotMatch(text, /Old text/);
+  assert.match(text, /\[1\] The source\./);
+});
+
+test('a note hidden by its visibility keeps the words of its links and emphasis (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} A claim.<span><span>[1]</span><span class="pop">See <em>this source</em> and <a href="https://example.test/s">that one</a>.<span class="gone" style="display: none"> Hidden too.</span></span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.pop { visibility: hidden; position: absolute }');
+  const text = extractArticle(page).textContent;
+  assert.match(text, /\[1\] See this source and that one\./);
+  assert.doesNotMatch(text, /Hidden too/);
+});
