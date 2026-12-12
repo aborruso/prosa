@@ -149,6 +149,14 @@ class InfoActivity : AppCompatActivity() {
             textSize = 15f
             setTextColor(getColor(R.color.textMuted))
         })
+        // Below the version, with no scrolling: only on request, and not where a store does the updates (issue #325).
+        if (installer() !in STORES) {
+            content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
+            lateinit var updates: LinearLayout
+            updates = row(getString(R.string.about_updates), null) { checkForUpdates(updates, version) }
+            if (update != -1L) updateStatus = statusLine(updates).apply { setText(R.string.update_downloading) }
+            divider()
+        }
         val body = literata(400, 18)
         for (paragraph in listOf(R.string.about_reading, R.string.about_original, R.string.about_limits, R.string.about_private)) {
             content.addView(TextView(this).apply {
@@ -160,12 +168,6 @@ class InfoActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(20) })
         }
         content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
-        // Only on request, and not where a store does the updates (issue #325).
-        if (installer() !in STORES) {
-            lateinit var updates: LinearLayout
-            updates = row(getString(R.string.about_updates), null) { checkForUpdates(updates, version) }
-            if (update != -1L) updateStatus = statusLine(updates).apply { setText(R.string.update_downloading) }
-        }
         // The user guide, in Prosa itself (issue #135).
         row(getString(R.string.about_guide), null) {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.guide_url)), this, MainActivity::class.java))
