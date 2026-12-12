@@ -302,16 +302,111 @@ function forScreenReaders(style: CSSStyleDeclaration) {
     parseFloat(style.left) < -999 || parseFloat(style.top) < -999;
 }
 
+/** A note's marker as the page writes it: a short number or letter, maybe in brackets, or a sign as * and †. */
+const NOTE_MARKER = /^[[(]?(\d{1,3}|[a-z])[\])]?$|^[*†‡§]{1,3}$/i;
+
+/**
+ * Notes some pages keep hidden next to their marker, in the running text, and open with a tap (what-if.xkcd.com,
+ * Tufte CSS's side notes on phones; issue #322): the hidden element right after a visible marker, or after the label
+ * that opens it, in a paragraph or list item that shows. Found on the live page, which knows what shows; the copy's
+ * elements, in the same order, are the ones returned, each with its marker's text or the label that stands for it.
+ */
+function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
+  const view = page.defaultView;
+  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  // Shown, and in no part of the page hidden as a whole, as a later step of a quiz (#75).
+  const shows = (element: Element) => {
+    if (view!.getComputedStyle(element).visibility === 'hidden') return false;
+    for (let up: Element | null = element; up; up = up.parentElement) if (view!.getComputedStyle(up).display === 'none') return false;
+    return true;
+  };
+  const notes: { note: Element; marker: string; label?: Element }[] = [];
+  for (const index of hidden) {
+    const element = live[index];
+    const block = element.parentElement?.closest('p, li');
+    // Inside a formula, a hidden part is the formula's own, as its TeX after an <mi>: never a note.
+    if (!view || !block || element.closest('math') || !/\p{L}/u.test(element.textContent ?? '')) continue;
+    // Right after its marker: only spaces or comments between them, or the toggle's checkbox, which is hidden too.
+    let before = element.previousSibling;
+    while (before && (before.nodeType === 8 || (before.nodeType === 3 && !before.textContent?.trim()) || (before.nodeType === 1 &&
+      (before as Element).matches('input') && view.getComputedStyle(before as Element).display === 'none'))) before = before.previousSibling;
+    const marker = before?.nodeType === 1 ? before as Element : null;
+    const text = marker?.textContent?.trim() ?? '';
+    const isLabel = !!marker?.matches('label');
+    if (!marker || (!isLabel && !NOTE_MARKER.test(text)) || !shows(marker) || !shows(block)) continue;
+    notes.push({ note: elements[index], marker: isLabel ? '' : text, label: isLabel ? elements[live.indexOf(marker)] : undefined });
+  }
+  return notes;
+}
+
+type HiddenNote = { note: Element; text: string; marker: string; label?: Element; block: Element };
+
+/**
+ * The hidden notes go at the end of the text, as notes at the end of an article are usually set, each after its
+ * marker as the page writes it, so that each still matches its marker. A label that opened one has no text: it becomes
+ * the note's number in brackets. A note whose text the article may already show, as in a list of notes of its own,
+ * is not added again: what scripts, styles and menus hold is not text the article shows.
+ */
+function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
+  if (!notes.length || !copy.body) return;
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const walker = copy.createTreeWalker(copy.body, 4 /* NodeFilter.SHOW_TEXT */);
+  let shown = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.parentElement?.closest('script, style, noscript, template, nav, [role="navigation"]')) shown += node.textContent;
+  }
+  shown = plain(shown);
+  const kept = notes.filter(({ text }) => !shown.includes(plain(text)));
+  if (!kept.length) return;
+  const box = copy.createElement('div');
+  let labels = 0;
+  for (const { note, marker, label } of kept) {
+    const mark = marker || `[${++labels}]`;
+    if (label) {
+      const number = copy.createElement('sup');
+      number.textContent = mark;
+      label.replaceWith(number);
+    }
+    const item = box.appendChild(copy.createElement('p'));
+    item.append(`${mark} `, ...note.childNodes);
+  }
+  // At the end of what holds the text with the notes: a list's item is held by its list.
+  const block = kept[kept.length - 1].block;
+  (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(box);
+}
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
   const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
+  const found = hiddenNotes(page, hidden, elements);
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
   const formulas = keepFormulas(copy);
-  for (const element of hidden.map((index) => elements[index])) {
-    if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
+  // Notes hidden next to their marker are taken out after the rest of the hidden text, hidden text in them included,
+  // and with their formulas set as any; one that setting the formulas took out of the page was part of a formula's box.
+  const kept = found.filter(({ note }) => note.isConnected);
+  const isNote = new Set(kept.map(({ note }) => note));
+  const inNote = (element: Element) => {
+    for (let up = element.parentElement; up; up = up.parentElement) if (isNote.has(up)) return true;
+    return false;
+  };
+  // In a note hidden by its visibility, its words inherit it: only what the page hides on its own goes.
+  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  const hiddenOnItsOwn = (index: number) => {
+    const style = (element: Element) => page.defaultView!.getComputedStyle(element);
+    return style(live[index]).display === 'none' || style(live[index].parentElement!).visibility !== 'hidden';
+  };
+  for (const index of hidden) {
+    const element = elements[index];
+    if (isNote.has(element) || formulas.has(element) || element.parentElement?.closest('math')) continue;
+    if (inNote(element) && !hiddenOnItsOwn(index)) continue;
+    element.remove();
   }
+  const notes = kept.map(({ note, marker, label }) =>
+    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
+  isNote.forEach((note) => note.remove());
+  listHiddenNotes(copy, notes);
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());
   // Collapsed sections (Wikipedia's on phones) are text the page means to be read: find in page opens them.
