@@ -1,5 +1,6 @@
 package io.github.aborruso.prosa
 
+import android.app.DownloadManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -36,5 +37,15 @@ class UpdateTest {
         assertFalse(isReleaseApk("https://user@github.com/ondata/prosa/releases/download/v0.15.0/Prosa-0.15.0.apk"))
         assertFalse(isReleaseApk("https://github.com/ondata/prosa/releases/download/v0.15.0/Prosa-0.15.0.apk?x=1"))
         assertFalse(isReleaseApk("not a url"))
+    }
+
+    @Test
+    fun aFailedOrMissingDownloadIsNotComplete() {
+        assertEquals(true, downloadResult(DownloadManager.STATUS_SUCCESSFUL))
+        assertEquals(false, downloadResult(DownloadManager.STATUS_FAILED))
+        assertEquals(false, downloadResult(null))
+        assertNull(downloadResult(DownloadManager.STATUS_RUNNING))
+        assertNull(downloadResult(DownloadManager.STATUS_PENDING))
+        assertNull(downloadResult(DownloadManager.STATUS_PAUSED))
     }
 }

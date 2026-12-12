@@ -1,5 +1,6 @@
 package io.github.aborruso.prosa
 
+import android.app.DownloadManager
 import java.net.URI
 
 /** GitHub's latest release of Prosa: drafts and pre-releases are never "latest". */
@@ -25,6 +26,13 @@ fun isNewer(latest: String, installed: String): Boolean? {
 
 private fun numbers(version: String): List<Int>? =
     version.removePrefix("v").split('.').map { it.toIntOrNull() ?: return null }
+
+/** A download's state from Android's download manager: true complete, false failed or gone, null still running. */
+fun downloadResult(status: Int?): Boolean? = when (status) {
+    DownloadManager.STATUS_SUCCESSFUL -> true
+    DownloadManager.STATUS_PENDING, DownloadManager.STATUS_RUNNING, DownloadManager.STATUS_PAUSED -> null
+    else -> false
+}
 
 /** The answer comes from the network: only an APK of a release of ondata/prosa, over HTTPS, is downloaded. */
 fun isReleaseApk(url: String): Boolean {

@@ -68,6 +68,7 @@
     <string name="update_whats_new">What\'s new</string>
     <string name="not_now">Not now</string>
     <string name="update_downloading">Downloading to Downloads…</string>
+    <string name="update_download_failed">The download did not complete. Try again.</string>
     <string name="update_downloaded">Downloaded: open it from Downloads to install it.</string>
     <string name="signature_by">An idea by</string>
     <string name="write_to">Write to Andrea Borruso</string>

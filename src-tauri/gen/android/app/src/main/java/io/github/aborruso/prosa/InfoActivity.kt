@@ -44,6 +44,7 @@ import java.util.concurrent.Executors
 private const val EXTRA_LIST = "list" // "fonts" or "all": a list of licences
 private const val EXTRA_FILE = "file" // one licence text, from assets/licenses
 private const val EXTRA_TITLE = "title"
+private const val STATE_UPDATE = "update" // the download of a new version, kept when the screen is made again
 
 /** "About Prosa", the list of licences and each licence text, all in one screen with the bar's theme. */
 class InfoActivity : AppCompatActivity() {
@@ -54,9 +55,7 @@ class InfoActivity : AppCompatActivity() {
     private var updateStatus: TextView? = null
     private val downloadDone = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != update) return
-            update = -1L
-            updateDownloaded()
+            if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == update) downloadEnded()
         }
     }
 
@@ -84,6 +83,7 @@ class InfoActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(screen)
+        update = savedInstanceState?.getLong(STATE_UPDATE, -1L) ?: -1L
 
         val file = intent.getStringExtra(EXTRA_FILE)
         val list = intent.getStringExtra(EXTRA_LIST)
@@ -164,6 +164,7 @@ class InfoActivity : AppCompatActivity() {
         if (installer() !in STORES) {
             lateinit var updates: LinearLayout
             updates = row(getString(R.string.about_updates), null) { checkForUpdates(updates, version) }
+            if (update != -1L) updateStatus = statusLine(updates).apply { setText(R.string.update_downloading) }
         }
         // The user guide, in Prosa itself (issue #135).
         row(getString(R.string.about_guide), null) {
@@ -177,6 +178,24 @@ class InfoActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+        downloadEnded() // it may have ended while the screen was away
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_UPDATE, update)
+    }
+
+    /** Complete or failed, as the download manager says; still running, nothing to say yet. */
+    private fun downloadEnded() {
+        if (update == -1L) return
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val status = manager.query(DownloadManager.Query().setFilterById(update)).use { row ->
+            if (row.moveToFirst()) row.getInt(row.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
+        }
+        val done = downloadResult(status) ?: return
+        update = -1L
+        if (done) updateDownloaded() else updateStatus?.setText(R.string.update_download_failed)
     }
 
     override fun onStop() {
@@ -237,14 +256,16 @@ class InfoActivity : AppCompatActivity() {
     }
 
     /** The answer goes in a second line of the row: up to date, failed, or a new version, which is offered. */
+    private fun statusLine(row: LinearLayout): TextView = row.tag as? TextView ?: TextView(this).apply {
+        textSize = 14f
+        setTextColor(getColor(R.color.textMuted))
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        row.addView(this)
+        row.tag = this
+    }
+
     private fun checkForUpdates(row: LinearLayout, installed: String) {
-        val status = row.tag as? TextView ?: TextView(this).apply {
-            textSize = 14f
-            setTextColor(getColor(R.color.textMuted))
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            row.addView(this)
-            row.tag = this
-        }
+        val status = statusLine(row)
         status.setText(R.string.update_checking)
         row.isEnabled = false
         io.execute {
