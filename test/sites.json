@@ -80,6 +80,11 @@
     "why": "An AMP page with only the start of the article (329 characters read); it declares <html AMP> and its regular page with rel=\"canonical\", which Prosa reads instead (issue #283)."
   },
   {
+    "url": "https://www.marktechpost.com/2026/12/11/zyphra-zaya1-5-8b-diffusion-release/",
+    "expect": "canonical",
+    "why": "On a phone the regular page sends back to its AMP page (?amp=1), so extract() names the regular page again; Prosa then reads the AMP page itself, which holds the whole article."
+  },
+  {
     "url": "https://browser.geekbench.com/ai-benchmarks",
     "expect": "reader",
     "why": "Three data tables of about 400 rows, cells of 25 characters or more: Readability scored them like paragraphs and took the table's rows, without the table, for the article, so the reading view showed loose numbers (issue #288, mozilla/readability#1048). Patched in patches/: the whole table of the open tab."
