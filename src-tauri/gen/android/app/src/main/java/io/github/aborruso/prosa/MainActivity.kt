@@ -238,6 +238,7 @@ class MainActivity : TauriActivity() {
     private var sheetAppearance = false // it shows "Text appearance"
     private val extractBundle by lazy { assets.open("extract.js").bufferedReader().use { it.readText() } }
     private val extractScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.extract();})()" }
+    private val extractAmpScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.extract(true);})()" }
     private val wallScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.wall();})()" }
     private val paywallScript by lazy { "(function(){$extractBundle\nreturn LetturaExtract.paywall();})()" }
 
@@ -1749,7 +1750,8 @@ class MainActivity : TauriActivity() {
         if (nav.view != PageView.LOADING || !pageLoaded || extractingRevision == nav.revision || failedRevision == nav.revision) return
         val revision = nav.revision
         extractingRevision = revision
-        site.evaluateJavascript(extractScript) { json ->
+        // An AMP page left once and come back to, by Back or because its regular page sent back here: read it as it is.
+        site.evaluateJavascript(if (nav.url in ampLeft) extractAmpScript else extractScript) { json ->
             // The page had not really finished: try again shortly, since another onPageFinished may never come
             // (the timeout still applies).
             if (json == "\"loading\"") {
@@ -1757,8 +1759,8 @@ class MainActivity : TauriActivity() {
                 handler.postDelayed({ if (nav.revision == revision) maybeExtract() }, LOADING_RETRY_MS)
                 return@evaluateJavascript
             }
-            // An AMP page whose regular page is elsewhere (issue #283): read that one. Coming back to the AMP page, it
-            // shows as it is, or Back would always lead to the regular page again. The address comes from the page's own
+            // An AMP page whose regular page is elsewhere (issue #283): read that one, once. Coming back to the AMP page,
+            // it is read itself, or Back would always lead to the regular page again. The address comes from the page's own
             // scripts, which can fake the check in extract.js: only a web address is followed, as from any other source.
             val canonical = json?.takeIf { it.startsWith("{\"canonical\"") }?.let { JSONObject(it).optString("canonical") }
             val regular = webUrl(canonical)

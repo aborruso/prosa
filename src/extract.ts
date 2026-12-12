@@ -1,15 +1,17 @@
-import { imageUrls, openGraphImage } from './images';
-import { toMarkdown } from './markdown';
-import { declared, note as noteOf, noteFileName, type NoteInput } from './note';
-import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader';
+import { imageUrls, openGraphImage } from './images.ts';
+import { toMarkdown } from './markdown.ts';
+import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
+import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
 // 'loading': the WebView said the page had finished before its document was there (no body yet); ask again later.
 // { canonical }: an AMP page whose regular page is elsewhere; the native side reads that one (issue #283).
-export function extract() {
+// readAmp: the AMP page itself, when the native side already left it once and came back (Back, or a site that sends
+// its regular page back to the AMP one).
+export function extract(readAmp = false) {
   if (isStillLoading(document)) return 'loading';
-  const canonical = ampCanonical(document);
+  const canonical = readAmp ? null : ampCanonical(document);
   if (canonical) return { canonical };
   if (!mayBeArticle(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);

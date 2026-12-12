@@ -5,6 +5,7 @@ import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, is
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
 import { placeIn } from '../src/places.ts';
+import { extract } from '../src/extract.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -578,6 +579,24 @@ test('an AMP page names its regular page, to be read instead (issue #283)', () =
   assert.equal(ampCanonical(doc('<html amp><head><link rel="canonical" href="javascript:alert(1)"></head></html>', amp)), null);
   // A relative canonical is resolved against the page's <base>, as the browser would.
   assert.equal(ampCanonical(doc('<html amp><head><base href="https://news.test/articles/"><link rel="canonical" href="story"></head></html>', 'https://news.test/amp/story')), 'https://news.test/articles/story');
+});
+
+test('an AMP page already left once is read itself, not sent to its regular page again', async () => {
+  // marktechpost.com, December 2026: on a phone the regular page sends back to the AMP one.
+  const prose = '<p>The new model decodes several tokens at once and checks them itself, which makes it about twice as fast as before on the same hardware.</p>'.repeat(5);
+  const { window } = new JSDOM(`<html amp><head><title>The model</title><link rel="canonical" href="https://news.test/model/"><meta property="og:type" content="article"></head><body><article><h1>The model</h1>${prose}</article></body></html>`,
+    { url: 'https://news.test/model/?amp=1' });
+  await new Promise((resolve) => window.addEventListener('load', resolve));
+  const saved = { document: globalThis.document, location: globalThis.location, DOMParser: globalThis.DOMParser };
+  Object.assign(globalThis, { document: window.document, location: window.location, DOMParser: window.DOMParser });
+  try {
+    assert.deepEqual(extract(), { canonical: 'https://news.test/model/' });
+    const article = extract(true);
+    assert.match(article.content, /decodes several tokens/);
+    assert.equal(article.url, 'https://news.test/model/?amp=1');
+  } finally {
+    Object.assign(globalThis, saved);
+  }
 });
 
 test('a table whose cells Readability scores stays a whole table (issue #288)', () => {

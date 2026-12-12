@@ -911,7 +911,7 @@ Alerts, confirmations and questions from a page are shown as dialogs, headed "<s
 
 ### AMP pages (#283)
 
-In reading mode, a page that declares itself AMP (`amp` or `⚡` on `<html>`) and names another page with `rel="canonical"` is not read: Prosa loads that regular page and reads it, since the AMP version often holds only the start of the article. The address bar shows the regular page. Back returns to the AMP page, which then shows as it is, so Back does not lead to the regular page again.
+In reading mode, a page that declares itself AMP (`amp` or `⚡` on `<html>`) and names another page with `rel="canonical"` is not read: Prosa loads that regular page and reads it, since the AMP version often holds only the start of the article. The address bar shows the regular page. An AMP page is left only once: coming back to it, by Back or because the regular page sends back to it (marktechpost.com does so on a phone), Prosa reads the AMP page itself, so it does not lead to the regular page again.
 
 ### When a page does not open
 
