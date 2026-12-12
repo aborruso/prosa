@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-12
+* **Update**: [Before and after](before-after.md) and [Hard sites](hard-sites.md): `TABS` sets how many pages load at once; `npm run sites` loads six at once too.
 * **Update**: design/SPEC.md 6.2, start screen: the address field no longer takes focus, so Prosa opens without the keyboard and with ⋮ in place (#332).
 * **Update**: design/SPEC.md, files and downloads: an APK has a notification only while it downloads, and installs from Downloads (#329).
 * **Update**: design/SPEC.md 6.3, About screen: Check for updates, only on tap, hidden when a store installed Prosa; the last paragraph also names GitHub; the downloaded APK opens from Downloads, not from a notification, which on Android 10-13 would not install it (#325, #328).

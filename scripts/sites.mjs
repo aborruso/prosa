@@ -72,9 +72,19 @@ async function check(url) {
   }
 }
 
+// Several pages at once, each in its own tab; printed in the list's order. TABS=1 for one at a time.
+const TABS = Number(process.env.TABS) || 6;
+const results = [];
+let taken = 0;
+await Promise.all(Array.from({ length: TABS }, async () => {
+  while (taken < sites.length) {
+    const index = taken++;
+    results[index] = await check(sites[index].url);
+  }
+}));
 let failures = 0;
-for (const site of sites) {
-  const got = await check(site.url);
+for (const [index, site] of sites.entries()) {
+  const got = results[index];
   const ok = got.split(':')[0] === site.expect;
   if (!ok) failures++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${site.expect.padEnd(12)} ${got.padEnd(16)} ${site.url}`);

@@ -100,7 +100,8 @@ const start = (text) => (text === null ? '' : JSON.stringify(text.replace(/\n/g,
 let changed = 0;
 let slowest = 0;
 // Several pages at once, each in its own tab and still compared on its own load; printed in the list's order.
-const TABS = 6;
+// More tabs finish sooner (TABS=12: a third less time), but they share the processor: the extraction times are less exact.
+const TABS = Number(process.env.TABS) || 6;
 const results = [];
 let taken = 0;
 await Promise.all(Array.from({ length: TABS }, async () => {

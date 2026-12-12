@@ -4,12 +4,12 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-11
+timestamp: 2026-12-12
 ---
 
 # What it is
 
-[`test/sites.json`](../test/sites.json) lists pages that once fooled Prosa, with what Prosa should do with each and why. [`scripts/sites.mjs`](../scripts/sites.mjs) opens each one in headless Chrome with an Android user agent, runs the app's own extraction script on it and compares.
+[`test/sites.json`](../test/sites.json) lists pages that once fooled Prosa, with what Prosa should do with each and why. [`scripts/sites.mjs`](../scripts/sites.mjs) opens each one in headless Chrome with an Android user agent, runs the app's own extraction script on it and compares. It loads six pages at once, each in its own tab (`TABS=1` for one at a time).
 
 Only permalinks are kept, never copies of the articles.
 
