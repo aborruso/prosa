@@ -8,6 +8,12 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Several pages at once, each in its own tab; printed in the list's order. TABS=1 for one at a time.
+const TABS = Number(process.env.TABS ?? 6);
+if (!Number.isInteger(TABS) || TABS < 1) {
+  console.error(`TABS must be a whole number, 1 or more: ${process.env.TABS}`);
+  process.exit(2);
+}
 const UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const sites = JSON.parse(readFileSync(new URL('../test/sites.json', import.meta.url), 'utf8'));
 const bundle = readFileSync(new URL('../src-tauri/gen/android/app/src/main/assets/extract.js', import.meta.url), 'utf8');
@@ -72,8 +78,6 @@ async function check(url) {
   }
 }
 
-// Several pages at once, each in its own tab; printed in the list's order. TABS=1 for one at a time.
-const TABS = Number(process.env.TABS) || 6;
 const results = [];
 let taken = 0;
 await Promise.all(Array.from({ length: TABS }, async () => {

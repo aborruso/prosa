@@ -17,6 +17,13 @@ if (!beforeFile || !afterFile) {
   process.exit(2);
 }
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Several pages at once, each in its own tab and still compared on its own load; printed in the list's order.
+// More tabs finish sooner (TABS=12: a third less time), but they share the processor: the extraction times are less exact.
+const TABS = Number(process.env.TABS ?? 6);
+if (!Number.isInteger(TABS) || TABS < 1) {
+  console.error(`TABS must be a whole number, 1 or more: ${process.env.TABS}`);
+  process.exit(2);
+}
 const UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const urls = urlFile
   ? readFileSync(urlFile, 'utf8').split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#'))
@@ -99,9 +106,6 @@ const size = (text) => (text === null ? 'none' : String(text.length));
 const start = (text) => (text === null ? '' : JSON.stringify(text.replace(/\n/g, ' ').slice(0, 60)));
 let changed = 0;
 let slowest = 0;
-// Several pages at once, each in its own tab and still compared on its own load; printed in the list's order.
-// More tabs finish sooner (TABS=12: a third less time), but they share the processor: the extraction times are less exact.
-const TABS = Number(process.env.TABS) || 6;
 const results = [];
 let taken = 0;
 await Promise.all(Array.from({ length: TABS }, async () => {
