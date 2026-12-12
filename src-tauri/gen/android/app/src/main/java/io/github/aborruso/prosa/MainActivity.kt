@@ -597,8 +597,6 @@ class MainActivity : TauriActivity() {
             WindowInsetsCompat.CONSUMED
         }
         super.setContentView(root)
-        // Opened from the icon, without a link: ready to type an address.
-        if (nav.url == null) urlBar.requestFocus()
         recolor()
         update()
     }

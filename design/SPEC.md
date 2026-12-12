@@ -477,7 +477,7 @@ It is what you see when opening Prosa from the icon, without a link. Today `inde
 - then "Search for something or type an address below, or open a link from another app." in Atkinson 15px, colour `--muted`;
 - then the limits: "Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page."
 
-Use the variables and fonts of phase 2. In the native bar: the address field takes focus and shows a 2dp ring in the `accent` colour, with the placeholder "Search or type an address" (see phase 7) and the magnifying glass icon on the left. The reading button is disabled, as already provided by phase 1 with `nav.url == null`.
+Use the variables and fonts of phase 2. In the native bar: the address field does not take focus, so the keyboard stays closed and ⋮ stays in place; a tap on the field opens the keyboard (#332). It shows the placeholder "Search or type an address" (see phase 7) and the magnifying glass icon on the left. The reading button is disabled, as already provided by phase 1 with `nav.url == null`.
 
 ### 6.3 About screen (native, `InfoActivity`)
 
