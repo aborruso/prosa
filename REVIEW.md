@@ -26,6 +26,7 @@ Important is a change that breaks what a person sees or keeps: a page that no lo
 
 - A web page is untrusted, and so is anything computed inside it: `extract.js` runs in the page's own JavaScript, so its checks protect nothing on their own. Before the native side loads an address from it or hands it to Android, it checks it again (`webUrl` for the site view); it never makes a file name, a path or an intent from it unchecked. A value from the page that reaches one of these without a native check is Important (#303).
 - What another app returns (a picked file, an intent, an activity result) is checked on the native side too: only what was asked for, never Prosa's own files or a `file:` path (#307).
+- `renderArticle` is the reading view's sanitiser: every new allowed tag or attribute needs a reason in the pull request. `id` is kept only with DOMPurify's `user-content-` prefix and only where an in-page link points (#336); `class`, `style`, event handlers and `data-` attributes never pass.
 - `res/xml/file_paths.xml` shares only the folders Prosa shares, each named (`cache/camera/`, `cache/cartoline/`); never `.` (#307).
 - A script that downloads (`scripts/filter-lists.mjs`) never turns a downloaded value into a path, an address or a command without checking it first (#303).
 - In `.github/workflows/`, every action is pinned by commit SHA with its version in a comment, and every workflow states the fewest `permissions` it needs ([docs/workflow.md](docs/workflow.md#rules), #305).

@@ -25,3 +25,10 @@ test('a formula becomes TeX between dollars, or stays MathML when the page gives
   assert.match(md, /\n\n\$\$\na_1 = b\n\$\$\n\n/);
   assert.match(md, /E <math alttext="y squared"><msup><mi>y<\/mi><mn>2<\/mn><\/msup><\/math>\./);
 });
+
+test('a link to a place in the page keeps only its text, as a note number (issue #336)', () => {
+  const md = toMarkdown('<p>Prose<a href="#cite_note-3">[3]</a> and <a href="https://example.test/a">a link</a>.</p>');
+  assert.match(md, /Prose\\\[3\\\] and \[a link\]\(https:\/\/example\.test\/a\)/);
+  const full = toMarkdown('<p>Prose<a href="https://example.test/prose#cite_note-4">[4]</a>, <a href="https://example.test/other#x">other</a>.</p>', 'https://example.test/prose');
+  assert.match(full, /Prose\\\[4\\\], \[other\]\(https:\/\/example\.test\/other#x\)/, 'the article\'s own address with a place counts too');
+});

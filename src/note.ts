@@ -54,7 +54,7 @@ export function wordCount(markdown: string): number {
  * description, tags) plus site, lang and word_count, then the title as a heading and the text as "Share text" makes it.
  */
 export function note(input: NoteInput): string {
-  const body = toMarkdown(input.content);
+  const body = toMarkdown(input.content, input.url);
   const optional = (value: string | undefined) => (value?.trim() ? quoted(value) : undefined);
   const tags = (input.tags ?? []).map((tag) => tag.trim()).filter(Boolean);
   const fields: [string, string | number | undefined][] = [
