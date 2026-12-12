@@ -48,4 +48,12 @@ class UpdateTest {
         assertNull(downloadResult(DownloadManager.STATUS_PENDING))
         assertNull(downloadResult(DownloadManager.STATUS_PAUSED))
     }
+
+    @Test
+    fun anApkIsKnownByItsTypeOrItsName() {
+        assertTrue(isApk("application/vnd.android.package-archive", "app.bin"))
+        assertTrue(isApk("application/octet-stream", "Prosa-0.15.0.APK"))
+        assertFalse(isApk("application/pdf", "report.pdf"))
+        assertFalse(isApk("application/octet-stream", "apk-notes.txt"))
+    }
 }

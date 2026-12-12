@@ -144,6 +144,8 @@ fun Context.verifiedApp(url: String): ActivityInfo? {
     }
 }
 
+private const val STATE_APKS = "apks" // APK downloads not yet told, kept when Android makes the screen again
+
 class MainActivity : TauriActivity() {
     companion object {
         // Outlives the activity, which finishes when it was opened only to pass a link on.
@@ -206,6 +208,7 @@ class MainActivity : TauriActivity() {
     }
     private val handler = Handler(Looper.getMainLooper())
     private val downloads = mutableSetOf<Long>() // started from Prosa, not yet complete
+    private val apks = mutableSetOf<Long>() // of those, the app files: no notification when complete (#329)
     private val downloadDone = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
@@ -275,6 +278,8 @@ class MainActivity : TauriActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // APKs still downloading when Android closed Prosa: their result is told in onStart (#329).
+        savedInstanceState?.getLongArray(STATE_APKS)?.forEach { downloads += it; apks += it }
         night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         io.execute { history.prune(System.currentTimeMillis()) }
 
@@ -1255,11 +1260,24 @@ class MainActivity : TauriActivity() {
     override fun onStart() {
         super.onStart()
         registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+        // An APK that ended while Prosa was away has no notification: say it now (#329).
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        for (id in apks.toList()) {
+            val status = manager.query(DownloadManager.Query().setFilterById(id)).use { row ->
+                if (row.moveToFirst()) row.getInt(row.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
+            }
+            if (downloadResult(status) != null && downloads.remove(id)) downloadComplete(id)
+        }
     }
 
     override fun onStop() {
         unregisterReceiver(downloadDone)
         super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLongArray(STATE_APKS, apks.toLongArray())
     }
 
     override fun onResume() {
@@ -1379,29 +1397,41 @@ class MainActivity : TauriActivity() {
 
     /**
      * A link led to a file (a PDF, an APK), which the site view cannot show: say so and offer to download it.
-     * Android's download manager saves it in Downloads; its notification opens or installs it.
+     * Android's download manager saves it in Downloads; its notification opens it. An APK has a notification only while
+     * it downloads, and installs from Downloads (#329).
      * Then back to the page before, still loaded; with none (opened from another app), back to that app.
      */
     private fun fileReached(url: String, agent: String, disposition: String?, type: String) {
         val previous = site.url?.takeIf { webUrl(it) != null && it != url }
         val kind = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)?.uppercase() ?: type
+        var apkStarted = false
         MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.file_not_page, kind))
             .setPositiveButton(R.string.download) { _, _ ->
                 val name = URLUtil.guessFileName(url, disposition, type)
+                val apk = isApk(type, name)
                 val request = DownloadManager.Request(Uri.parse(url))
                     .setMimeType(type)
                     .addRequestHeader("User-Agent", agent)
                     .apply { CookieManager.getInstance().getCookie(url)?.let { addRequestHeader("Cookie", it) } }
                     .setTitle(name)
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setNotificationVisibility(if (apk) DownloadManager.Request.VISIBILITY_VISIBLE else DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
-                downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                val id = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                downloads += id
+                if (apk) apks += id
+                apkStarted = apk
             }
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener {
                 when {
-                    previous == null -> finish()
+                    // An APK has no notification when complete: Prosa stays, to say so (#329).
+                    previous == null -> if (!apkStarted) finish() else {
+                        nav.home()
+                        readerReady = false
+                        reader?.reload() // the start screen is the reader view's own page
+                        update()
+                    }
                     nav.url != previous -> {
                         newHistory = false
                         awaitingStart = false
@@ -1414,13 +1444,23 @@ class MainActivity : TauriActivity() {
             .show()
     }
 
-    /** The file is in Downloads: its name, and Open, with the app Android picks for its type. */
+    /** The file is in Downloads: its name, and Open, with the app Android picks for its type; an APK, Downloads. */
     private fun downloadComplete(id: Long) {
         val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-        val file = manager.getUriForDownloadedFile(id) ?: return // failed: the notification says so
+        val apk = apks.remove(id)
+        val file = manager.getUriForDownloadedFile(id) ?: run {
+            // Failed: the notification says so, but an APK has none once it ends.
+            if (apk) Snackbar.make(bar, R.string.update_download_failed, EXPLAIN_MS).setAnchorView(bar).show()
+            return
+        }
         val name = manager.query(DownloadManager.Query().setFilterById(id)).use { row ->
             if (row.moveToFirst()) row.getString(row.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)) else null
         } ?: return
+        if (apk) {
+            Snackbar.make(bar, getString(R.string.apk_downloaded, name), Snackbar.LENGTH_INDEFINITE).setAnchorView(bar)
+                .setAction(R.string.downloads_folder) { startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }.show()
+            return
+        }
         Snackbar.make(bar, getString(R.string.download_done, name), EXPLAIN_MS).setAnchorView(bar).setAction(R.string.open_file) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(file, manager.getMimeTypeForDownloadedFile(id)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))

@@ -174,4 +174,14 @@ class NavigationTest {
         assertFalse(finishCounts(awaitingStart = true, finished = page("a"), asked = page("b")))
         assertTrue(finishCounts(awaitingStart = false, finished = page("a"), asked = page("a")))
     }
+
+    @Test
+    fun homeLeavesNoPage() {
+        val nav = Navigation()
+        val attempt = nav.navigate(page("file.apk"), Origin.EXTERNAL)
+        nav.home()
+        assertEquals(null, nav.url)
+        assertEquals(PageView.ORIGINAL, nav.view)
+        assertFalse(nav.finishExtraction(attempt, true))
+    }
 }

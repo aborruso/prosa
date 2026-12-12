@@ -26,8 +26,9 @@
     <string name="share_link">Share link</string>
     <string name="print">Print</string>
     <string name="open_elsewhere">Open in another browser</string>
-    <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from the notification.</string>
+    <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from Downloads.</string>
     <string name="download">Download</string>
+    <string name="apk_downloaded">%1$s downloaded: open it from Downloads to install it.</string>
     <string name="download_done">%1$s downloaded</string>
     <string name="open_file">Open</string>
     <string name="no_app_for_file">No app on this phone opens this file. It is in Downloads.</string>
