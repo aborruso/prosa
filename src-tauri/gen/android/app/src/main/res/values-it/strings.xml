@@ -62,10 +62,11 @@
     <string name="update_failed">Controllo non riuscito: niente connessione, o GitHub non risponde. Riprova più tardi.</string>
     <string name="update_found">È uscita la versione %1$s</string>
     <string name="update_title">È uscita Prosa %1$s</string>
-    <string name="update_message">L\'APK pesa %1$s. Prosa lo salva in Download: aprilo dalla notifica, e Android ti chiede di confermare l\'installazione. Cronologia e impostazioni restano.</string>
+    <string name="update_message">L\'APK pesa %1$s. Prosa lo salva in Download: aprilo da lì, e Android ti chiede di confermare l\'installazione. Cronologia e impostazioni restano.</string>
     <string name="update_whats_new">Novità</string>
     <string name="not_now">Non ora</string>
-    <string name="update_downloading">Download in corso: aprilo dalla notifica per installarlo.</string>
+    <string name="update_downloading">Download in corso in Download…</string>
+    <string name="update_downloaded">Scaricato: aprilo da Download per installarlo.</string>
     <string name="signature_by">Un\'idea di</string>
     <string name="write_to">Scrivi ad Andrea Borruso</string>
     <string name="copy">Copia</string>

@@ -64,10 +64,11 @@
     <string name="update_failed">Could not check: no connection, or GitHub did not answer. Try again later.</string>
     <string name="update_found">Version %1$s is out</string>
     <string name="update_title">Prosa %1$s is out</string>
-    <string name="update_message">The APK is %1$s. Prosa saves it in Downloads: open it from the notification, and Android asks you to confirm the installation. History and settings stay.</string>
+    <string name="update_message">The APK is %1$s. Prosa saves it in Downloads: open it from there, and Android asks you to confirm the installation. History and settings stay.</string>
     <string name="update_whats_new">What\'s new</string>
     <string name="not_now">Not now</string>
-    <string name="update_downloading">Downloading: open it from the notification to install it.</string>
+    <string name="update_downloading">Downloading to Downloads…</string>
+    <string name="update_downloaded">Downloaded: open it from Downloads to install it.</string>
     <string name="signature_by">An idea by</string>
     <string name="write_to">Write to Andrea Borruso</string>
     <string name="copy">Copy</string>

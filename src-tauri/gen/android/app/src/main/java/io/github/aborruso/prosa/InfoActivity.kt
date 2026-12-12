@@ -2,9 +2,12 @@ package io.github.aborruso.prosa
 
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -47,6 +50,15 @@ class InfoActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private lateinit var footer: LinearLayout // below the scrolling content, always visible
     private val io = Executors.newSingleThreadExecutor()
+    private var update = -1L // the download of a new version of Prosa, while it runs
+    private var updateStatus: TextView? = null
+    private val downloadDone = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != update) return
+            update = -1L
+            updateDownloaded()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -162,9 +174,38 @@ class InfoActivity : AppCompatActivity() {
         signature(version)
     }
 
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(downloadDone)
+        super.onStop()
+    }
+
     override fun onDestroy() {
         io.shutdownNow()
         super.onDestroy()
+    }
+
+    /**
+     * Opened from the download's notification, the APK would not install on Android 10-13: the installer checks a
+     * permission Prosa does not ask for on the app that downloaded it (#328). So no notification when it is complete:
+     * Downloads, in the Files app, opens it, and Android asks there to confirm the installation.
+     */
+    private fun updateDownloaded() {
+        val status = updateStatus ?: return
+        status.setText(R.string.update_downloaded)
+        Snackbar.make(status, R.string.update_downloaded, Snackbar.LENGTH_INDEFINITE)
+            .setBackgroundTint(getColor(R.color.text)).setTextColor(getColor(R.color.bar)).setActionTextColor(getColor(R.color.bar))
+            .setAction(R.string.downloads_folder) {
+                try {
+                    startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+                } catch (e: ActivityNotFoundException) {
+                    status.setText(R.string.no_app_for_file)
+                }
+            }.show()
     }
 
     private fun installer(): String? = runCatching {
@@ -236,9 +277,10 @@ class InfoActivity : AppCompatActivity() {
                 val request = DownloadManager.Request(Uri.parse(apk))
                     .setMimeType("application/vnd.android.package-archive")
                     .setTitle(name)
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
-                (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                update = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                updateStatus = status
                 status.setText(R.string.update_downloading)
             }
             .setNegativeButton(R.string.not_now, null)

@@ -1,7 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-12
-* **Update**: design/SPEC.md 6.3, About screen: Check for updates, only on tap, hidden when a store installed Prosa; the last paragraph also names GitHub (#325).
+* **Update**: design/SPEC.md 6.3, About screen: Check for updates, only on tap, hidden when a store installed Prosa; the last paragraph also names GitHub; the downloaded APK opens from Downloads, not from a notification, which on Android 10-13 would not install it (#325, #328).
 
 ## 2026-12-11
 * **Update**: [Hard sites](hard-sites.md): a block the page shows stays, even with `hidden` in its class name, as Tailwind's `overflow-hidden` (#326).
