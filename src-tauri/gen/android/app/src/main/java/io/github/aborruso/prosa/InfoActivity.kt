@@ -26,12 +26,12 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -150,29 +150,39 @@ class InfoActivity : AppCompatActivity() {
             textSize = 15f
             setTextColor(getColor(R.color.textMuted))
         }
-        // Beside the version, a round button as the one that writes to the author: it checks for updates, only on
-        // request, and not where a store does the updates (issue #325). The answer goes in a line below.
-        if (installer() in STORES) content.addView(tagline)
-        else {
+        content.addView(tagline)
+        // Below the version, a row as the signature: "Check for updates" on the left, a round button with the circular
+        // arrow on the right; the whole row is the target. Only on request, and not where a store does the updates
+        // (issue #325). The answer goes in a line below.
+        if (installer() !in STORES) {
             val status = TextView(this).apply {
                 textSize = 14f
                 setTextColor(getColor(R.color.textMuted))
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
                 visibility = View.GONE
             }
-            val check = ImageButton(this).apply {
+            val icon = ImageView(this).apply {
                 setImageResource(R.drawable.ic_refresh)
                 imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+                scaleType = ImageView.ScaleType.CENTER
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.pill)) }
-                contentDescription = getString(R.string.about_updates)
-                TooltipCompat.setTooltipText(this, contentDescription)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            val check = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(12), 0, dp(4))
+                setBackgroundResource(ripple.resourceId)
+                addView(TextView(this@InfoActivity).apply {
+                    setText(R.string.about_updates)
+                    textSize = 16f
+                    setTextColor(getColor(R.color.text))
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(icon, dp(48), dp(48))
             }
             check.setOnClickListener { checkForUpdates(check, status, version) }
-            content.addView(LinearLayout(this).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                addView(tagline, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-                addView(check, dp(48), dp(48))
-            })
+            content.addView(check)
             content.addView(status)
             if (update != -1L) updateStatus = status.apply { setText(R.string.update_downloading); visibility = View.VISIBLE }
         }
@@ -277,7 +287,7 @@ class InfoActivity : AppCompatActivity() {
     }
 
     /** The answer goes in the line below the version: up to date, failed, or a new version, which is offered. */
-    private fun checkForUpdates(button: ImageButton, status: TextView, installed: String) {
+    private fun checkForUpdates(button: View, status: TextView, installed: String) {
         status.visibility = View.VISIBLE
         status.setText(R.string.update_checking)
         button.isEnabled = false
