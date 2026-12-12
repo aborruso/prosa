@@ -156,9 +156,9 @@ document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest('a[href]') as HTMLAnchorElement | null;
   if (!link) return;
   event.preventDefault();
+  // A place no longer in the view, as a caption left out with its picture, leaves the reader where they are.
   const place = shown && placeIn(link.href, shown.article.url);
-  const target = place && document.getElementById(place);
-  if (target) target.scrollIntoView();
+  if (place) document.getElementById(place)?.scrollIntoView();
   else send(link.href);
 });
 
