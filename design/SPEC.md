@@ -866,7 +866,7 @@ From the menu: Android's print dialog, which can also save the page as PDF (#169
 
 ### Files and downloads
 
-A link to a file, not a web page, shows a notice with **Download**: the file goes to Downloads through Android's download manager, with the page's cookies and user agent. When it is complete, while Prosa is visible, a snackbar offers **Open**; if no app opens it, the message says it is in Downloads (#12, #180).
+A link to a file, not a web page, shows a notice with **Download**: the file goes to Downloads through Android's download manager, with the page's cookies and user agent. When it is complete, while Prosa is visible, a snackbar offers **Open**; if no app opens it, the message says it is in Downloads (#12, #180). An APK is different (#329): opened from its notification or from Prosa it would not install, since Android's installer checks `REQUEST_INSTALL_PACKAGES`, which Prosa does not ask for, on the app that downloaded or opened it. So an APK has a notification only while it downloads, and when it is complete the snackbar says to open it from Downloads and offers **Downloads** (the Files app, from which it installs); if it ended while Prosa was away, the snackbar comes when Prosa is visible again; a failed one says *The download did not complete*. Opened from another app straight to an APK, Prosa does not go back to that app after **Download**, as it does for other files: it stays, to show the snackbar. The notice before downloading says to open the file from Downloads.
 
 ### Long-press on a link
 

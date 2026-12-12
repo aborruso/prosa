@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 * **Update**: design/SPEC.md 6.2, start screen: the address field no longer takes focus, so Prosa opens without the keyboard and with ⋮ in place (#332).
+* **Update**: design/SPEC.md, files and downloads: an APK has a notification only while it downloads, and installs from Downloads (#329).
 * **Update**: design/SPEC.md 6.3, About screen: Check for updates, only on tap, hidden when a store installed Prosa; the last paragraph also names GitHub; the downloaded APK opens from Downloads, not from a notification, which on Android 10-13 would not install it (#325, #328).
 
 ## 2026-12-11
