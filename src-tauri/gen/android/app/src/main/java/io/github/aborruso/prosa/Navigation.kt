@@ -50,6 +50,12 @@ class Navigation(private val preferred: (String) -> Mode? = { null }) {
         return revision
     }
 
+    /** Back to the start screen, with no page: after an APK opened from another app is downloaded (#329). */
+    fun home(): Int {
+        url = null
+        return refresh()
+    }
+
     /** Reload from the menu: the same URL, read again in reader mode. */
     fun reload(): Int = refresh()
 

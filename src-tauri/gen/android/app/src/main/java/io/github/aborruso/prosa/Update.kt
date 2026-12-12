@@ -34,6 +34,13 @@ fun downloadResult(status: Int?): Boolean? = when (status) {
     else -> false
 }
 
+/**
+ * An app file. Opened from its download's notification, or from Prosa, it would not install: Android's installer checks
+ * REQUEST_INSTALL_PACKAGES, which Prosa does not ask for, on the app that downloaded or opened it (#329).
+ */
+fun isApk(type: String, name: String) =
+    type.equals("application/vnd.android.package-archive", ignoreCase = true) || name.endsWith(".apk", ignoreCase = true)
+
 /** The answer comes from the network: only an APK of a release of ondata/prosa, over HTTPS, is downloaded. */
 fun isReleaseApk(url: String): Boolean {
     val uri = runCatching { URI(url) }.getOrNull() ?: return false
