@@ -26,6 +26,7 @@ By default the reading view downloads nothing from the network. If you turn on i
 
 - **The sites you open** receive the browser's requests, as with any other browser, and can use their own tracking tools on the original page, beyond what the filter lists block.
 - **Searches** typed in the address bar, and text you select and search with *Web search*, go to [DuckDuckGo](https://duckduckgo.com/privacy).
+- **Check for updates**: only when you tap it, in *About Prosa*, Prosa asks GitHub for its latest version, and GitHub sees your phone's address. If you then download the new version, the file comes from GitHub too. Prosa never checks by itself.
 - **Google Safe Browsing**: Android's WebView keeps it on and Prosa does not turn it off. It checks addresses against a list of dangerous sites.
 - **Sharing**: when you share a page or a quote card, the app and the people you choose receive it.
 

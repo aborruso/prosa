@@ -1,5 +1,6 @@
 package io.github.aborruso.prosa
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,9 +9,12 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
@@ -26,8 +30,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
 private const val EXTRA_LIST = "list" // "fonts" or "all": a list of licences
 private const val EXTRA_FILE = "file" // one licence text, from assets/licenses
@@ -37,6 +46,7 @@ private const val EXTRA_TITLE = "title"
 class InfoActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private lateinit var footer: LinearLayout // below the scrolling content, always visible
+    private val io = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -138,6 +148,11 @@ class InfoActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(20) })
         }
         content.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, dp(16)))
+        // Only on request, and not where a store does the updates (issue #325).
+        if (installer() !in STORES) {
+            lateinit var updates: LinearLayout
+            updates = row(getString(R.string.about_updates), null) { checkForUpdates(updates, version) }
+        }
         // The user guide, in Prosa itself (issue #135).
         row(getString(R.string.about_guide), null) {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.guide_url)), this, MainActivity::class.java))
@@ -145,6 +160,94 @@ class InfoActivity : AppCompatActivity() {
         row(getString(R.string.about_fonts), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "fonts")) }
         row(getString(R.string.about_licenses), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "all")) }
         signature(version)
+    }
+
+    override fun onDestroy() {
+        io.shutdownNow()
+        super.onDestroy()
+    }
+
+    private fun installer(): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) packageManager.getInstallSourceInfo(packageName).installingPackageName
+        else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+    }.getOrNull()
+
+    private class Release(val tag: String, val apk: String?, val size: Long, val notes: String?)
+
+    /** Asks GitHub for the latest release; any failure, or an answer not as expected, throws. */
+    private fun latestRelease(): Release {
+        val connection = URL(LATEST_RELEASE).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "Prosa") // not Android's default, which names the phone's model
+        val json = try {
+            check(connection.responseCode == 200)
+            JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        } finally {
+            connection.disconnect()
+        }
+        check(!json.optBoolean("draft") && !json.optBoolean("prerelease"))
+        val assets = json.getJSONArray("assets")
+        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
+            .firstOrNull { isReleaseApk(it.optString("browser_download_url")) }
+        val notes = json.optString("html_url").takeIf { it.startsWith("https://github.com/ondata/prosa/releases/") }
+        return Release(json.getString("tag_name"), apk?.getString("browser_download_url"), apk?.optLong("size") ?: 0, notes)
+    }
+
+    /** The answer goes in a second line of the row: up to date, failed, or a new version, which is offered. */
+    private fun checkForUpdates(row: LinearLayout, installed: String) {
+        val status = row.tag as? TextView ?: TextView(this).apply {
+            textSize = 14f
+            setTextColor(getColor(R.color.textMuted))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            row.addView(this)
+            row.tag = this
+        }
+        status.setText(R.string.update_checking)
+        row.isEnabled = false
+        io.execute {
+            val release = runCatching { latestRelease() }.getOrNull()
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                row.isEnabled = true
+                val newer = release?.let { isNewer(it.tag, installed) }
+                when {
+                    release == null || newer == null -> status.setText(R.string.update_failed)
+                    !newer -> status.text = getString(R.string.update_none, installed)
+                    release.apk == null -> status.setText(R.string.update_failed)
+                    else -> {
+                        // isNewer read the tag as numbers only: it is safe in a file name.
+                        val version = release.tag.removePrefix("v")
+                        status.text = getString(R.string.update_found, version)
+                        offer(version, release.apk, release.size, release.notes, status)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun offer(version: String, apk: String, size: Long, notes: String?, status: TextView) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.update_title, version))
+            .setMessage(getString(R.string.update_message, Formatter.formatShortFileSize(this, size)))
+            .setPositiveButton(R.string.download) { _, _ ->
+                val name = "Prosa-$version.apk"
+                val request = DownloadManager.Request(Uri.parse(apk))
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                status.setText(R.string.update_downloading)
+            }
+            .setNegativeButton(R.string.not_now, null)
+            .apply {
+                if (notes != null) setNeutralButton(R.string.update_whats_new) { _, _ ->
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(notes), this@InfoActivity, MainActivity::class.java))
+                }
+            }
+            .show()
     }
 
     /** "An idea by Andrea Borruso", with a round button that writes to the author: a footer that stays while the rest scrolls. */
@@ -222,11 +325,11 @@ class InfoActivity : AppCompatActivity() {
     }
 
     /** A 52dp row (taller when it has a second line), with a line above it. */
-    private fun row(label: String, detail: String?, onClick: () -> Unit) {
+    private fun row(label: String, detail: String?, onClick: () -> Unit): LinearLayout {
         divider()
         val ripple = TypedValue()
         theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
-        content.addView(LinearLayout(this).apply {
+        val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(52)
@@ -244,6 +347,8 @@ class InfoActivity : AppCompatActivity() {
                 textSize = 14f
                 setTextColor(getColor(R.color.textMuted))
             })
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        }
+        content.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        return row
     }
 }
