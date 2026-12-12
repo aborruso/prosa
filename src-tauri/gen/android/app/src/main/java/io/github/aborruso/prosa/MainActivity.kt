@@ -144,6 +144,8 @@ fun Context.verifiedApp(url: String): ActivityInfo? {
     }
 }
 
+private const val STATE_APKS = "apks" // APK downloads not yet told, kept when Android makes the screen again
+
 class MainActivity : TauriActivity() {
     companion object {
         // Outlives the activity, which finishes when it was opened only to pass a link on.
@@ -276,6 +278,8 @@ class MainActivity : TauriActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // APKs still downloading when Android closed Prosa: their result is told in onStart (#329).
+        savedInstanceState?.getLongArray(STATE_APKS)?.forEach { downloads += it; apks += it }
         night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         io.execute { history.prune(System.currentTimeMillis()) }
 
@@ -1269,6 +1273,11 @@ class MainActivity : TauriActivity() {
     override fun onStop() {
         unregisterReceiver(downloadDone)
         super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLongArray(STATE_APKS, apks.toLongArray())
     }
 
     override fun onResume() {
