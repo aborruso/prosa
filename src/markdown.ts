@@ -8,6 +8,11 @@ export function toMarkdown(html: string) {
   // A rule, not remove(): Turndown's own image rule comes before removals.
   service.addRule('media', { filter: ['img', 'picture', 'video', 'audio', 'iframe', 'script', 'style'], replacement: () => '' });
   service.addRule('imageCaption', { filter: (node) => isImageCaption(node), replacement: () => '' });
+  // A link to a place in the page, as a note's number, leads nowhere outside it: its text stays, as [3].
+  service.addRule('inPage', {
+    filter: (node) => node.nodeName === 'A' && !!(node as Element).getAttribute('href')?.startsWith('#'),
+    replacement: (content) => content,
+  });
   // A formula as TeX between dollars, as notes apps read it; as MathML, which Markdown allows, when the page gives no TeX.
   service.addRule('formula', {
     filter: (node) => node.nodeName.toLowerCase() === 'math',

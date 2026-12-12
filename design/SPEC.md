@@ -377,7 +377,11 @@ Not covered: formulas that are only pictures, which show with images on, and pag
 
 Some pages keep each note hidden in the running text, right after its marker, and open it with a tap: a number such as `[1]` with the note beside it (what-if.xkcd.com), or a label with a hidden checkbox and the note after it (Tufte CSS side notes on phones). `reader.ts` recognises them by this shape, not by site: a hidden element, in a paragraph or list item that shows, right after a visible marker (a number or letter of up to three characters, maybe in brackets, or `*`, `†`, `‡`, `§`) or after the label that opens it. A note in a part of the page hidden as a whole, such as a later step of a quiz, stays out, like any hidden text. It puts these notes, in order, at the end of the text that holds them, one paragraph each, beginning with its marker as the page writes it, so that each still matches its marker. A label has no text of its own, so it becomes the note's number in brackets, `[1]`, both in the text and before the note. A note whose text the article may already show, for example in a list of notes of its own, is not added again; text in scripts, styles and menus does not count. Formulas in a note are set like any other (2.7).
 
-Links between a number and its note do not work in the reading view, for these notes or for any other: the view does not keep `id` attributes.
+Each marker links to its note, and the note's marker links back to it (#336).
+
+### 2.9 Links to a place in the article (#336)
+
+A link to a place in the article itself, such as a note's number on Wikipedia (`#cite_note-3`, or the article's own address with that fragment), scrolls the reading view to that place; it is not sent to the native side, so the article is not loaded again. The sanitiser keeps the `id` attributes, with DOMPurify's `user-content-` prefix (`SANITIZE_NAMED_PROPS`), so a page's `id` can never be one of the view's own nor a property of the document; then `renderArticle` points each such link to the prefixed `id` and removes every `id` that no link points to. A link whose place is not in the reading view (a section that was left out, `#top`) loses its address, and a tap on it does nothing. The Android Back button is unchanged: it leaves the article. Save as Markdown keeps only the text of these links, as `[3]`.
 
 ## Phase 3 — Menu as a bottom sheet (to be done together with phases 5 and 6)
 

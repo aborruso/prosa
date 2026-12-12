@@ -149,12 +149,15 @@ const lettura = {
 };
 (window as unknown as { lettura: object }).lettura = lettura;
 
-// Article links never navigate this view: the native side opens them in the site view.
+// Article links never navigate this view: the native side opens them in the site view. A link to a place in the
+// article, as a note and its way back, scrolls there (issue #336).
 document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest('a[href]') as HTMLAnchorElement | null;
   if (!link) return;
   event.preventDefault();
-  send(link.href);
+  const href = link.getAttribute('href')!;
+  if (href.startsWith('#')) document.getElementById(href.slice(1))?.scrollIntoView();
+  else send(link.href);
 });
 
 send('ready');

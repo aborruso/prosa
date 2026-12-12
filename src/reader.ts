@@ -320,7 +320,7 @@ function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
     for (let up: Element | null = element; up; up = up.parentElement) if (view!.getComputedStyle(up).display === 'none') return false;
     return true;
   };
-  const notes: { note: Element; marker: string; label?: Element }[] = [];
+  const notes: { note: Element; marker: string; at: Element; label?: Element }[] = [];
   for (const index of hidden) {
     const element = live[index];
     const block = element.parentElement?.closest('p, li');
@@ -334,18 +334,20 @@ function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
     const text = marker?.textContent?.trim() ?? '';
     const isLabel = !!marker?.matches('label');
     if (!marker || (!isLabel && !NOTE_MARKER.test(text)) || !shows(marker) || !shows(block)) continue;
-    notes.push({ note: elements[index], marker: isLabel ? '' : text, label: isLabel ? elements[live.indexOf(marker)] : undefined });
+    const at = elements[live.indexOf(marker)];
+    notes.push({ note: elements[index], marker: isLabel ? '' : text, at, label: isLabel ? at : undefined });
   }
   return notes;
 }
 
-type HiddenNote = { note: Element; text: string; marker: string; label?: Element; block: Element };
+type HiddenNote = { note: Element; text: string; marker: string; at: Element; label?: Element; block: Element };
 
 /**
  * The hidden notes go at the end of the text, as notes at the end of an article are usually set, each after its
  * marker as the page writes it, so that each still matches its marker. A label that opened one has no text: it becomes
  * the note's number in brackets. A note whose text the article may already show, as in a list of notes of its own,
- * is not added again: what scripts, styles and menus hold is not text the article shows.
+ * is not added again: what scripts, styles and menus hold is not text the article shows. The marker links to its
+ * note, and the note's number back to the marker (issue #336).
  */
 function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
   if (!notes.length || !copy.body) return;
@@ -360,16 +362,30 @@ function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
   if (!kept.length) return;
   const box = copy.createElement('div');
   let labels = 0;
-  for (const { note, marker, label } of kept) {
+  const link = (href: string, id = '') => {
+    const a = copy.createElement('a');
+    a.setAttribute('href', href);
+    if (id) a.id = id;
+    return a;
+  };
+  kept.forEach(({ note, marker, at, label }, i) => {
     const mark = marker || `[${++labels}]`;
+    const ref = link(`#prosa-note-${i + 1}`, `prosa-ref-${i + 1}`);
     if (label) {
       const number = copy.createElement('sup');
-      number.textContent = mark;
+      ref.textContent = mark;
+      number.append(ref);
       label.replaceWith(number);
+    } else {
+      ref.append(...at.childNodes);
+      at.append(ref);
     }
     const item = box.appendChild(copy.createElement('p'));
-    item.append(`${mark} `, ...note.childNodes);
-  }
+    item.id = `prosa-note-${i + 1}`;
+    const back = item.appendChild(link(`#prosa-ref-${i + 1}`));
+    back.textContent = mark;
+    item.append(' ', ...note.childNodes);
+  });
   // At the end of what holds the text with the notes: a list's item is held by its list.
   const block = kept[kept.length - 1].block;
   (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(box);
@@ -403,8 +419,8 @@ export function extractArticle(page: Document) {
     if (inNote(element) && !hiddenOnItsOwn(index)) continue;
     element.remove();
   }
-  const notes = kept.map(({ note, marker, label }) =>
-    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
+  const notes = kept.map(({ note, marker, at, label }) =>
+    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, at, label, block: note.parentElement!.closest('p, li')! }));
   isNote.forEach((note) => note.remove());
   listHiddenNotes(copy, notes);
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
@@ -550,11 +566,13 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
     ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...MATH_TAGS, ...pictures],
-    ALLOWED_ATTR: ['href', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...MATH_SIZES, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt'] : [])],
+    ALLOWED_ATTR: ['href', 'id', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...MATH_SIZES, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt'] : [])],
     // Any address but page code, files and inline data: links to apps (geo:, intent:...) stay.
     ALLOWED_URI_REGEXP: new RegExp(`^(?!(?:${UNSAFE_SCHEMES.join('|')}):)`, 'i'),
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
+    // Every id gets the prefix "user-content-", so it cannot be one of this view's own, nor a property of the document.
+    SANITIZE_NAMED_PROPS: true,
     RETURN_DOM_FRAGMENT: true,
   });
   // Sizes are only for spaces inside a formula and for images, never for a table or its columns.
@@ -565,9 +583,30 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   markTableColumns(fragment);
 
   const page = webUrl(pageUrl);
+  // A link to a place in the article itself, as a note, points to it here; one whose place is not in the reading
+  // view goes nowhere. Only the ids that such a link points to stay (issue #336).
+  const withId = [...fragment.querySelectorAll('[id]')];
+  const ids = new Map<string, Element>();
+  for (const element of withId) if (!ids.has(element.id)) ids.set(element.id, element); // the first, as the browser finds
+  const targets = new Set<Element>();
+  const bare = (url: URL) => url.href.split('#')[0];
   for (const link of fragment.querySelectorAll('a[href]')) {
     const href = link.getAttribute('href')!;
     const url = webUrl(href, pageUrl);
+    if (url && page && url.hash && bare(url) === bare(page)) {
+      let id = url.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // a stray % in the address: the id as written
+      }
+      const target = ids.get(`user-content-${id}`);
+      if (target) {
+        link.setAttribute('href', `#${target.id}`);
+        targets.add(target);
+      } else link.removeAttribute('href');
+      continue;
+    }
     if (!url) {
       const app = appLink(href);
       if (app) link.setAttribute('href', app);
@@ -578,6 +617,7 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     const text = link.textContent?.trim();
     if (text && page && !href.startsWith('#') && site(url) !== site(page)) markOtherSite(link, otherSite);
   }
+  for (const element of withId) if (!targets.has(element)) element.removeAttribute('id');
   if (images) keepAllowedImages(fragment, pageUrl, images);
   if (images && lead) addLeadImage(fragment, pageUrl, lead, images);
   // A caption without its image describes nothing on screen (issue #190); those of tables and code stay.

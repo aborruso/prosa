@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-12
+* **Update**: design/SPEC.md 2.8 and new 2.9: a link to a place in the article scrolls the reading view there, and the hidden notes are linked from their number and back (#336).
 * **Update**: [Workflow](workflow.md): the release notes are written before the tag, in `release-notes/v<version>.md`, and the APK workflow publishes the release with them.
 * **Update**: [Before and after](before-after.md) and [Hard sites](hard-sites.md): `TABS` sets how many pages load at once; `npm run sites` loads six at once too.
 * **Update**: design/SPEC.md 2.8, new: notes a page keeps hidden next to their marker are read, at the end, each after its marker; [Hard sites](hard-sites.md): the same (#322).

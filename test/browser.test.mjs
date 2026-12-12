@@ -802,3 +802,51 @@ test('a note hidden by its visibility keeps the words of its links and emphasis 
   assert.match(text, /\[1\] See this source and that one\./);
   assert.doesNotMatch(text, /Hidden too/);
 });
+
+const rendered = (html, pageUrl = 'https://example.test/prose') => {
+  const { window } = new JSDOM('<article></article>');
+  const target = window.document.querySelector('article');
+  renderArticle(html, pageUrl, target);
+  return target;
+};
+
+test('a link to a note in the article points to it, and only the ids that links point to stay, prefixed (issue #336)', () => {
+  const body = rendered(`<p id="lead">Prose is <a href="#cite_note-3">[3]</a> and <a href="https://example.test/prose#cite_note-4">[4]</a> and <a href="#main">the start</a>.</p>
+    <ol><li id="cite_note-3"><a href="#cite_ref-3">^</a> Note three.</li><li id="cite_note-4">Note four.</li></ol><div id="main">Start.</div><span id="other">x</span>`);
+  const links = [...body.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+  assert.deepEqual(links.slice(0, 3), ['#user-content-cite_note-3', '#user-content-cite_note-4', '#user-content-main']);
+  assert.ok(body.querySelector('#user-content-cite_note-3'), 'the note keeps its id, with the prefix');
+  assert.equal(body.querySelector('#user-content-main').textContent, 'Start.');
+  assert.equal(body.querySelector('[id="main"], [id="lead"], [id="user-content-lead"], [id="user-content-other"]'), null, 'no id is kept bare, nor one that no link points to');
+  assert.equal(body.querySelector('a[href="#cite_ref-3"]'), null, 'the way back from a note whose place is gone leads nowhere');
+});
+
+test('an in-page link finds an id written with encoded characters, survives a stray %, and leaves other pages alone (issue #336)', () => {
+  const body = rendered(`<p><a href="#Citt%C3%A0">city</a> <a href="#50%">half</a> <a href="https://example.test/other#x">other page</a> <a href="#gone">gone</a></p><h2 id="Città">Città</h2><h2 id="50%">Half</h2><p id="x">x</p>`);
+  const [city, half, other, gone] = body.querySelectorAll('a');
+  assert.equal(city.getAttribute('href'), '#user-content-Città');
+  assert.equal(half.getAttribute('href'), '#user-content-50%');
+  assert.equal(other.getAttribute('href'), 'https://example.test/other#x');
+  assert.equal(gone.hasAttribute('href'), false, 'a link to a place not in the reading view does nothing');
+});
+
+test('a hidden note brought back is linked from its number, and back (issue #336)', () => {
+  const page = notesPage(`<p>${sentence(1)} We cannot build it.<span class="ref"><span class="refnum">[1]</span><span class="refbody">Someone at NASA would yell at us.</span></span> It would break.</p>
+    <p>${sentence(2)} See the book.<label for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote">Beautiful Evidence.</span></p><p>${sentence(3)}</p>`,
+    '.refbody { display: none } input.margin-toggle { display: none } .sidenote { display: none }');
+  const body = rendered(extractArticle(page).content, 'https://example.test/pole');
+  const ref = body.querySelector('a[href="#user-content-prosa-note-1"]');
+  assert.equal(ref?.textContent, '[1]');
+  assert.equal(ref.id, 'user-content-prosa-ref-1');
+  const note = body.querySelector('#user-content-prosa-note-1');
+  assert.match(note.textContent, /^\[1\] Someone at NASA/);
+  assert.equal(note.querySelector('a').getAttribute('href'), '#user-content-prosa-ref-1');
+  const label = body.querySelector('a[href="#user-content-prosa-note-2"]');
+  assert.equal(label?.textContent, '[1]', 'a label without text is numbered among the labels');
+  assert.match(body.querySelector('#user-content-prosa-note-2').textContent, /^\[1\] Beautiful Evidence/);
+});
+
+test('of two elements with the same id, the link leads to the first and the other loses its id (issue #336)', () => {
+  const body = rendered('<p><a href="#n1">[1]</a></p><p id="n1">First.</p><p id="n1">Second.</p>');
+  assert.deepEqual([...body.querySelectorAll('[id]')].map((element) => element.textContent), ['First.']);
+});
