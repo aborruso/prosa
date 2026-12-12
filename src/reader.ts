@@ -324,7 +324,8 @@ function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
   for (const index of hidden) {
     const element = live[index];
     const block = element.parentElement?.closest('p, li');
-    if (!view || !block || !/\p{L}/u.test(element.textContent ?? '')) continue;
+    // Inside a formula, a hidden part is the formula's own, as its TeX after an <mi>: never a note.
+    if (!view || !block || element.closest('math') || !/\p{L}/u.test(element.textContent ?? '')) continue;
     // The toggle's checkbox is hidden too: the marker is before it.
     let marker = element.previousElementSibling;
     while (marker?.matches('input') && view.getComputedStyle(marker).display === 'none') marker = marker.previousElementSibling;
@@ -380,8 +381,9 @@ export function extractArticle(page: Document) {
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
   const formulas = keepFormulas(copy);
-  // Notes hidden next to their marker are taken out before the hidden text goes, with their formulas set as any.
-  const notes = found.map(({ note, marker, label }) =>
+  // Notes hidden next to their marker are taken out before the hidden text goes, with their formulas set as any;
+  // one that setting the formulas took out of the page was part of a formula's box.
+  const notes = found.filter(({ note }) => note.isConnected).map(({ note, marker, label }) =>
     ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
   for (const element of hidden.map((index) => elements[index])) {
     if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();

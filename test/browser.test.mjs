@@ -766,3 +766,13 @@ test('a formula in a hidden note is kept once, with its TeX (issue #322)', () =>
   assert.match(article.textContent, /\[1\] Where\s*x\s*is the distance/);
   assert.match(article.content, /data-tex="x"/);
 });
+
+test('the hidden TeX of a formula is not taken for a note, and does not stop the extraction (issue #322)', () => {
+  const doc = notesPage(`<p>${sentence(1)} The value of <math><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> grows.</p><p>${sentence(2)}</p><p>${sentence(3)}</p>`);
+  const view = doc.defaultView;
+  const { getComputedStyle } = view;
+  view.getComputedStyle = (element) => element.closest('math') ? { display: element.matches('annotation') ? 'none' : 'inline', visibility: 'visible' } : getComputedStyle.call(view, element);
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /The value of\s*x\s*grows/);
+  assert.doesNotMatch(article.textContent, /\[?x\]? x\s*$/);
+});
