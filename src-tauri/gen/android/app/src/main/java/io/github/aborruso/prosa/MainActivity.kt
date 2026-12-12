@@ -446,6 +446,8 @@ class MainActivity : TauriActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // The ⋮ panel was filled for the page before: a link from another app closes it, as it replaces that page.
+        sheet?.dismiss()
         handleIntent(intent)
     }
 
