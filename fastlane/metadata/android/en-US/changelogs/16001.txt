@@ -1,0 +1,1 @@
+Fixed: in reading mode, tapping a note's number, as [3] on Wikipedia, loaded the article again from the top. Now it takes you to the note, and the number before the note takes you back; also for the hidden notes Prosa brings back at the end of the article. Share text and Save as Markdown write a note's number as plain text.

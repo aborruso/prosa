@@ -1,0 +1,1 @@
+Corretto: in modalità lettura, toccare il numero di una nota, come [3] su Wikipedia, ricaricava l'articolo dall'inizio. Ora porta alla nota, e il numero prima della nota riporta indietro; anche per le note nascoste che Prosa raccoglie in fondo all'articolo. Condividi il testo e Salva in Markdown scrivono il numero di una nota come testo semplice.
