@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-11
+timestamp: 2026-12-12
 ---
 
 # Prosa — interface design specification
@@ -484,6 +484,7 @@ Use the variables and fonts of phase 2. In the native bar: the address field tak
 It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light). From the top:
 1. Back arrow (48dp) and the label "About" in `textMuted`.
 2. "“Prosa" wordmark at 44sp. Below, "The web, for reading · version X.Y.Z" (15sp, `textMuted`), with the version read from `BuildConfig.VERSION_NAME`/`PackageInfo`, not written by hand.
+   Below it, a row **Check for updates** (#325), laid out as the signature: the label (16sp, `text`) on the left, and on the right a 48dp round icon as the envelope button (`pill` background, `text` icon `ic_refresh`); the whole row is the touch target. It is reached without scrolling. Only on tap, never by itself. It asks GitHub for the latest release of `ondata/prosa` (drafts and pre-releases never count) and writes the answer in a line below the version (14sp, `textMuted`): *Prosa is up to date: version X*, or *Could not check…* when there is no connection or GitHub does not answer (never "up to date"). A newer version (compared number by number: 0.14.0 is newer than 0.9.0) opens a dialog with its number, the size of the APK, and *Download*, *Not now* and *What's new* (the release page, in Prosa). *Download* saves the APK in Downloads with Android's download manager, with a notification only while it runs: opened from a notification, the APK would not install on Android 10-13, since the installer checks `REQUEST_INSTALL_PACKAGES`, which Prosa does not ask for, on the app that downloaded it (#328). When it is complete, also if it ended while About was away, the line says so and a message offers **Downloads** (the Files app): opened from there, Android asks to confirm the installation. A failed download says *The download did not complete*. The APK address must be `https://github.com/ondata/prosa/releases/download/…/*.apk`, checked before use. The row is not shown when Android says that Google Play or F-Droid installed Prosa (`STORES` in `Update.kt`).
 3. Four paragraphs in Literata 18sp, line height 1.55:
    > Prosa opens every page in reading mode: what remains is the text, set to be read. Menus, banners and cookie pop-ups stay out.
    >
@@ -491,7 +492,7 @@ It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light)
    >
    > Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.
    >
-   > Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Only when you search from the address bar does your search go through DuckDuckGo.
+   > Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Prosa contacts only two services: DuckDuckGo, for your searches from the address bar or on selected text, and GitHub, when you check for updates.
 4. 52dp rows separated by 1dp lines:
    - **Guide**: opens the user guide in Prosa, in Italian or English as the app (`guide_url`, #179);
    - **Typefaces: Literata, Atkinson Hyperlegible**: opens a page with the font names and the OFL licence;
@@ -505,7 +506,7 @@ It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light)
    ```
    The `+` in the address must be left as it is: in the `mailto:` scheme it is a valid character and must not be encoded. `contentDescription`: "Write to Andrea Borruso". If there is no email app, catch `ActivityNotFoundException` and show a `Snackbar` with the address and the "Copy" button. Do not use `resolveActivity` for the check: from Android 11, without a `<queries>` declaration in the manifest, it can return null even when the email app is there.
 
-Check that the text of the four paragraphs stays true. The last one says only searches from the address bar go through DuckDuckGo, but Web search on selected text does too: see #243. If something changes (for example an optional external service is added), it must be updated.
+Check that the text of the four paragraphs stays true. The last one names every outside service Prosa contacts on its own: DuckDuckGo for searches (#243) and GitHub for Check for updates (#325). If something changes (for example an optional external service is added), it must be updated.
 
 ### 6.4 App icon
 

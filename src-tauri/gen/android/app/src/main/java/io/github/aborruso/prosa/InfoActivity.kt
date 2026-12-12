@@ -1,16 +1,23 @@
 package io.github.aborruso.prosa
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
@@ -19,6 +26,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -26,17 +34,31 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
 private const val EXTRA_LIST = "list" // "fonts" or "all": a list of licences
 private const val EXTRA_FILE = "file" // one licence text, from assets/licenses
 private const val EXTRA_TITLE = "title"
+private const val STATE_UPDATE = "update" // the download of a new version, kept when the screen is made again
 
 /** "About Prosa", the list of licences and each licence text, all in one screen with the bar's theme. */
 class InfoActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private lateinit var footer: LinearLayout // below the scrolling content, always visible
+    private val io = Executors.newSingleThreadExecutor()
+    private var update = -1L // the download of a new version of Prosa, while it runs
+    private var updateStatus: TextView? = null
+    private val downloadDone = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == update) downloadEnded()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -62,6 +84,7 @@ class InfoActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(screen)
+        update = savedInstanceState?.getLong(STATE_UPDATE, -1L) ?: -1L
 
         val file = intent.getStringExtra(EXTRA_FILE)
         val list = intent.getStringExtra(EXTRA_LIST)
@@ -122,11 +145,47 @@ class InfoActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityHeading(this, true)
         })
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        content.addView(TextView(this).apply {
+        val tagline = TextView(this).apply {
             text = getString(R.string.tagline_version, version)
             textSize = 15f
             setTextColor(getColor(R.color.textMuted))
-        })
+        }
+        content.addView(tagline)
+        // Below the version, a row as the signature: "Check for updates" on the left, a round button with the circular
+        // arrow on the right; the whole row is the target. Only on request, and not where a store does the updates
+        // (issue #325). The answer goes in a line below.
+        if (installer() !in STORES) {
+            val status = TextView(this).apply {
+                textSize = 14f
+                setTextColor(getColor(R.color.textMuted))
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                visibility = View.GONE
+            }
+            val icon = ImageView(this).apply {
+                setImageResource(R.drawable.ic_refresh)
+                imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+                scaleType = ImageView.ScaleType.CENTER
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.pill)) }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            val check = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(12), 0, dp(4))
+                setBackgroundResource(ripple.resourceId)
+                addView(TextView(this@InfoActivity).apply {
+                    setText(R.string.about_updates)
+                    textSize = 16f
+                    setTextColor(getColor(R.color.text))
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(icon, dp(48), dp(48))
+            }
+            check.setOnClickListener { checkForUpdates(check, status, version) }
+            content.addView(check)
+            content.addView(status)
+            if (update != -1L) updateStatus = status.apply { setText(R.string.update_downloading); visibility = View.VISIBLE }
+        }
         val body = literata(400, 18)
         for (paragraph in listOf(R.string.about_reading, R.string.about_original, R.string.about_limits, R.string.about_private)) {
             content.addView(TextView(this).apply {
@@ -145,6 +204,136 @@ class InfoActivity : AppCompatActivity() {
         row(getString(R.string.about_fonts), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "fonts")) }
         row(getString(R.string.about_licenses), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "all")) }
         signature(version)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+        downloadEnded() // it may have ended while the screen was away
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_UPDATE, update)
+    }
+
+    /** Complete or failed, as the download manager says; still running, nothing to say yet. */
+    private fun downloadEnded() {
+        if (update == -1L) return
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val status = manager.query(DownloadManager.Query().setFilterById(update)).use { row ->
+            if (row.moveToFirst()) row.getInt(row.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
+        }
+        val done = downloadResult(status) ?: return
+        update = -1L
+        if (done) updateDownloaded() else updateStatus?.setText(R.string.update_download_failed)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(downloadDone)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        io.shutdownNow()
+        super.onDestroy()
+    }
+
+    /**
+     * Opened from the download's notification, the APK would not install on Android 10-13: the installer checks a
+     * permission Prosa does not ask for on the app that downloaded it (#328). So no notification when it is complete:
+     * Downloads, in the Files app, opens it, and Android asks there to confirm the installation.
+     */
+    private fun updateDownloaded() {
+        val status = updateStatus ?: return
+        status.setText(R.string.update_downloaded)
+        Snackbar.make(status, R.string.update_downloaded, Snackbar.LENGTH_INDEFINITE)
+            .setBackgroundTint(getColor(R.color.text)).setTextColor(getColor(R.color.bar)).setActionTextColor(getColor(R.color.bar))
+            .setAction(R.string.downloads_folder) {
+                try {
+                    startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+                } catch (e: ActivityNotFoundException) {
+                    status.setText(R.string.no_app_for_file)
+                }
+            }.show()
+    }
+
+    private fun installer(): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) packageManager.getInstallSourceInfo(packageName).installingPackageName
+        else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+    }.getOrNull()
+
+    private class Release(val tag: String, val apk: String?, val size: Long, val notes: String?)
+
+    /** Asks GitHub for the latest release; any failure, or an answer not as expected, throws. */
+    private fun latestRelease(): Release {
+        val connection = URL(LATEST_RELEASE).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "Prosa") // not Android's default, which names the phone's model
+        val json = try {
+            check(connection.responseCode == 200)
+            JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        } finally {
+            connection.disconnect()
+        }
+        check(!json.optBoolean("draft") && !json.optBoolean("prerelease"))
+        val assets = json.getJSONArray("assets")
+        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
+            .firstOrNull { isReleaseApk(it.optString("browser_download_url")) }
+        val notes = json.optString("html_url").takeIf { it.startsWith("https://github.com/ondata/prosa/releases/") }
+        return Release(json.getString("tag_name"), apk?.getString("browser_download_url"), apk?.optLong("size") ?: 0, notes)
+    }
+
+    /** The answer goes in the line below the version: up to date, failed, or a new version, which is offered. */
+    private fun checkForUpdates(button: View, status: TextView, installed: String) {
+        status.visibility = View.VISIBLE
+        status.setText(R.string.update_checking)
+        button.isEnabled = false
+        io.execute {
+            val release = runCatching { latestRelease() }.getOrNull()
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                button.isEnabled = true
+                val newer = release?.let { isNewer(it.tag, installed) }
+                when {
+                    release == null || newer == null -> status.setText(R.string.update_failed)
+                    !newer -> status.text = getString(R.string.update_none, installed)
+                    release.apk == null -> status.setText(R.string.update_failed)
+                    else -> {
+                        // isNewer read the tag as numbers only: it is safe in a file name.
+                        val version = release.tag.removePrefix("v")
+                        status.text = getString(R.string.update_found, version)
+                        offer(version, release.apk, release.size, release.notes, status)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun offer(version: String, apk: String, size: Long, notes: String?, status: TextView) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.update_title, version))
+            .setMessage(getString(R.string.update_message, Formatter.formatShortFileSize(this, size)))
+            .setPositiveButton(R.string.download) { _, _ ->
+                val name = "Prosa-$version.apk"
+                val request = DownloadManager.Request(Uri.parse(apk))
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                update = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                updateStatus = status
+                status.setText(R.string.update_downloading)
+            }
+            .setNegativeButton(R.string.not_now, null)
+            .apply {
+                if (notes != null) setNeutralButton(R.string.update_whats_new) { _, _ ->
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(notes), this@InfoActivity, MainActivity::class.java))
+                }
+            }
+            .show()
     }
 
     /** "An idea by Andrea Borruso", with a round button that writes to the author: a footer that stays while the rest scrolls. */
