@@ -323,6 +323,8 @@ class MainActivity : TauriActivity() {
                     setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(R.drawable.ic_search), null, null, null)
                     setText(searchQuery(nav.url) ?: nav.url ?: "")
                     selectAll()
+                    // The new padding of typing() drops the text's layout, and with it the keyboard the tap would open (#332).
+                    post { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(this, 0) }
                 } else {
                     showAddress()
                 }
