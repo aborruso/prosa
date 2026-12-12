@@ -4,7 +4,7 @@ title: Before and after
 description: Check that a change to the extraction helps the page it is for and does not hurt the others, with scripts/compare.mjs.
 resource: ../scripts/compare.mjs
 tags: [testing, extraction]
-timestamp: 2026-12-05
+timestamp: 2026-12-12
 ---
 
 # Why
@@ -26,7 +26,7 @@ cp src-tauri/gen/android/app/src/main/assets/extract.js /tmp/after.js
 npm run compare -- /tmp/before.js /tmp/after.js pages.txt
 ```
 
-`pages.txt` has one URL per line (lines starting with `#` are skipped); without it, the pages of `test/sites.json`. Six pages load at once, each in its own tab, so fifty pages take about two minutes; the extraction times run higher than with one page alone, and are meant for comparing before and after. For each page the script prints `same` or `DIFF`, the length of the text and the time the extraction took; for each page that changed, the first words before and after, and two files with the texts, one paragraph per line.
+`pages.txt` has one URL per line (lines starting with `#` are skipped); without it, the pages of `test/sites.json`. Six pages load at once, each in its own tab, so fifty pages take about two minutes; the extraction times run higher than with one page alone, and are meant for comparing before and after. `TABS=12` loads twelve at once and finishes about a third sooner (98 pages: 118 s against 178), but the times are less exact, since the tabs share the processor; to measure a slowdown, keep six or fewer. For each page the script prints `same` or `DIFF`, the length of the text and the time the extraction took; for each page that changed, the first words before and after, and two files with the texts, one paragraph per line.
 
 Then:
 
