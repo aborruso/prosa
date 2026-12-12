@@ -326,9 +326,11 @@ function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
     const block = element.parentElement?.closest('p, li');
     // Inside a formula, a hidden part is the formula's own, as its TeX after an <mi>: never a note.
     if (!view || !block || element.closest('math') || !/\p{L}/u.test(element.textContent ?? '')) continue;
-    // The toggle's checkbox is hidden too: the marker is before it.
-    let marker = element.previousElementSibling;
-    while (marker?.matches('input') && view.getComputedStyle(marker).display === 'none') marker = marker.previousElementSibling;
+    // Right after its marker: only spaces between them, or the toggle's checkbox, which is hidden too.
+    let before = element.previousSibling;
+    while (before && (before.nodeType === 3 ? !before.textContent?.trim()
+      : (before as Element).matches('input') && view.getComputedStyle(before as Element).display === 'none')) before = before.previousSibling;
+    const marker = before?.nodeType === 1 ? before as Element : null;
     const text = marker?.textContent?.trim() ?? '';
     const isLabel = !!marker?.matches('label');
     if (!marker || (!isLabel && !NOTE_MARKER.test(text)) || !shows(marker) || !shows(block)) continue;
@@ -381,13 +383,16 @@ export function extractArticle(page: Document) {
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
   const formulas = keepFormulas(copy);
-  // Notes hidden next to their marker are taken out before the hidden text goes, with their formulas set as any;
-  // one that setting the formulas took out of the page was part of a formula's box.
-  const notes = found.filter(({ note }) => note.isConnected).map(({ note, marker, label }) =>
-    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
+  // Notes hidden next to their marker are taken out after the rest of the hidden text, hidden text in them included,
+  // and with their formulas set as any; one that setting the formulas took out of the page was part of a formula's box.
+  const kept = found.filter(({ note }) => note.isConnected);
+  const isNote = new Set(kept.map(({ note }) => note));
   for (const element of hidden.map((index) => elements[index])) {
-    if (!formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
+    if (!isNote.has(element) && !formulas.has(element) && !element.parentElement?.closest('math')) element.remove();
   }
+  const notes = kept.map(({ note, marker, label }) =>
+    ({ note: note.cloneNode(true) as Element, text: note.textContent ?? '', marker, label, block: note.parentElement!.closest('p, li')! }));
+  isNote.forEach((note) => note.remove());
   listHiddenNotes(copy, notes);
   // Leave consent banners out, or their text can outweigh a short article; and audio players' labels.
   copy.querySelectorAll(`${CONSENT_SELECTOR}, ${AUDIO_PLAYER_SELECTOR}`).forEach((box) => box.remove());

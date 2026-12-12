@@ -776,3 +776,15 @@ test('the hidden TeX of a formula is not taken for a note, and does not stop the
   assert.match(article.textContent, /The value of\s*x\s*grows/);
   assert.doesNotMatch(article.textContent, /\[?x\]? x\s*$/);
 });
+
+test('hidden text inside a hidden note stays out with the note (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} A claim.<span><span>[1]</span><span class="pop">The current source. <span class="old">An obsolete sentence.</span></span></span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.pop, .old { display: none }');
+  const text = extractArticle(page).textContent;
+  assert.match(text, /\[1\] The current source\./);
+  assert.doesNotMatch(text, /obsolete/);
+});
+
+test('hidden text with words between it and a number is not a note (issue #322)', () => {
+  const page = notesPage(`<p>${sentence(1)} Plan <span>1</span> costs ten euros a month. <span class="withdrawn">Old offer: two months free.</span></p><p>${sentence(2)}</p><p>${sentence(3)}</p>`, '.withdrawn { display: none }');
+  assert.doesNotMatch(extractArticle(page).textContent, /Old offer/);
+});
