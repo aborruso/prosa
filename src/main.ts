@@ -1,5 +1,6 @@
 import './styles.css';
 import type { Lead } from './images';
+import { placeIn } from './places';
 import { renderArticle } from './reader';
 
 type Article = { title: string; content: string; url: string; allowedImages?: string[]; lead?: Lead | null; lang?: string; dir?: string; byline?: string; published?: string };
@@ -155,8 +156,9 @@ document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest('a[href]') as HTMLAnchorElement | null;
   if (!link) return;
   event.preventDefault();
-  const href = link.getAttribute('href')!;
-  if (href.startsWith('#')) document.getElementById(href.slice(1))?.scrollIntoView();
+  const place = shown && placeIn(link.href, shown.article.url);
+  const target = place && document.getElementById(place);
+  if (target) target.scrollIntoView();
   else send(link.href);
 });
 

@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
+import { placeIn } from '../src/places.ts';
 
 // A consent banner whose long text outweighs a short article, as on repubblica.it (iubenda).
 const ARTICLE = '<article><h1>La cena dei piloti</h1>' + '<p>Ad Abu Dhabi i piloti si sono riuniti per il tradizionale banchetto di fine stagione, e il conto lo ha pagato il campione.</p>'.repeat(3) + '</article>';
@@ -814,18 +815,21 @@ test('a link to a note in the article points to it, and only the ids that links 
   const body = rendered(`<p id="lead">Prose is <a href="#cite_note-3">[3]</a> and <a href="https://example.test/prose#cite_note-4">[4]</a> and <a href="#main">the start</a>.</p>
     <ol><li id="cite_note-3"><a href="#cite_ref-3">^</a> Note three.</li><li id="cite_note-4">Note four.</li></ol><div id="main">Start.</div><span id="other">x</span>`);
   const links = [...body.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-  assert.deepEqual(links.slice(0, 3), ['#user-content-cite_note-3', '#user-content-cite_note-4', '#user-content-main']);
+  assert.deepEqual(links.slice(0, 3), ['https://example.test/prose#cite_note-3', 'https://example.test/prose#cite_note-4', 'https://example.test/prose#main'], 'the article\'s address stays, for a long press');
   assert.ok(body.querySelector('#user-content-cite_note-3'), 'the note keeps its id, with the prefix');
   assert.equal(body.querySelector('#user-content-main').textContent, 'Start.');
   assert.equal(body.querySelector('[id="main"], [id="lead"], [id="user-content-lead"], [id="user-content-other"]'), null, 'no id is kept bare, nor one that no link points to');
-  assert.equal(body.querySelector('a[href="#cite_ref-3"]'), null, 'the way back from a note whose place is gone leads nowhere');
+  assert.equal(body.querySelector('li a').hasAttribute('href'), false, 'the way back from a note whose place is gone leads nowhere');
 });
 
 test('an in-page link finds an id written with encoded characters, survives a stray %, and leaves other pages alone (issue #336)', () => {
   const body = rendered(`<p><a href="#Citt%C3%A0">city</a> <a href="#50%">half</a> <a href="https://example.test/other#x">other page</a> <a href="#gone">gone</a></p><h2 id="Città">Città</h2><h2 id="50%">Half</h2><p id="x">x</p>`);
   const [city, half, other, gone] = body.querySelectorAll('a');
-  assert.equal(city.getAttribute('href'), '#user-content-Città');
-  assert.equal(half.getAttribute('href'), '#user-content-50%');
+  assert.equal(placeIn(city.getAttribute('href'), 'https://example.test/prose'), 'user-content-Città');
+  assert.ok(body.querySelector('[id="user-content-Città"]'));
+  assert.equal(placeIn(half.getAttribute('href'), 'https://example.test/prose'), 'user-content-50%');
+  assert.ok(body.querySelector('[id="user-content-50%"]'));
+  assert.equal(placeIn(other.getAttribute('href'), 'https://example.test/prose'), null);
   assert.equal(other.getAttribute('href'), 'https://example.test/other#x');
   assert.equal(gone.hasAttribute('href'), false, 'a link to a place not in the reading view does nothing');
 });
@@ -835,13 +839,13 @@ test('a hidden note brought back is linked from its number, and back (issue #336
     <p>${sentence(2)} See the book.<label for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote">Beautiful Evidence.</span></p><p>${sentence(3)}</p>`,
     '.refbody { display: none } input.margin-toggle { display: none } .sidenote { display: none }');
   const body = rendered(extractArticle(page).content, 'https://example.test/pole');
-  const ref = body.querySelector('a[href="#user-content-prosa-note-1"]');
+  const ref = body.querySelector('a[href="https://example.test/pole#prosa-note-1"]');
   assert.equal(ref?.textContent, '[1]');
   assert.equal(ref.id, 'user-content-prosa-ref-1');
   const note = body.querySelector('#user-content-prosa-note-1');
   assert.match(note.textContent, /^\[1\] Someone at NASA/);
-  assert.equal(note.querySelector('a').getAttribute('href'), '#user-content-prosa-ref-1');
-  const label = body.querySelector('a[href="#user-content-prosa-note-2"]');
+  assert.equal(note.querySelector('a').getAttribute('href'), 'https://example.test/pole#prosa-ref-1');
+  const label = body.querySelector('a[href="https://example.test/pole#prosa-note-2"]');
   assert.equal(label?.textContent, '[1]', 'a label without text is numbered among the labels');
   assert.match(body.querySelector('#user-content-prosa-note-2').textContent, /^\[1\] Beautiful Evidence/);
 });

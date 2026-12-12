@@ -36,7 +36,7 @@ export function wall() {
 
 // "Share text": the extracted article's HTML as Markdown.
 export function markdown(html: string) {
-  return toMarkdown(html);
+  return toMarkdown(html, location.href);
 }
 
 // "Save as Markdown" (#221): the note and its file name. Run in the reading view, a page of Prosa's own, so that a

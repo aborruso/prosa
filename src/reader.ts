@@ -3,6 +3,7 @@ import createDOMPurify from 'dompurify';
 import { getDomain } from 'tldts';
 import { keepFormulas, MATH_ATTRS, MATH_SIZES, MATH_SPACES, MATH_TAGS, setsOutEquations } from './formulas.ts';
 import { addLeadImage, keepAllowedImages, type Lead } from './images.ts';
+import { placeIn } from './places.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
   try {
@@ -583,29 +584,24 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   markTableColumns(fragment);
 
   const page = webUrl(pageUrl);
-  // A link to a place in the article itself, as a note, points to it here; one whose place is not in the reading
-  // view goes nowhere. Only the ids that such a link points to stay (issue #336).
+  // A link to a place in the article itself, as a note, keeps the article's address, for a long press; a tap scrolls to
+  // the place (main.ts). One whose place is not in the reading view goes nowhere. Only the ids such links point to
+  // stay (issue #336).
   const withId = [...fragment.querySelectorAll('[id]')];
   const ids = new Map<string, Element>();
   for (const element of withId) if (!ids.has(element.id)) ids.set(element.id, element); // the first, as the browser finds
   const targets = new Set<Element>();
-  const bare = (url: URL) => url.href.split('#')[0];
   for (const link of fragment.querySelectorAll('a[href]')) {
     const href = link.getAttribute('href')!;
     const url = webUrl(href, pageUrl);
-    if (url && page && url.hash && bare(url) === bare(page)) {
-      let id = url.hash.slice(1);
-      try {
-        id = decodeURIComponent(id);
-      } catch {
-        // a stray % in the address: the id as written
+    const place = url && page ? placeIn(url.href, pageUrl) : null;
+    if (place) {
+      const target = ids.get(place);
+      if (!target) {
+        link.removeAttribute('href');
+        continue;
       }
-      const target = ids.get(`user-content-${id}`);
-      if (target) {
-        link.setAttribute('href', `#${target.id}`);
-        targets.add(target);
-      } else link.removeAttribute('href');
-      continue;
+      targets.add(target);
     }
     if (!url) {
       const app = appLink(href);
